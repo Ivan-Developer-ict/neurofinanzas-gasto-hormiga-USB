@@ -1,0 +1,419 @@
+/* =========================================================================
+   SISTEMA DE DISEÑO SUIZO ACROMÁTICO — SCROLL-DRIVEN VIDEO & CANVAS (0% CHROMA)
+   ========================================================================= */
+:root {
+  --c-bg: #0A0A0A;
+  --c-surface: #121212;
+  --c-border: #242424;
+  --c-border-strong: #404040;
+  --c-text-primary: #FAFAFA;
+  --c-text-secondary: #8E8E8E;
+  --c-text-tertiary: #4D4D4D;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', Menlo, Monaco, Consolas, monospace;
+  --ease-swiss: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Permitir que el fondo fijo de video/canvas se vea a lo largo de todo el scroll */
+#app-shell {
+  position: relative;
+  background-color: transparent !important;
+  z-index: 2;
+}
+
+.view-container,
+.mobile-view-wrapper {
+  background-color: transparent !important;
+  position: relative;
+  z-index: 2;
+}
+
+.top-nav {
+  background-color: rgba(18, 18, 18, 0.82) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* =========================================================================
+   CAPA FIJA GLOBAL DE VIDEO Y CANVAS (RESPONDE AL SCROLL ARRIBA / ABAJO)
+   ========================================================================= */
+.viewport-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #141414 0%, #0A0A0A 100%);
+}
+
+video.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.15) brightness(0.65);
+  opacity: 0.42;
+  transition: opacity 0.6s var(--ease-swiss), filter 0.6s var(--ease-swiss);
+}
+
+body.ambient-mode video.hero-video {
+  opacity: 0.16;
+  filter: grayscale(100%) contrast(1.3) brightness(0.4);
+}
+
+canvas#circumpolar-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Indicador flotante de progreso de Scroll-Scrubbing */
+.scroll-scrub-hud {
+  position: fixed;
+  bottom: 18px;
+  right: 22px;
+  z-index: 95;
+  background: rgba(12, 12, 12, 0.85);
+  border: 1px solid var(--c-border-strong);
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--c-text-secondary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.scroll-scrub-bar {
+  width: 56px;
+  height: 4px;
+  background: var(--c-border);
+  overflow: hidden;
+}
+
+.scroll-scrub-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--c-text-primary);
+  transition: width 0.08s linear;
+}
+
+/* =========================================================================
+   CONTENEDOR HERO DE CABECERA
+   ========================================================================= */
+.hero-stage-wrapper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  transition: all 0.6s var(--ease-swiss);
+}
+
+.hero-stage-wrapper.hero-collapsed .hero-container {
+  display: none;
+}
+
+.hero-stage-wrapper.view-mobile-sim {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 92vh;
+  padding: 2rem;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.hero-container {
+  position: relative;
+  width: 100%;
+  min-height: 86vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-bottom: 1px solid var(--c-border);
+  overflow: hidden;
+  background: transparent;
+  color: var(--c-text-primary);
+  font-family: var(--font-display);
+  transition: all 0.6s var(--ease-swiss);
+}
+
+.hero-stage-wrapper.view-mobile-sim .hero-container {
+  width: 390px;
+  height: 844px;
+  min-height: unset;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 44px;
+  background: rgba(10, 10, 10, 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+}
+
+/* =========================================================================
+   INTERFAZ EDITORIAL TIPOGRÁFICA (SUPERFICIE)
+   ========================================================================= */
+.ui-layer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 86vh;
+  padding: 2.25rem 3rem;
+  pointer-events: none;
+}
+
+.hero-stage-wrapper.view-mobile-sim .ui-layer {
+  min-height: unset;
+  height: 100%;
+  padding: 1.5rem;
+}
+
+.interactive-element {
+  pointer-events: auto;
+}
+
+/* Barra Superior Editorial */
+header.hero-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: 1.25rem;
+}
+
+.brand-mark {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--c-text-primary);
+}
+
+.brand-mark span.brand-square {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--c-text-primary);
+}
+
+.system-status {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--c-text-secondary);
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Controles de Video e Interfaz */
+.control-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-wire {
+  background: rgba(18, 18, 18, 0.75);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.5rem 0.85rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.25s var(--ease-swiss);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-wire:hover {
+  background: var(--c-text-primary);
+  color: var(--c-bg);
+  border-color: var(--c-text-primary);
+}
+
+.btn-wire.active {
+  background: var(--c-text-primary);
+  color: var(--c-bg);
+}
+
+/* Cuerpo Central: Tipografía Monumental Suiza */
+main.hero-core {
+  margin: auto 0;
+  padding: 2rem 0;
+  max-width: 1400px;
+}
+
+.meta-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--c-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 1rem;
+}
+
+h1.hero-title {
+  font-size: clamp(2.4rem, 5.8vw, 5.8rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  max-width: 18ch;
+  color: var(--c-text-primary);
+}
+
+p.hero-abstract {
+  margin-top: 1.35rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.15rem);
+  color: var(--c-text-secondary);
+  max-width: 54ch;
+  line-height: 1.55;
+  font-weight: 300;
+}
+
+/* Matriz de Métricas Conductuales (Grid 3 columnas) */
+.metrics-ticker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  border-top: 1px solid var(--c-border);
+  border-left: 1px solid var(--c-border);
+  margin-top: 2.5rem;
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(12px);
+}
+
+.metric-cell {
+  border-right: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+  padding: 1.35rem 1.5rem;
+}
+
+.metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--c-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--c-text-primary);
+}
+
+.metric-sub {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--c-text-tertiary);
+  margin-top: 0.35rem;
+}
+
+/* Barra de Acción y Modo Pausa Consciente */
+footer.hero-dock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--c-border);
+}
+
+.cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.btn-solid {
+  background: var(--c-text-primary);
+  color: var(--c-bg);
+  border: 1px solid var(--c-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.9rem 1.5rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: all 0.2s var(--ease-swiss);
+}
+
+.btn-solid:hover {
+  background: #D9D9D9;
+  transform: translateY(-1px);
+}
+
+.btn-solid.active-pause {
+  background: transparent;
+  color: var(--c-text-primary);
+  border-color: var(--c-text-primary);
+  animation: pulse-border 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-border {
+  0% { border-color: var(--c-border); }
+  100% { border-color: var(--c-text-primary); }
+}
+
+/* Adaptación para Marco Móvil del Hero */
+.hero-stage-wrapper.view-mobile-sim .hero-header {
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.hero-stage-wrapper.view-mobile-sim .hero-title {
+  font-size: 2.1rem;
+}
+
+.hero-stage-wrapper.view-mobile-sim .metrics-ticker {
+  grid-template-columns: 1fr;
+  margin-top: 1rem;
+}
+
+.hero-stage-wrapper.view-mobile-sim .metric-cell {
+  padding: 0.9rem 1rem;
+}
+
+.hero-stage-wrapper.view-mobile-sim .hero-abstract,
+.hero-stage-wrapper.view-mobile-sim .system-status {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ui-layer {
+    padding: 1.5rem;
+  }
+  header.hero-header {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .system-status {
+    text-align: left;
+  }
+}

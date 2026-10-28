@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales | USB 2026</title>
+  <meta name="description" content="Proyecto Integrador: Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales. Investigación mixta (N=250-300 + n=12-15), app no punitiva y analítica SQL / PostgreSQL.">
+  
+  <!-- Achromatic Design System Stylesheets (0% Saturation Default + Opt-In Institutional Theme) -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/stand-mobile.css">
+  <link rel="stylesheet" href="css/expo.css">
+  <link rel="stylesheet" href="css/theme-minds-official.css">
+</head>
+<body>
+  <div id="app-shell">
+    <!-- =======================================================================
+         SWISS ACHROMATIC CINEMATIC HERO + RUSSELL 60FPS PARTICLE ENGINE
+         ======================================================================= -->
+    <div id="hero-stage-wrapper" class="hero-stage-wrapper">
+      <section class="hero-container">
+        <!-- CAPAS VISUALES: VIDEO LOCAL Y CANVAS DINÁMICO -->
+        <div class="viewport-layer">
+          <video id="hero-video" class="hero-video" autoplay loop muted playsinline>
+            <source src="assets/hero-expo.mp4" type="video/mp4">
+          </video>
+          <canvas id="circumpolar-canvas"></canvas>
+        </div>
+
+        <!-- CAPA EDITORIAL TIPOGRÁFICA INTERACTIVA -->
+        <div class="ui-layer">
+          <!-- HEADER EDITORIAL -->
+          <header class="hero-header">
+            <div class="brand-mark interactive-element">
+              <span class="brand-square"></span>
+              <strong>NEUROFINANZAS</strong> / PSICOLOGÍA &amp; CONTADURÍA · USB
+            </div>
+
+            <div class="system-status">
+              Fricción Prefrontal: <span id="status-timer">Inactiva</span> [Sistema Límbico ⇄ Prefrontal]
+            </div>
+
+            <div class="control-cluster interactive-element">
+              <button id="btn-toggle-scrub" class="btn-wire active" type="button" title="Alternar entre avance con el scroll (Scrubbing) o bucle continuo">Scroll-Video: Activo</button>
+              <button id="btn-toggle-video" class="btn-wire" type="button" title="Pausar / Reproducir Footage">Video: Play</button>
+              <button id="btn-toggle-mute" class="btn-wire" type="button" title="Silenciar / Activar Audio">Audio: Mute</button>
+              <label for="input-hero-video" class="btn-wire" title="Cargar archivo de video MP4/WebM desde tu equipo">
+                📂 Cargar Video
+                <input type="file" id="input-hero-video" accept="video/mp4,video/webm" class="hidden">
+              </label>
+              <button id="btn-toggle-ambient" class="btn-wire" type="button" title="Modo Expositivo Contraste">Modo Ambiental</button>
+            </div>
+          </header>
+
+          <!-- MAIN / NARRATIVA VISUAL -->
+          <main class="hero-core">
+            <div class="meta-tag">[ Proyecto Integrador &middot; Psicología &amp; Contaduría Pública &middot; Pregrado 18–25 años ]</div>
+            <h1 class="hero-title">Neurofinanzas del gasto hormiga.</h1>
+            <p class="hero-abstract">
+              Cómo las compras impulsivas influyen en el bienestar de las finanzas personales: interacción entre el sistema límbico y la corteza prefrontal, brecha percepción–realidad y analítica mixta en SQL / PostgreSQL.
+            </p>
+
+            <!-- MÉTRICAS CONDUCTUALES LIVE (SINCRONIZADAS CON EL MOTOR DETERMINISTA) -->
+            <div class="metrics-ticker interactive-element">
+              <div class="metric-cell">
+                <div class="metric-label">
+                  <span>IGE (Índice Gasto Emocional)</span>
+                  <span>[0-100]</span>
+                </div>
+                <div class="metric-value" id="val-ige">84.2</div>
+                <div class="metric-sub" id="sub-ige">Alta activación / Negativo (Estrés)</div>
+              </div>
+
+              <div class="metric-cell">
+                <div class="metric-label">
+                  <span>Costo Arrepentimiento Est.</span>
+                  <span>COP</span>
+                </div>
+                <div class="metric-value" id="val-regret">$ 48.500</div>
+                <div class="metric-sub" id="sub-regret">Proyección en gastos hormiga</div>
+              </div>
+
+              <div class="metric-cell">
+                <div class="metric-label">
+                  <span>Presupuesto Multi-Cuenta</span>
+                  <span>Asignado</span>
+                </div>
+                <div class="metric-value" id="val-budget">4 Cuentas</div>
+                <div class="metric-sub" id="sub-budget">Organizado por fuentes de ingreso</div>
+              </div>
+            </div>
+          </main>
+
+          <!-- DOCK INFERIOR -->
+          <footer class="hero-dock">
+            <div class="cta-group interactive-element">
+              <button id="btn-trigger-pause" class="btn-solid" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <span id="label-pause-btn">Iniciar Pausa Consciente (10s)</span>
+              </button>
+              <button id="btn-hero-jump-stand" class="btn-wire" type="button">
+                📲 Instrumento Móvil QR ↓
+              </button>
+              <button id="btn-hero-jump-mobile" class="btn-wire" type="button">
+                📱 App Seguimiento No Punitivo ↓
+              </button>
+              <button id="btn-hero-jump-expo" class="btn-wire" type="button">
+                🏛️ Dashboard &amp; SQL ↓
+              </button>
+            </div>
+
+            <div class="control-cluster interactive-element">
+              <button id="btn-toggle-mode" class="btn-wire" type="button">Marco Hero: Pantalla Completa</button>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>
+
+    <!-- INDICADOR FLOTANTE DE ANIMACIÓN IMPULSADA POR SCROLL -->
+    <div id="scroll-scrub-hud" class="scroll-scrub-hud">
+      <span id="scroll-scrub-phase">SCROLL: 0% · FASE: IMPULSO</span>
+      <div class="scroll-scrub-bar">
+        <div id="scroll-scrub-fill" class="scroll-scrub-fill"></div>
+      </div>
+    </div>
+
+    <!-- TOP NAVIGATION HEADER & VIEW SWITCHER -->
+    <header id="workspace-anchor" class="top-nav">
+      <div class="brand-section">
+        <span class="brand-title">NEUROFINANZAS</span>
+        <span class="brand-subtitle">Gasto Hormiga &amp; Bienestar Financiero · USB</span>
+      </div>
+
+      <!-- Prominent View Mode Switcher -->
+      <div class="view-mode-switcher">
+        <button id="mode-btn-stand" class="mode-btn" type="button">
+          📲 Cuestionario QR
+        </button>
+        <button id="mode-btn-mobile" class="mode-btn" type="button">
+          📱 App No Punitiva
+        </button>
+        <button id="mode-btn-expo" class="mode-btn active" type="button">
+          🏛️ Dashboard &amp; SQL
+        </button>
+      </div>
+
+      <!-- Action Buttons & Color Psychology Badge -->
+      <div class="nav-actions">
+        <button id="btn-toggle-minds-theme" class="header-btn" type="button" title="Alternar entre interfaz 100% acromática (0% saturación) y paleta institucional académica">
+          🎨 Paleta Institucional
+        </button>
+        <button id="btn-toggle-hero-banner" class="header-btn" type="button" title="Mostrar u ocultar la cabecera cinematográfica">
+          🎬 Ocultar Hero
+        </button>
+        <button id="btn-rationale-badge" class="rationale-badge" type="button" title="Conoce la fundamentación en psicología del color">
+          ⚖️ ¿Por qué 0% color?
+        </button>
+        <button id="btn-header-reset" class="header-btn" type="button" title="Restablecer dataset semilla">
+          🔄 Semilla
+        </button>
+        <button id="btn-export-json" class="header-btn" type="button" title="Descargar copia de seguridad en JSON">
+          💾 Backup JSON
+        </button>
+        <button id="btn-export-csv" class="header-btn" type="button" title="Exportar registros a CSV">
+          📄 CSV
+        </button>
+        <label for="input-import-csv" class="header-btn" style="cursor: pointer;" title="Cargar archivo CSV de gastos">
+          📥 Importar CSV
+          <input type="file" id="input-import-csv" accept=".csv" class="hidden">
+        </label>
+        <button id="btn-header-wipe" class="header-btn btn-danger" type="button" title="Borrado total irreversible (Habeas Data)">
+          🗑️ Borrar
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="view-container">
+      <!-- VIEW 0: MOBILE QR INSTRUMENT (3 ESCALAS + VOZ CUALITATIVA) -->
+      <section id="view-panel-stand" class="view-panel">
+        <div id="stand-mobile-mount" class="stand-qr-outer">
+          <!-- Mounted by stand-mobile-view.js -->
+        </div>
+      </section>
+
+      <!-- VIEW 1: MOBILE SIMULATOR (SEGUIMIENTO NO PUNITIVO) -->
+      <section id="view-panel-mobile" class="view-panel">
+        <div class="mobile-view-wrapper">
+          <div class="phone-bezel">
+            <!-- Speaker & Camera Notch -->
+            <div class="phone-notch">
+              <div class="notch-camera"></div>
+              <div class="notch-speaker"></div>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="phone-status-bar">
+              <span id="phone-clock">10:15</span>
+              <span>📶 5G · 🔋 85%</span>
+            </div>
+
+            <!-- Scrollable Inner Screen -->
+            <div class="phone-screen">
+              <div id="mobile-screen-mount" class="phone-screen-content">
+                <!-- Mounted by mobile-view.js -->
+              </div>
+            </div>
+
+            <!-- Home Bar Indicator -->
+            <div class="phone-home-indicator"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: EXPO SAN BUENAVENTURA PRESENTATION DASHBOARD -->
+      <section id="view-panel-expo" class="view-panel active">
+        <div id="expo-view-mount" class="expo-view-wrapper">
+          <!-- Mounted by expo-view.js -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODALS & EDUCATIONAL DIALOGS (100% ACHROMATIC)
+       ========================================================================= -->
+
+  <!-- MODAL 1: COLOR PSYCHOLOGY RATIONALE -->
+  <div id="modal-rationale" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Fundamentación en Psicología del Color y Economía Conductual</h3>
+        <button class="modal-close" type="button">&times;</button>
+      </div>
+      <div style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; display: flex; flex-direction: column; gap: 14px;">
+        <p>
+          <strong>0% de Saturación Cromática:</strong> Una intervención intencional, no una omisión estética.
+        </p>
+        <p>
+          Las aplicaciones comerciales y bancarias contemporáneas emplean paletas cromáticas hiper-saturadas (rojos de urgencia, amarillos de oferta, verdes de recompensa) diseñadas para estimular la dopamina y la activación fisiológica (<em>arousal</em>), favoreciendo la toma de decisiones impulsiva del <strong>Sistema 1</strong> (Kahneman, 2011; Lerner et al., 2015).
+        </p>
+        <p>
+          <strong>Neurofinanzas del gasto hormiga</strong> opera por defecto con una paleta 100% acromática (blanco, negro y grises neutros) como fricción cognitiva no punitiva para atenuar la hiperestimulación del <strong>sistema límbico</strong> y facilitar la autorregulación de la <strong>corteza prefrontal</strong>:
+        </p>
+        <ul style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+          <li><strong>Enfriar la brecha visceral (Loewenstein, 1996):</strong> Reducir estímulos visuales distractores que detonan apetitos sensoriales de compra.</li>
+          <li><strong>Promover la metacognición deliberada (Sistema 2):</strong> Fomentar una pausa reflexiva antes de la confirmación financiera.</li>
+          <li><strong>Diferenciación textural:</strong> Emplear tramas geométricas y contraste de luminancia en el modelo circumplejo de Russell (1980) sin inducir sesgos afectivos por colores.</li>
+        </ul>
+      </div>
+      <div style="margin-top: 20px; text-align: right;">
+        <button id="btn-rationale-close" class="btn btn-primary" type="button">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 10-SECOND MINDFUL REFLECTION PAUSE -->
+  <div id="modal-mindful-pause" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 440px; text-align: center;">
+      <div class="pause-timer-container">
+        <div class="pause-timer-circle">
+          <span id="pause-timer-number" class="pause-seconds">10</span>
+        </div>
+        <h3 class="pause-reflection-prompt">Pausa Consciente de Reflexión</h3>
+        <p class="pause-subprompt">
+          Estás a punto de confirmar un <strong>gasto no planificado</strong>.<br>
+          Inhala profundo durante 10 segundos: ¿este desembolso responde a una necesidad genuina o a un intento inmediato de regular tu emoción?
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+          <button id="btn-pause-cancel" class="btn btn-primary" type="button" style="padding: 10px 18px;">
+            🛑 Reflexionar y Cancelar Gasto
+          </button>
+          <button id="btn-pause-skip" class="btn btn-outline" type="button" style="padding: 10px 14px;">
+            Confirmar Gasto
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: 5-SECOND EMOTIONAL CHECK-IN (RUSSELL CIRCUMPLEX) -->
+  <div id="modal-checkin" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Check-in Emocional Inmediato (≤ 5s)</h3>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Mapeo afectivo de Russell (1980)</span>
+        </div>
+        <button class="modal-close" type="button">&times;</button>
+      </div>
+
+      <div style="background-color: var(--bg-card); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">Monto a registrar:</span>
+        <span id="checkin-preview-amount" class="mono" style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary);">$ 0 COP</span>
+      </div>
+
+      <div class="circumplex-picker">
+        <!-- 1. Valence Axis -->
+        <div>
+          <label class="form-label" style="display: flex; justify-content: space-between;">
+            <span>1. Valencia Afectiva (¿Cómo te sientes?)</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Desagrado vs. Bienestar</span>
+          </label>
+          <div class="discrete-scale">
+            <button type="button" class="scale-btn valence-btn" data-val="-2">-2 (Muy mal)</button>
+            <button type="button" class="scale-btn valence-btn" data-val="-1">-1 (Mal)</button>
+            <button type="button" class="scale-btn valence-btn active" data-val="0">0 (Neutro)</button>
+            <button type="button" class="scale-btn valence-btn" data-val="1">+1 (Bien)</button>
+            <button type="button" class="scale-btn valence-btn" data-val="2">+2 (Muy bien)</button>
+          </div>
+        </div>
+
+        <!-- 2. Arousal Axis -->
+        <div>
+          <label class="form-label" style="display: flex; justify-content: space-between;">
+            <span>2. Nivel de Activación / Energía (Arousal)</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Tranquilidad vs. Excitación</span>
+          </label>
+          <div class="discrete-scale">
+            <button type="button" class="scale-btn arousal-btn" data-arousal="1">1 (Somnoliento)</button>
+            <button type="button" class="scale-btn arousal-btn" data-arousal="2">2 (Calmado)</button>
+            <button type="button" class="scale-btn arousal-btn active" data-arousal="3">3 (Base)</button>
+            <button type="button" class="scale-btn arousal-btn" data-arousal="4">4 (Activado)</button>
+            <button type="button" class="scale-btn arousal-btn" data-arousal="5">5 (Agitado)</button>
+          </div>
+        </div>
+
+        <!-- Cuadrante Resultante -->
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+          <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Cuadrante Afectivo:</span>
+          <span id="checkin-quadrant-badge" class="quadrant-badge quadrant-neutral">NEUTRAL</span>
+        </div>
+
+        <!-- Emotion Label Picker -->
+        <div>
+          <label class="form-label">Emoción predominante:</label>
+          <div id="checkin-emotion-tags" class="tags-catalog"></div>
+        </div>
+
+        <!-- Trigger Catalog -->
+        <div>
+          <label class="form-label">Disparador o contexto:</label>
+          <div id="checkin-trigger-tags" class="tags-catalog"></div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button id="btn-checkin-save" class="btn btn-primary btn-block" type="button" style="padding: 12px;">
+          Guardar Registro y Check-in
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: 24-HOUR DEFERRED CHECK-IN -->
+  <div id="modal-deferred-checkin" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Evaluación Diferida a 24 Horas</h3>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Revisión reflexiva en estado cognitivo "frío"</span>
+        </div>
+        <button class="modal-close" type="button">&times;</button>
+      </div>
+
+      <div id="deferred-expense-desc" style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 14px; background-color: var(--bg-card); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        Transacción
+      </div>
+
+      <div class="circumplex-picker">
+        <div>
+          <label class="form-label">¿Cuánto arrepentimiento sientes hoy por este gasto?</label>
+          <div class="discrete-scale">
+            <button type="button" class="scale-btn regret-btn active" data-regret="1">1 (Ninguno)</button>
+            <button type="button" class="scale-btn regret-btn" data-regret="2">2 (Leve)</button>
+            <button type="button" class="scale-btn regret-btn" data-regret="3">3 (Medio)</button>
+            <button type="button" class="scale-btn regret-btn" data-regret="4">4 (Alto)</button>
+            <button type="button" class="scale-btn regret-btn" data-regret="5">5 (Extremo)</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">¿Cómo se encuentra tu ánimo hoy (Valencia posterior)?</label>
+          <div class="discrete-scale">
+            <button type="button" class="scale-btn valence-after-btn" data-val="-2">-2 (Muy mal)</button>
+            <button type="button" class="scale-btn valence-after-btn" data-val="-1">-1 (Mal)</button>
+            <button type="button" class="scale-btn valence-after-btn active" data-val="0">0 (Neutro)</button>
+            <button type="button" class="scale-btn valence-after-btn" data-val="1">+1 (Bien)</button>
+            <button type="button" class="scale-btn valence-after-btn" data-val="2">+2 (Muy bien)</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button id="btn-deferred-save" class="btn btn-primary btn-block" type="button" style="padding: 12px;">
+          Guardar Evaluación a 24h
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pure Vanilla ES Modules Bootstrap -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

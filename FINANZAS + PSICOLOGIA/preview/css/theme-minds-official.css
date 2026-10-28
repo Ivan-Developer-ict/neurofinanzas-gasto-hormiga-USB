@@ -1,0 +1,88 @@
+/* ==========================================================================
+   TEMA INSTITUCIONAL OPT-IN: NEUROFINANZAS DEL GASTO HORMIGA (USB BOGOTÁ)
+   Activado únicamente cuando el usuario alterna `body.theme-minds-official`.
+   Por defecto la aplicación permanece 100% acromática (0% saturación) como
+   fricción cognitiva frente a la hiperestimulación del sistema límbico.
+   Paleta Institucional Interdisciplinar:
+   - Azul Marino Contaduría Pública: #13294B
+   - Terracota Psicología:           #C46D4E
+   - Borgoña Sinergia Disciplinar:   #5C2D46
+   ========================================================================== */
+
+body.theme-minds-official {
+  --minds-navy: #13294B;
+  --minds-navy-deep: #0B192E;
+  --minds-terracotta: #C46D4E;
+  --minds-burgundy: #5C2D46;
+  --minds-cream: #F7F4F0;
+}
+
+body.theme-minds-official .top-nav {
+  background: linear-gradient(90deg, #0B192E 0%, #13294B 55%, #5C2D46 100%);
+  border-bottom-color: #C46D4E;
+}
+
+body.theme-minds-official .mode-btn.active {
+  background-color: #C46D4E;
+  color: #FFFFFF;
+  border-color: #C46D4E;
+}
+
+body.theme-minds-official #btn-toggle-minds-theme {
+  background-color: #C46D4E;
+  color: #FFFFFF;
+  border-color: #C46D4E;
+  font-weight: 700;
+}
+
+body.theme-minds-official .hero-container {
+  background: radial-gradient(circle at 25% 30%, #13294B 0%, #0B192E 55%, #0A0A0A 100%);
+  border-bottom-color: #C46D4E;
+}
+
+body.theme-minds-official .brand-square {
+  background-color: #C46D4E;
+}
+
+body.theme-minds-official .expo-hero {
+  background: linear-gradient(135deg, #0B192E 0%, #13294B 60%, #5C2D46 100%);
+  border-color: #C46D4E;
+}
+
+body.theme-minds-official .hero-tag {
+  background-color: rgba(196, 109, 78, 0.22);
+  border-color: #C46D4E;
+  color: #F7F4F0;
+}
+
+body.theme-minds-official .stand-live-banner {
+  background: linear-gradient(135deg, #10213D 0%, #172B4D 65%, #3B1E30 100%);
+  border-color: #C46D4E;
+}
+
+body.theme-minds-official .stand-conclusion-item {
+  border-left-color: #C46D4E;
+  background-color: rgba(19, 41, 75, 0.45);
+}
+
+body.theme-minds-official .expo-stat-card {
+  border-top: 3px solid #C46D4E;
+}
+
+body.theme-minds-official .stand-bar-fill {
+  background: linear-gradient(90deg, #13294B 0%, #5C2D46 50%, #C46D4E 100%);
+}
+
+body.theme-minds-official .sql-preset-btn.active,
+body.theme-minds-official .sql-run-btn {
+  background-color: #C46D4E;
+  border-color: #C46D4E;
+  color: #FFFFFF;
+}
+
+body.theme-minds-official .hypothesis-status-badge,
+body.theme-minds-official .plan-ratio-badge {
+  border-color: #C46D4E;
+  color: #F7F4F0;
+  background-color: #13294B;
+}

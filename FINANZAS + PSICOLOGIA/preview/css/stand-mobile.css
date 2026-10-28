@@ -1,0 +1,218 @@
+/* ==========================================================================
+   INSTRUMENTO MÓVIL QR — NEUROFINANZAS DEL GASTO HORMIGA (EXPO USB 2026)
+   100% Acromático (0% Saturación) para neutralizar sesgos cromáticos in situ.
+   ========================================================================== */
+
+.stand-qr-outer {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 72px;
+}
+
+body.kiosk-stand-only .top-nav,
+body.kiosk-stand-only #hero-stage-wrapper,
+body.kiosk-stand-only #scroll-scrub-hud {
+  display: none !important;
+}
+
+body.kiosk-stand-only .stand-qr-outer {
+  padding-top: 14px;
+}
+
+.stand-shell-card {
+  background-color: rgba(18, 18, 18, 0.94);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  padding: 22px 20px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+.stand-brand-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.stand-logo-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--gray-0);
+}
+
+.stand-logo-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.stand-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.stand-step-pill {
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  background-color: var(--bg-primary);
+}
+
+.stand-step-pill.active {
+  background-color: var(--gray-0);
+  color: var(--gray-1000);
+  border-color: var(--gray-0);
+  font-weight: 700;
+}
+
+.stand-step-pill.done {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+}
+
+.stand-station-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.stand-station-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.stand-station-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+
+.stand-q-block {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.stand-q-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+
+.stand-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stand-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.stand-choice-btn {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stand-choice-btn:hover {
+  border-color: var(--gray-300);
+  color: var(--text-primary);
+}
+
+.stand-choice-btn.selected {
+  background-color: var(--gray-0);
+  color: var(--gray-1000);
+  border-color: var(--gray-0);
+  font-weight: 700;
+}
+
+.stand-wallet-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.stand-leak-preview {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-secondary);
+  margin: 12px 0;
+}
+
+.stand-nav-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stand-result-hero {
+  padding: 18px;
+  border-radius: 14px;
+  background-color: var(--bg-primary);
+  border: 2px solid var(--gray-0);
+  margin-bottom: 14px;
+}
+
+.stand-thermo-bar {
+  width: 100%;
+  height: 10px;
+  background-color: var(--gray-800);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.stand-thermo-fill {
+  height: 100%;
+  background-color: var(--gray-0);
+}
+
+@media (max-width: 480px) {
+  .stand-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}

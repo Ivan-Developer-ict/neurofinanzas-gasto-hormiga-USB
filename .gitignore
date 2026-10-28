@@ -1,0 +1,43 @@
+# ============================================================================
+# .gitignore — Neurofinanzas del Gasto Hormiga (Expo San Buenaventura 2026)
+# ============================================================================
+
+# Dependencias de Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Variables de entorno y credenciales sensibles
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+supabase-config.json
+
+# Archivos de bloqueo y temporales de SQLite (se preserva .sqlite)
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# Archivos intermedios de compilación LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.xdv
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Archivos de sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Temporales y agentes
+.agents/
+scratch/

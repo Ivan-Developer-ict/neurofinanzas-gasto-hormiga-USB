@@ -1,0 +1,20 @@
+# ============================================================================
+# DESPLIEGUE GRATUITO EN LA NUBE (RENDER.COM — $0 COP)
+# Permite que el Dashboard Expo, el QR móvil y la conexión PostgreSQL (Supabase)
+# funcionen desde cualquier celular, televisor o computador sin depender de este PC.
+# ============================================================================
+services:
+  - type: web
+    name: neurofinanzas-gasto-hormiga-usb
+    runtime: node
+    plan: free
+    rootDir: FINANZAS + PSICOLOGIA/preview
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

@@ -1,0 +1,179 @@
+% ============================================================================
+% DOCUMENTO MAESTRO LATEX — PROYECTO INTEGRADOR INTERDISCIPLINAR
+% Universidad de San Buenaventura - Sede Bogotá
+% Programas: Psicología y Contaduría Pública
+% Compatible con Overleaf (pdfLaTeX / XeLaTeX) y Tectonic local
+% ============================================================================
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+\fi
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[margin=2.54cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\definecolor{usbNavy}{HTML}{13294B}
+\definecolor{usbAccent}{HTML}{5C2D46}
+
+\onehalfspacing
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Neurofinanzas del gasto hormiga en universitarios}}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{usbNavy}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{usbAccent}}{\thesubsection}{0.6em}{}
+
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% PORTADA INSTITUCIONAL
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \setstretch{1.2}
+  \includegraphics[width=3.2cm]{assets/escudo_usb.png}\par
+  \vspace{0.25cm}
+  {\Large\bfseries UNIVERSIDAD DE SAN BUENAVENTURA\par}
+  \vspace{0.1cm}
+  {\normalsize SEDE BOGOTÁ\par}
+  \vspace{0.2cm}
+  {\small FACULTAD DE CIENCIAS HUMANAS Y SOCIALES — PROGRAMA DE PSICOLOGÍA\par}
+  {\small FACULTAD DE CIENCIAS EMPRESARIALES — PROGRAMA DE CONTADURÍA PÚBLICA\par}
+
+  \vspace{1.1cm}
+  \rule{\textwidth}{1.2pt}\par
+  \vspace{0.4cm}
+  {\LARGE\bfseries\color{usbNavy} Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales\par}
+  \vspace{0.4cm}
+  \rule{\textwidth}{1.2pt}\par
+
+  \vspace{0.8cm}
+  {\large Proyecto Integrador — Expo San Buenaventura 2026\par}
+
+  \vspace{1.1cm}
+  \begin{minipage}{0.92\textwidth}
+    \centering
+    \textbf{Equipo Investigador:}\\[0.2cm]
+    \textit{Psicología:} Estefanía Pinzón $\cdot$ Laura Valentina Ávila $\cdot$ Valeria Rico $\cdot$ Karen Garzón\\[0.15cm]
+    \textit{Contaduría Pública:} Iván Peña $\cdot$ Gabriela Gamboa $\cdot$ María José $\cdot$ María Paula\\[0.45cm]
+    \textbf{Docentes Asesores:}\\[0.15cm]
+    Prof. Julio César Chamorro (Contaduría Pública) $\cdot$ Prof. Cristian Rodríguez (Psicología)
+  \end{minipage}
+
+  \vfill
+  {\normalsize Bogotá D.C., Colombia\\2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+% ----------------------------------------------------------------------------
+% 1. PLANTEAMIENTO DEL PROBLEMA
+% ----------------------------------------------------------------------------
+\section{Planteamiento del Problema}
+
+Los universitarios enfrentan una etapa de transición hacia la autonomía financiera en la que deben administrar ingresos limitados ---becas, apoyos familiares o trabajos parciales--- mientras son expuestos a un entorno de consumo digital hiperestimulado. En este contexto, el gasto hormiga ---pequeños desembolsos cotidianos que pasan desapercibidos--- y las compras impulsivas se combinan para erosionar la capacidad de ahorro y la estabilidad financiera de los estudiantes.
+
+Los datos disponibles muestran una realidad preocupante: el $71.7\%$ de los universitarios encuestados reconoce que los gastos menores representan entre un $5\%$ y un $9\%$ de su presupuesto mensual, mientras que un $28.2\%$ reporta que estos sobrepasan el $10\%$ de sus ingresos. Otras estimaciones sugieren que los gastos hormiga pueden llegar a representar hasta el $35\%$ del presupuesto de un estudiante si no se identifican y controlan. A pesar de esta magnitud, el $64.5\%$ de los estudiantes percibe que estos gastos tienen un impacto ``leve o moderado'' en su capacidad de ahorro, lo que evidencia una brecha entre la percepción y la realidad acumulativa del fenómeno.
+
+Desde la perspectiva de las neurofinanzas, esta brecha se explica por la interacción entre el \textbf{sistema límbico} ---que responde a la recompensa inmediata, los descuentos y la novedad--- y la \textbf{corteza prefrontal}, encargada del autocontrol y la planificación a largo plazo. En la Generación Z, esta interacción se traduce en decisiones financieras rápidas basadas en emoción, seguidas de una reflexión cognitiva posterior. Sesgos como la gratificación inmediata, el sesgo de presente y el exceso de confianza actúan como ``gatillos'' que propician el consumo impulsivo y relegan las finanzas personales a un segundo plano.
+
+El problema se agrava porque el gasto hormiga no es solo una ``fuga financiera'': para muchos jóvenes, estos pequeños gastos cumplen una función emocional como válvulas de recompensa y mecanismos para sobrellevar la rutina académica. La tensión entre mantener el control financiero y preservar espacios de disfrute personal genera culpa, estrés y, en muchos casos, evita que los estudiantes utilicen herramientas de seguimiento presupuestario. El resultado es un círculo vicioso en el que las compras impulsivas alimentan el malestar financiero, y ese malestar, a su vez, incrementa la probabilidad de recurrir al gasto como mecanismo de regulación emocional.
+
+La investigación sobre este fenómeno en población universitaria es aún incipiente en el ámbito hispanohablante. Los estudios existentes se han centrado en la educación financiera tradicional, sin integrar los aportes de las neurofinanzas para explicar por qué los estudiantes, aun conociendo las consecuencias negativas del gasto impulsivo, siguen incurriendo en él. Esta propuesta busca cubrir ese vacío.
+
+% ----------------------------------------------------------------------------
+% 2. JUSTIFICACIÓN
+% ----------------------------------------------------------------------------
+\section{Justificación}
+
+La relevancia de esta investigación se sustenta en tres dimensiones articuladas:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Académica.} Las neurofinanzas constituyen un campo emergente que integra neurociencia, psicología cognitiva y economía del comportamiento. Aplicarlas al estudio del gasto hormiga en universitarios permite superar el enfoque prescriptivo de la educación financiera tradicional (``deberías ahorrar'') y avanzar hacia una comprensión de los mecanismos neurocognitivos que subyacen a las decisiones de consumo impulsivo. La literatura sobre Generación Z y decisiones financieras en entornos digitales subraya la necesidad de enfoques interdisciplinarios que atiendan la interacción entre emoción, cognición y contexto digital.
+
+  \item \textbf{Social y práctica.} El bienestar financiero de los universitarios no es solo un asunto individual: impacta su rendimiento académico, su salud mental y su transición hacia la vida adulta. Los estudios muestran que el estrés financiero eleva los niveles de cortisol, afectando la memoria, la concentración y la capacidad de tomar decisiones claras, lo que puede perpetuar el ciclo de malas decisiones financieras. Intervenir en esta etapa es estratégico para prevenir el sobreendeudamiento y promover hábitos sostenibles.
+
+  \item \textbf{Educativa.} Los hallazgos pueden traducirse en programas de alfabetización financiera con base neurocientífica, orientados no solo a transmitir información, sino a entrenar la autorregulación, la identificación de ``gatillos'' emocionales y la creación de fricciones cognitivas que reduzcan la impulsividad. Universidades y entidades de educación financiera han comenzado a incorporar estos enfoques, pero aún falta evidencia empírica sobre su efectividad en poblaciones universitarias hispanohablantes.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+% 3. OBJETIVOS
+% ----------------------------------------------------------------------------
+\section{Objetivos}
+
+\subsection*{Objetivo General}
+Analizar la influencia del gasto hormiga y las compras impulsivas en el bienestar de las finanzas personales de estudiantes universitarios, desde una perspectiva neurofinanciera que integre los sesgos cognitivos y los factores emocionales involucrados.
+
+\subsection*{Objetivos Específicos}
+\begin{enumerate}[leftmargin=1.6em]
+  \item Identificar y cuantificar los patrones de gasto hormiga y compras impulsivas de bajo monto en estudiantes universitarios, estimando su frecuencia, monto promedio y proporción del presupuesto mensual.
+  \item Establecer la relación predictiva de los sesgos cognitivos ---gratificación inmediata, sesgo de presente y aprobación social--- y los factores emocionales ---estrés, ansiedad y recompensa--- sobre la frecuencia de compras impulsivas y el bienestar financiero percibido.
+  \item Analizar las experiencias, significados y estrategias de autocontrol que los estudiantes atribuyen al gasto hormiga y a las compras impulsivas, para formular recomendaciones de intervención con enfoque neurofinanciero.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+% 4. METODOLOGÍA
+% ----------------------------------------------------------------------------
+\section{Metodología}
+
+La presente investigación se desarrollará bajo un \textbf{enfoque mixto con diseño explicativo secuencial}. Este diseño permite, en un primer momento, medir y caracterizar cuantitativamente la incidencia del gasto hormiga, los sesgos cognitivos y el bienestar financiero percibido en estudiantes universitarios; y, en un segundo momento, profundizar cualitativamente en las experiencias, emociones y significados que los estudiantes atribuyen a sus decisiones de consumo. La integración de ambos momentos no será una simple suma de datos, sino que la fase cualitativa permitirá explicar e interpretar los resultados cuantitativos, especialmente aquellos relacionados con la subestimación del gasto, la ambivalencia emocional y las dificultades de autocontrol.
+
+\subsection{Participantes y Muestreo}
+Participarán estudiantes universitarios de pregrado, entre \textbf{18 y 25 años}, de una o varias instituciones de educación superior. Para la fase cuantitativa se estima una muestra de $N = 250\text{ a }300$ participantes, seleccionados mediante muestreo no probabilístico por conveniencia. Para la fase cualitativa se seleccionarán de $n = 12\text{ a }15$ participantes bajo el criterio de \textbf{máxima variación} en patrones de gasto, con el fin de contrastar experiencias de bajo, medio y alto gasto hormiga, así como distintos niveles de bienestar financiero percibido.
+
+\subsection{Instrumentos y Operacionalización}
+En la fase cuantitativa se aplicará un cuestionario de hábitos de gasto hormiga que indagará la frecuencia, los tipos de gasto ---café, snacks, transporte, suscripciones y compras online---, el monto promedio y la proporción del presupuesto. Asimismo, se utilizarán una escala de sesgos cognitivos financieros, adaptada para medir gratificación inmediata, sesgo de presente y aprobación social, junto con factores emocionales (estrés, ansiedad y recompensa), y una escala de bienestar financiero percibido que contemplará estrés financiero, tranquilidad, capacidad de ahorro y planificación futura. En la fase cualitativa se empleará una entrevista semiestructurada orientada a explorar la función emocional del gasto hormiga, los episodios de compra impulsiva, las estrategias de autocontrol y la percepción del impacto en el bienestar.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Matriz de operacionalización e instrumentos del diseño mixto secuencial}
+  \vspace{0.2cm}
+  \small
+  \begin{tabular}{@{}p{3.2cm}p{4.6cm}p{4.2cm}p{3.2cm}@{}}
+    \toprule
+    \textbf{Fase / Objetivo} & \textbf{Dimensiones Evaluadas} & \textbf{Instrumento} & \textbf{Análisis} \\
+    \midrule
+    Cuantitativa (Obj. 1) & Café, snacks, transporte, suscripciones, compras online; ticket, frecuencia y $\%$ ingreso & Cuestionario digital QR de hábitos de gasto hormiga & Descriptivo y brecha percepción-realidad \\
+    \addlinespace
+    Cuantitativa (Obj. 2) & Gratificación inmediata, sesgo de presente, aprobación social; estrés, ansiedad, recompensa & Escala de sesgos cognitivos y gatillos emocionales (Likert 1--5) & Correlacional ($r$) y regresión múltiple ($R^2, \beta$) \\
+    \addlinespace
+    Cuantitativa (Obj. 2) & Estrés financiero, tranquilidad, capacidad de ahorro, planificación futura & Escala de bienestar financiero percibido (Likert 1--5) & Variable criterio ($Y$) en modelo OLS \\
+    \addlinespace
+    Cualitativa (Obj. 3) & Función emocional, episodios impulsivos, barreras y autocontrol ($n = 12\text{--}15$) & Entrevista semiestructurada de máxima variación & Análisis temático y codificación abierta \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Procedimiento y Modelo Analítico}
+El procedimiento se desarrollará de forma secuencial. Primero se aplicarán los instrumentos cuantitativos mediante captura móvil QR conectada a una base de datos relacional SQL / PostgreSQL (\texttt{public.participantes\_neurofinanzas}), y se realizará un análisis descriptivo, correlacional y de regresión lineal múltiple para examinar el peso predictivo de los sesgos cognitivos ($X_1$), los factores emocionales ($X_2$) y la proporción de gasto hormiga ($X_3$) sobre el bienestar financiero percibido ($Y$):
+\begin{equation}
+  \hat{Y}_{\text{Bienestar}} = \beta_0 + \beta_1 X_{\text{Sesgos}} + \beta_2 X_{\text{Emociones}} + \beta_3 X_{\text{\%Presupuesto}} + \varepsilon
+\end{equation}
+
+A partir de estos resultados se seleccionarán los casos cualitativos de máxima variación (bajo, medio y alto gasto hormiga) y se realizarán las entrevistas semiestructuradas. Luego, las transcripciones se analizarán mediante análisis temático, con codificación abierta y agrupación en categorías emergentes como \textit{función emocional del gasto}, \textit{``gatillos'' percibidos} y \textit{barreras para el autocontrol}. Finalmente, se integrarán ambos tipos de resultados para interpretar la tensión entre control y disfrute, así como para formular recomendaciones de intervención neurofinanciera.
+
+\subsection{Consideraciones Éticas e Intervención}
+La investigación contemplará consentimiento informado, participación voluntaria, confidencialidad de la información y uso exclusivamente académico de los datos (Ley 1581 de 2012 y Ley 1090 de 2006). Esta metodología permitirá abordar de manera articulada los objetivos propuestos y generar evidencia útil para diseñar intervenciones de educación financiera con enfoque neurocognitivo, tales como talleres, aplicaciones de seguimiento con retroalimentación no punitiva y espacios de acompañamiento psicológico-financiero.
+
+\end{document}

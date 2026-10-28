@@ -1,0 +1,91 @@
+/* ==========================================================================
+   HORMIGA EMOCIONAL — DESIGN SYSTEM TOKENS (100% ACHROMATIC)
+   Grounded in Color Psychology & Behavioral Economics:
+   Pure black, white, and neutral grays (0% saturation) are used exclusively.
+   Saturated chromatic colors (red, green, blue, yellow) activate visual arousal
+   and trigger impulsive System 1 consumption behaviors. This achromatic interface
+   quells emotional arousal, stabilizes the hot-cold empathy gap (Loewenstein, 1996),
+   and reinforces reflective mental accounting (Thaler, 1985).
+   ========================================================================== */
+
+:root {
+  /* --- Pure Grayscale Palette (Saturation = 0%) --- */
+  --gray-0: #ffffff;
+  --gray-50: #fafafa;
+  --gray-100: #f4f4f4;
+  --gray-200: #e5e5e5;
+  --gray-300: #d4d4d4;
+  --gray-400: #a3a3a3;
+  --gray-500: #737373;
+  --gray-600: #525252;
+  --gray-700: #404040;
+  --gray-800: #262626;
+  --gray-900: #171717;
+  --gray-950: #0a0a0a;
+  --gray-1000: #000000;
+
+  /* --- Semantic Surfaces & Backgrounds --- */
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #171717;
+  --bg-card: #171717;
+  --bg-card-hover: #262626;
+  --bg-overlay: rgba(10, 10, 10, 0.88);
+  --bg-input: #171717;
+  --bg-active: #262626;
+
+  /* --- Text & Typographic Hierarchy --- */
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d4;
+  --text-muted: #737373;
+  --text-dim: #525252;
+  --text-inverse: #0a0a0a;
+
+  /* --- Borders & Outlines --- */
+  --border-subtle: #262626;
+  --border-default: #404040;
+  --border-strong: #737373;
+  --border-highlight: #fafafa;
+
+  /* --- Circumplex Quadrants (Achromatic Textures & Hatches) ---
+     Russell's Circumplex Model (1980):
+     - Tensión (v < 0, a_c > 0): 45deg diagonal hatch pattern
+     - Bajón (v < 0, a_c < 0): Dense horizontal or deep solid gray
+     - Entusiasmo (v > 0, a_c > 0): -45deg inverse diagonal hatch pattern
+     - Calma (v > 0, a_c < 0): Solid light gray fill
+     - Neutral (v = 0 or a_c = 0): Medium neutral border & fill
+  */
+  --q-tension-bg: #171717;
+  --q-tension-border: #a3a3a3;
+  --q-tension-hatch: repeating-linear-gradient(45deg, #262626, #262626 4px, #404040 4px, #404040 8px);
+
+  --q-bajon-bg: #0a0a0a;
+  --q-bajon-border: #525252;
+  --q-bajon-hatch: repeating-linear-gradient(0deg, #171717, #171717 3px, #262626 3px, #262626 6px);
+
+  --q-entusiasmo-bg: #262626;
+  --q-entusiasmo-border: #fafafa;
+  --q-entusiasmo-hatch: repeating-linear-gradient(-45deg, #404040, #404040 4px, #525252 4px, #525252 8px);
+
+  --q-calma-bg: #171717;
+  --q-calma-border: #d4d4d4;
+  --q-calma-hatch: #d4d4d4;
+
+  --q-neutral-bg: #171717;
+  --q-neutral-border: #737373;
+  --q-neutral-hatch: #525252;
+
+  /* --- Typography & Spacing --- */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "Segoe UI Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.9);
+  --shadow-bezel: 0 25px 60px -15px rgba(0, 0, 0, 0.95);
+}

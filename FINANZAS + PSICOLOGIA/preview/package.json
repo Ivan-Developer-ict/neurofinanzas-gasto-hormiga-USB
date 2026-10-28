@@ -1,0 +1,21 @@
+{
+  "name": "neurofinanzas-gasto-hormiga-usb",
+  "version": "2.0.0",
+  "description": "Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales — Universidad de San Buenaventura Bogotá",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/**/*.test.js"
+  },
+  "keywords": [
+    "neurofinanzas",
+    "gasto-hormiga",
+    "bienestar-financiero",
+    "sesgos-cognitivos",
+    "postgresql",
+    "expo-san-buenaventura"
+  ],
+  "author": "Universidad de San Buenaventura - Bogotá (Psicología & Contaduría Pública)",
+  "license": "Apache-2.0"
+}

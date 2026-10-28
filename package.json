@@ -1,0 +1,15 @@
+{
+  "name": "neurofinanzas-gasto-hormiga-expo-root",
+  "version": "2.0.0",
+  "description": "Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales — Expo San Buenaventura 2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node \"FINANZAS + PSICOLOGIA/preview/server.js\"",
+    "test": "npm --prefix \"FINANZAS + PSICOLOGIA/preview\" test",
+    "test:adversarial": "node \"FINANZAS + PSICOLOGIA/preview/test/adversarial-stress.js\"",
+    "compile:latex": "powershell -ExecutionPolicy Bypass -File \"FINANZAS + PSICOLOGIA/entregables_latex/compilar_pdfs.ps1\""
+  },
+  "author": "Universidad de San Buenaventura - Bogotá (Psicología & Contaduría Pública)",
+  "license": "Apache-2.0"
+}
