@@ -10,10 +10,7 @@ export function initHeroView() {
   const video = document.getElementById('hero-video');
   const btnToggleScrub = document.getElementById('btn-toggle-scrub');
   const btnToggleVideo = document.getElementById('btn-toggle-video');
-  const btnToggleMute = document.getElementById('btn-toggle-mute');
-  const btnToggleAmbient = document.getElementById('btn-toggle-ambient');
   const btnToggleMode = document.getElementById('btn-toggle-mode');
-  const inputHeroVideo = document.getElementById('input-hero-video');
   const btnJumpStand = document.getElementById('btn-hero-jump-stand');
   const btnJumpSimulator = document.getElementById('btn-hero-jump-mobile');
   const btnJumpExpo = document.getElementById('btn-hero-jump-expo');
@@ -61,7 +58,7 @@ export function initHeroView() {
   updateScrollProgress();
 
   // -------------------------------------------------------------------------
-  // B. CONTROLADOR DE VIDEO HERO (SCROLL-SCRUBBING & CARGA MP4/WEBM)
+  // B. CONTROLADOR DE VIDEO HERO (SCROLL-SCRUBBING)
   // -------------------------------------------------------------------------
   if (btnToggleScrub) {
     btnToggleScrub.addEventListener('click', () => {
@@ -98,10 +95,8 @@ export function initHeroView() {
 
     btnToggleVideo.addEventListener('click', () => {
       if (!video.duration || isNaN(video.duration)) {
-        if (inputHeroVideo) inputHeroVideo.click();
         return;
       }
-      // Si pulsa Play/Stop manualmente, alternar reproducción continua
       if (video.paused) {
         STATE.isScrollScrubEnabled = false;
         if (btnToggleScrub) {
@@ -115,31 +110,6 @@ export function initHeroView() {
         video.pause();
         btnToggleVideo.textContent = 'Video: Play';
       }
-    });
-  }
-
-  if (inputHeroVideo && video) {
-    inputHeroVideo.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const fileUrl = URL.createObjectURL(file);
-      video.src = fileUrl;
-      video.load();
-    });
-  }
-
-  if (btnToggleMute && video) {
-    btnToggleMute.addEventListener('click', () => {
-      video.muted = !video.muted;
-      btnToggleMute.textContent = video.muted ? 'Audio: Mute' : 'Audio: On';
-      btnToggleMute.classList.toggle('active', !video.muted);
-    });
-  }
-
-  if (btnToggleAmbient) {
-    btnToggleAmbient.addEventListener('click', () => {
-      document.body.classList.toggle('ambient-mode');
-      btnToggleAmbient.classList.toggle('active');
     });
   }
 
@@ -157,7 +127,7 @@ export function initHeroView() {
   if (btnToggleHeroBanner) {
     btnToggleHeroBanner.addEventListener('click', () => {
       const collapsed = heroWrapper.classList.toggle('hero-collapsed');
-      btnToggleHeroBanner.textContent = collapsed ? '🎬 Mostrar Cabecera Hero' : '🎬 Ocultar Hero';
+      btnToggleHeroBanner.textContent = collapsed ? 'Mostrar Cabecera Hero' : 'Ocultar Hero';
       setTimeout(updateScrollProgress, 50);
     });
   }

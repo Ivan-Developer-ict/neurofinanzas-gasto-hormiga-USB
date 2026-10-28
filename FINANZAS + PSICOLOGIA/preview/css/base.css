@@ -191,3 +191,159 @@ html, body {
 .text-primary {
   color: var(--text-primary);
 }
+
+.brand-logo-svg {
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+
+.nav-admin-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-btn-admin {
+  border-left: 1px solid var(--border-subtle);
+}
+
+/* --- Professional Author & Academic Footer (100% Achromatic) --- */
+.site-footer {
+  margin-top: auto;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-default);
+  padding: 24px;
+}
+
+.site-footer-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-footer-brand {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-footer-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.site-footer-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.site-footer-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.site-footer-author {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.site-footer-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.footer-social-link:hover {
+  background-color: var(--gray-0);
+  color: var(--text-inverse);
+  border-color: var(--gray-0);
+}
+
+@media (max-width: 960px) {
+  .top-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .brand-section {
+    justify-content: space-between;
+  }
+
+  .brand-subtitle {
+    display: block;
+    border-left: none;
+    padding-left: 0;
+    font-size: 0.74rem;
+  }
+
+  .view-mode-switcher {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .site-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-footer-contact,
+  .site-footer-author {
+    align-items: flex-start;
+  }
+}

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales | USB 2026</title>
-  <meta name="description" content="Proyecto Integrador: Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales. Investigación mixta (N=250-300 + n=12-15), app no punitiva y analítica SQL / PostgreSQL.">
+  <title>Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales | Contaduría Pública USB 2026</title>
+  <meta name="description" content="Proyecto Integrador Contaduría Pública: Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales. Universidad de San Buenaventura, Sede Bogotá.">
   
   <!-- Achromatic Design System Stylesheets (0% Saturation Default + Opt-In Institutional Theme) -->
   <link rel="stylesheet" href="css/variables.css">
@@ -36,32 +36,30 @@
           <!-- HEADER EDITORIAL -->
           <header class="hero-header">
             <div class="brand-mark interactive-element">
-              <span class="brand-square"></span>
-              <strong>NEUROFINANZAS</strong> / PSICOLOGÍA &amp; CONTADURÍA · USB
+              <svg class="brand-logo-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="3"/>
+                <path d="M6 16V10M10 16V8M14 16V12M18 16V7"/>
+                <circle cx="18" cy="7" r="1.5" fill="currentColor"/>
+              </svg>
+              <strong>NEUROFINANZAS</strong> / CONTADURÍA PÚBLICA · USB BOGOTÁ
             </div>
 
             <div class="system-status">
-              Fricción Prefrontal: <span id="status-timer">Inactiva</span> [Sistema Límbico ⇄ Prefrontal]
+              Fricción Prefrontal: <span id="status-timer">Inactiva</span> [Sistema Límbico / Prefrontal]
             </div>
 
             <div class="control-cluster interactive-element">
               <button id="btn-toggle-scrub" class="btn-wire active" type="button" title="Alternar entre avance con el scroll (Scrubbing) o bucle continuo">Scroll-Video: Activo</button>
               <button id="btn-toggle-video" class="btn-wire" type="button" title="Pausar / Reproducir Footage">Video: Play</button>
-              <button id="btn-toggle-mute" class="btn-wire" type="button" title="Silenciar / Activar Audio">Audio: Mute</button>
-              <label for="input-hero-video" class="btn-wire" title="Cargar archivo de video MP4/WebM desde tu equipo">
-                📂 Cargar Video
-                <input type="file" id="input-hero-video" accept="video/mp4,video/webm" class="hidden">
-              </label>
-              <button id="btn-toggle-ambient" class="btn-wire" type="button" title="Modo Expositivo Contraste">Modo Ambiental</button>
             </div>
           </header>
 
           <!-- MAIN / NARRATIVA VISUAL -->
           <main class="hero-core">
-            <div class="meta-tag">[ Proyecto Integrador &middot; Psicología &amp; Contaduría Pública &middot; Pregrado 18–25 años ]</div>
+            <div class="meta-tag">[ Proyecto Integrador &middot; Contaduría Pública &middot; Universidad de San Buenaventura Bogotá ]</div>
             <h1 class="hero-title">Neurofinanzas del gasto hormiga.</h1>
             <p class="hero-abstract">
-              Cómo las compras impulsivas influyen en el bienestar de las finanzas personales: interacción entre el sistema límbico y la corteza prefrontal, brecha percepción–realidad y analítica mixta en SQL / PostgreSQL.
+              Cómo las compras impulsivas influyen en el bienestar de las finanzas personales: brecha percepción–realidad, autorregulación prefrontal y seguimiento financiero no punitivo con respaldo SQL / PostgreSQL.
             </p>
 
             <!-- MÉTRICAS CONDUCTUALES LIVE (SINCRONIZADAS CON EL MOTOR DETERMINISTA) -->
@@ -103,13 +101,13 @@
                 <span id="label-pause-btn">Iniciar Pausa Consciente (10s)</span>
               </button>
               <button id="btn-hero-jump-stand" class="btn-wire" type="button">
-                📲 Instrumento Móvil QR ↓
+                1. Cuestionario QR
               </button>
               <button id="btn-hero-jump-mobile" class="btn-wire" type="button">
-                📱 App Seguimiento No Punitivo ↓
+                2. App Seguimiento No Punitivo
               </button>
               <button id="btn-hero-jump-expo" class="btn-wire" type="button">
-                🏛️ Dashboard &amp; SQL ↓
+                Acceso Docente / SQL
               </button>
             </div>
 
@@ -132,63 +130,75 @@
     <!-- TOP NAVIGATION HEADER & VIEW SWITCHER -->
     <header id="workspace-anchor" class="top-nav">
       <div class="brand-section">
-        <span class="brand-title">NEUROFINANZAS</span>
-        <span class="brand-subtitle">Gasto Hormiga &amp; Bienestar Financiero · USB</span>
+        <svg class="brand-logo-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="3"/>
+          <path d="M6 16V10M10 16V8M14 16V12M18 16V7"/>
+          <circle cx="18" cy="7" r="1.5" fill="currentColor"/>
+        </svg>
+        <div>
+          <span class="brand-title">NEUROFINANZAS</span>
+          <span class="brand-subtitle">Contaduría Pública · Universidad de San Buenaventura</span>
+        </div>
       </div>
 
-      <!-- Prominent View Mode Switcher -->
+      <!-- Prominent View Mode Switcher: 2 Public Tools + Protected Admin Access -->
       <div class="view-mode-switcher">
-        <button id="mode-btn-stand" class="mode-btn" type="button">
-          📲 Cuestionario QR
+        <button id="mode-btn-stand" class="mode-btn active" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h7v7h-7z"/></svg>
+          1. Cuestionario QR
         </button>
         <button id="mode-btn-mobile" class="mode-btn" type="button">
-          📱 App No Punitiva
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+          2. App No Punitiva
         </button>
-        <button id="mode-btn-expo" class="mode-btn active" type="button">
-          🏛️ Dashboard &amp; SQL
+        <button id="mode-btn-expo" class="mode-btn mode-btn-admin" type="button" title="Panel reservado para Docente Evaluador y Administrador (Clave requerida)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span id="label-mode-expo">Acceso Docente / SQL</span>
         </button>
       </div>
 
       <!-- Action Buttons & Color Psychology Badge -->
       <div class="nav-actions">
         <button id="btn-toggle-minds-theme" class="header-btn" type="button" title="Alternar entre interfaz 100% acromática (0% saturación) y paleta institucional académica">
-          🎨 Paleta Institucional
+          Paleta Institucional
         </button>
         <button id="btn-toggle-hero-banner" class="header-btn" type="button" title="Mostrar u ocultar la cabecera cinematográfica">
-          🎬 Ocultar Hero
+          Ocultar Hero
         </button>
-        <button id="btn-rationale-badge" class="rationale-badge" type="button" title="Conoce la fundamentación en psicología del color">
-          ⚖️ ¿Por qué 0% color?
+        <button id="btn-rationale-badge" class="rationale-badge" type="button" title="Conoce la fundamentación en percepción cromática y economía conductual">
+          ¿Por qué 0% color?
         </button>
-        <button id="btn-header-reset" class="header-btn" type="button" title="Restablecer dataset semilla">
-          🔄 Semilla
-        </button>
-        <button id="btn-export-json" class="header-btn" type="button" title="Descargar copia de seguridad en JSON">
-          💾 Backup JSON
-        </button>
-        <button id="btn-export-csv" class="header-btn" type="button" title="Exportar registros a CSV">
-          📄 CSV
-        </button>
-        <label for="input-import-csv" class="header-btn" style="cursor: pointer;" title="Cargar archivo CSV de gastos">
-          📥 Importar CSV
-          <input type="file" id="input-import-csv" accept=".csv" class="hidden">
-        </label>
-        <button id="btn-header-wipe" class="header-btn btn-danger" type="button" title="Borrado total irreversible (Habeas Data)">
-          🗑️ Borrar
-        </button>
+        <div id="admin-nav-tools" class="nav-admin-cluster hidden">
+          <button id="btn-header-reset" class="header-btn" type="button" title="Restablecer dataset semilla">
+            Semilla
+          </button>
+          <button id="btn-export-json" class="header-btn" type="button" title="Descargar copia de seguridad en JSON">
+            Backup JSON
+          </button>
+          <button id="btn-export-csv" class="header-btn" type="button" title="Exportar registros a CSV">
+            CSV
+          </button>
+          <label for="input-import-csv" class="header-btn" style="cursor: pointer;" title="Cargar archivo CSV de gastos">
+            Importar CSV
+            <input type="file" id="input-import-csv" accept=".csv" class="hidden">
+          </label>
+          <button id="btn-header-wipe" class="header-btn btn-danger" type="button" title="Borrado total irreversible (Habeas Data)">
+            Borrar Local
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- MAIN VIEW CONTAINER -->
     <main class="view-container">
-      <!-- VIEW 0: MOBILE QR INSTRUMENT (3 ESCALAS + VOZ CUALITATIVA) -->
-      <section id="view-panel-stand" class="view-panel">
+      <!-- VIEW 0: MOBILE QR INSTRUMENT (PUBLIC DEFAULT) -->
+      <section id="view-panel-stand" class="view-panel active">
         <div id="stand-mobile-mount" class="stand-qr-outer">
           <!-- Mounted by stand-mobile-view.js -->
         </div>
       </section>
 
-      <!-- VIEW 1: MOBILE SIMULATOR (SEGUIMIENTO NO PUNITIVO) -->
+      <!-- VIEW 1: MOBILE SIMULATOR (PUBLIC APP NO PUNITIVA) -->
       <section id="view-panel-mobile" class="view-panel">
         <div class="mobile-view-wrapper">
           <div class="phone-bezel">
@@ -201,7 +211,7 @@
             <!-- Status Bar -->
             <div class="phone-status-bar">
               <span id="phone-clock">10:15</span>
-              <span>📶 5G · 🔋 85%</span>
+              <span>5G · 85%</span>
             </div>
 
             <!-- Scrollable Inner Screen -->
@@ -217,24 +227,100 @@
         </div>
       </section>
 
-      <!-- VIEW 2: EXPO SAN BUENAVENTURA PRESENTATION DASHBOARD -->
-      <section id="view-panel-expo" class="view-panel active">
+      <!-- VIEW 2: ADMIN DASHBOARD & SQL LAB (PROTECTED BY ADMIN KEY) -->
+      <section id="view-panel-expo" class="view-panel">
         <div id="expo-view-mount" class="expo-view-wrapper">
           <!-- Mounted by expo-view.js -->
         </div>
       </section>
     </main>
+
+    <!-- =======================================================================
+         PROFESSIONAL AUTHOR & ACADEMIC FOOTER (100% ACHROMATIC)
+         ======================================================================= -->
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="site-footer-brand">
+          <div class="site-footer-logo-row">
+            <svg class="brand-logo-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3"/>
+              <path d="M6 16V10M10 16V8M14 16V12M18 16V7"/>
+              <circle cx="18" cy="7" r="1.5" fill="currentColor"/>
+            </svg>
+            <strong>NEUROFINANZAS DEL GASTO HORMIGA</strong>
+          </div>
+          <p class="site-footer-sub">
+            Proyecto Integrador · Programa de Contaduría Pública · Universidad de San Buenaventura, Sede Bogotá (2026).
+            Arquitectura Full-Stack Node.js + SQLite + PostgreSQL (Supabase) bajo Diseño Acromático 0% Saturación.
+          </p>
+        </div>
+
+        <div class="site-footer-contact">
+          <div class="site-footer-author">
+            <span class="site-footer-label">AUTOR Y ARQUITECTO DE SOFTWARE</span>
+            <strong>Iván Peña — Contaduría Pública &amp; Desarrollo de Software</strong>
+          </div>
+          <div class="site-footer-links">
+            <a href="https://www.linkedin.com/in/iv%C3%A1n-pe%C3%B1a/" target="_blank" rel="noopener noreferrer" class="footer-social-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="8" y1="11" x2="8" y2="16"/><line x1="8" y1="8" x2="8" y2="8.01"/><line x1="12" y1="16" x2="12" y2="11"/><path d="M16 16v-3a2 2 0 0 0-4 0"/></svg>
+              <span>LinkedIn · Iván Peña</span>
+            </a>
+            <a href="https://github.com/Ivan-Developer-ict" target="_blank" rel="noopener noreferrer" class="footer-social-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span>GitHub · Ivan-Developer-ict</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- =========================================================================
        MODALS & EDUCATIONAL DIALOGS (100% ACHROMATIC)
        ========================================================================= -->
 
-  <!-- MODAL 1: COLOR PSYCHOLOGY RATIONALE -->
+  <!-- MODAL 0: ADMIN / DOCENTE AUTHENTICATION GATE -->
+  <div id="modal-admin-auth" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Acceso Docente / Administrador</h3>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Dashboard Analítico en Tiempo Real y Laboratorio SQL Dual</span>
+        </div>
+        <button id="btn-admin-modal-close" class="modal-close" type="button">&times;</button>
+      </div>
+      <form id="form-admin-auth" style="display: flex; flex-direction: column; gap: 14px;">
+        <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55;">
+          El público general interactúa con el <strong>Cuestionario QR</strong> y la <strong>App No Punitiva</strong>. Para inspeccionar los gráficos en tiempo real y el motor SQL (tablas <code>participantes_neurofinanzas</code> y <code>gastos_app_no_punitiva</code>), ingresa la clave docente:
+        </p>
+        <div>
+          <label for="input-admin-key" class="form-label">Clave de Acceso Administrativo</label>
+          <input
+            type="password"
+            id="input-admin-key"
+            class="form-input mono"
+            placeholder="Ingresa la clave docente (ej. USB2026)"
+            autocomplete="off"
+            required
+          >
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;">
+            Credencial académica para evaluación Expo USB 2026: <code class="mono">USB2026</code>
+          </div>
+        </div>
+        <div id="admin-auth-feedback" class="hidden" style="font-size: 0.8rem; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background-color: var(--bg-primary); color: var(--text-primary);"></div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px;">
+          <button id="btn-admin-cancel" class="btn btn-outline" type="button">Cancelar</button>
+          <button id="btn-admin-submit" class="btn btn-primary" type="submit">Desbloquear Dashboard y SQL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ACHROMATIC DESIGN RATIONALE -->
   <div id="modal-rationale" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">Fundamentación en Psicología del Color y Economía Conductual</h3>
+        <h3 class="modal-title">Fundamentación en Percepción Cromática y Economía Conductual</h3>
         <button class="modal-close" type="button">&times;</button>
       </div>
       <div style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; display: flex; flex-direction: column; gap: 14px;">
@@ -273,7 +359,7 @@
         </p>
         <div style="display: flex; gap: 10px; justify-content: center;">
           <button id="btn-pause-cancel" class="btn btn-primary" type="button" style="padding: 10px 18px;">
-            🛑 Reflexionar y Cancelar Gasto
+            Reflexionar y Cancelar Gasto
           </button>
           <button id="btn-pause-skip" class="btn btn-outline" type="button" style="padding: 10px 14px;">
             Confirmar Gasto
@@ -288,7 +374,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Check-in Emocional Inmediato (≤ 5s)</h3>
+          <h3 class="modal-title">Check-in Emocional Inmediato (&le; 5s)</h3>
           <span style="font-size: 0.78rem; color: var(--text-muted);">Mapeo afectivo de Russell (1980)</span>
         </div>
         <button class="modal-close" type="button">&times;</button>
@@ -351,7 +437,7 @@
 
       <div style="margin-top: 20px;">
         <button id="btn-checkin-save" class="btn btn-primary btn-block" type="button" style="padding: 12px;">
-          Guardar Registro y Check-in
+          Guardar Registro y Sincronizar con SQL
         </button>
       </div>
     </div>

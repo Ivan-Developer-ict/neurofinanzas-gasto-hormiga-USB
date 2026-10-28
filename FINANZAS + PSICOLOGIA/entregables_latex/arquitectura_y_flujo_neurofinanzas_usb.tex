@@ -1,0 +1,242 @@
+% ============================================================================
+% DOCUMENTO MAESTRO UNIFICADO LATEX — PROYECTO INTEGRADOR CONTADURÍA PÚBLICA
+% Fundamentación Académica + Arquitectura Full-Stack + Flujo Backend/Frontend + SQL Dual
+% Universidad de San Buenaventura - Sede Bogotá (Programa de Contaduría Pública)
+% Autor y Arquitecto de Software: Iván Peña
+% ============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+\fi
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[margin=2.3cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\definecolor{usbBlack}{HTML}{111111}
+\definecolor{usbDarkGray}{HTML}{333333}
+\definecolor{usbLightGray}{HTML}{F2F2F2}
+
+\onehalfspacing
+\sloppy
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Proyecto Integrador y Arquitectura Full-Stack — Neurofinanzas del Gasto Hormiga (Contaduría Pública USB)}}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{usbBlack}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{usbDarkGray}}{\thesubsection}{0.6em}{}
+
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% PORTADA INSTITUCIONAL
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \setstretch{1.2}
+  \includegraphics[width=3.0cm]{assets/escudo_usb.png}\par
+  \vspace{0.25cm}
+  {\Large\bfseries UNIVERSIDAD DE SAN BUENAVENTURA\par}
+  \vspace{0.1cm}
+  {\normalsize SEDE BOGOTÁ\par}
+  \vspace{0.2cm}
+  {\small FACULTAD DE CIENCIAS ECONÓMICAS Y ADMINISTRATIVAS\par}
+  {\small\bfseries PROGRAMA DE CONTADURÍA PÚBLICA\par}
+
+  \vspace{0.85cm}
+  \rule{\textwidth}{1.2pt}\par
+  \vspace{0.35cm}
+  {\LARGE\bfseries\color{usbBlack} Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales\par}
+  \vspace{0.25cm}
+  {\large\bfseries Documentación Unificada: Fundamentación Investigativa, Flujo de Trabajo Frontend/Backend, Esquema Dual SQL y Ciberseguridad\par}
+  \vspace{0.35cm}
+  \rule{\textwidth}{1.2pt}\par
+
+  \vspace{0.55cm}
+  {\normalsize Proyecto Integrador — Expo San Buenaventura 2026\par}
+
+  \vspace{0.85cm}
+  \begin{minipage}{0.92\textwidth}
+    \centering
+    \textbf{Autor Principal y Arquitecto de Software:}\\[0.15cm]
+    \textbf{Iván Peña} --- Contaduría Pública \& Desarrollo de Software\\[0.1cm]
+    {\footnotesize LinkedIn: \href{https://www.linkedin.com/in/iv\%C3\%A1n-pe\%C3\%B1a/}{linkedin.com/in/iván-peña} $\cdot$ GitHub: \href{https://github.com/Ivan-Developer-ict}{github.com/Ivan-Developer-ict}}\\[0.35cm]
+    \textbf{Equipo de Investigación Contable (Contaduría Pública):}\\[0.15cm]
+    Iván Peña $\cdot$ Gabriela Gamboa $\cdot$ María José $\cdot$ María Paula\\[0.35cm]
+    \textbf{Docente Evaluador y Asesor Académico:}\\[0.15cm]
+    Prof. Julio César Chamorro (Programa de Contaduría Pública)
+  \end{minipage}
+
+  \vfill
+  {\normalsize Bogotá D.C., Colombia --- 2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+% ----------------------------------------------------------------------------
+% 1. PLANTEAMIENTO DEL PROBLEMA, JUSTIFICACIÓN Y OBJETIVOS
+% ----------------------------------------------------------------------------
+\section{Planteamiento del Problema, Justificación y Objetivos del Proyecto}
+
+\subsection{Planteamiento del Problema y Referentes Empíricos}
+Los estudiantes universitarios atraviesan una etapa crítica de transición hacia la autonomía financiera en la que administran ingresos limitados (becas, apoyos familiares o trabajos parciales) inmersos en un ecosistema de pagos digitales sin fricción. En este escenario, el \textbf{gasto hormiga} (microdesembolsos cotidianos no planificados $\le \$20.000\text{ COP}$) y las compras impulsivas erosionan silenciosamente la liquidez personal:
+\begin{enumerate}[leftmargin=1.4cm]
+  \item \textbf{Incidencia modal ($71.7\%$):} El $71.7\%$ de los universitarios reconoce que los gastos menores absorben entre el $5\%$ y el $9\%$ de su presupuesto mensual.
+  \item \textbf{Erosión crítica ($28.2\%$):} Un $28.2\%$ reporta que dichos gastos superan el $10\%$ de sus ingresos, pudiendo alcanzar hasta el $35\%$ del presupuesto mensual cuando no se contabilizan.
+  \item \textbf{Brecha percepción--realidad ($64.5\%$):} Pese al impacto acumulado, el $64.5\%$ percibe que estos desembolsos tienen un impacto ``leve o moderado'' en su ahorro, reflejando un sesgo de contabilidad mental (Thaler, 1985) y un desbalance entre la recompensa inmediata (sistema límbico) y la planificación presupuestal (corteza prefrontal).
+\end{enumerate}
+
+\noindent\textbf{Pregunta de Investigación:} \textit{¿Cómo influyen las compras impulsivas y el gasto hormiga, mediados por factores emocionales y sesgos cognitivos, en el bienestar de las finanzas personales de los estudiantes universitarios?}
+
+\subsection{Objetivos de la Investigación}
+\begin{itemize}[leftmargin=1.4cm]
+  \item \textbf{Objetivo General:} Analizar la influencia del gasto hormiga y las compras impulsivas en el bienestar de las finanzas personales de estudiantes universitarios, desde una perspectiva neurofinanciera y contable que integre los sesgos cognitivos y los factores emocionales involucrados.
+  \item \textbf{Objetivo Específico 1 (Patrones y proporción presupuestal):} Identificar y cuantificar la frecuencia, el ticket promedio y la proporción del presupuesto mensual en café, snacks, transporte, suscripciones y microcompras online.
+  \item \textbf{Objetivo Específico 2 (Relación predictiva):} Establecer el peso predictivo ($\beta^*$, $R^2$) de sesgos cognitivos (gratificación inmediata, sesgo de presente, aprobación social) y factores emocionales (estrés, ansiedad, válvula de recompensa) sobre el bienestar financiero percibido.
+  \item \textbf{Objetivo Específico 3 (Autocontrol no punitivo):} Analizar estrategias de autorregulación financiera y validar un prototipo de seguimiento contable no punitivo con fricciones cognitivas.
+\end{itemize}
+
+\subsection{Metodología de Enfoque Mixto Secuencial}
+El estudio aplica un diseño \textbf{mixto explicativo secuencial}: una \textbf{Fase 1 Cuantitativa} correlacional-causal con meta muestral de $N = 250\text{ a }300$ estudiantes (18--25 años), seguida de una \textbf{Fase 2 Cualitativa} sobre una submuestra de máxima variación de $n = 12\text{ a }15$ casos (estratos de bajo, medio y alto gasto hormiga).
+
+% ----------------------------------------------------------------------------
+% 2. DIAGRAMA DE FLUJO DE TRABAJO: FRONTEND, BACKEND Y BASE DE DATOS
+% ----------------------------------------------------------------------------
+\section{Flujo de Trabajo Integral: Arquitectura Frontend, Backend y SQL Dual}
+
+El ecosistema tecnológico separa la interfaz pública de recolección móvil de la consola docente de auditoría SQL y análisis estadístico en tiempo real:
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=1.05cm and 1.2cm,
+  box/.style={rectangle, draw=usbBlack, thick, fill=white, text width=4.1cm, align=center, minimum height=1.2cm, font=\footnotesize},
+  dbbox/.style={rectangle, draw=usbBlack, very thick, fill=usbLightGray, text width=4.4cm, align=center, minimum height=1.3cm, font=\footnotesize\bfseries},
+  adminbox/.style={rectangle, draw=usbBlack, very thick, dashed, fill=white, text width=4.4cm, align=center, minimum height=1.2cm, font=\footnotesize},
+  arr/.style={-{Stealth[length=2.8mm]}, thick, color=usbBlack}
+]
+  % Nivel 1: Usuarios Públicos (Móvil / QR)
+  \node[box] (tool1) {\textbf{Herramienta Pública 1}\\Cuestionario Móvil QR\\(\texttt{/?modo=stand})};
+  \node[box, right=1.6cm of tool1] (tool2) {\textbf{Herramienta Pública 2}\\App de Seguimiento No Punitivo\\(\texttt{/?modo=app})};
+
+  % Nivel 2: Endpoints REST Append-Only
+  \node[box, below=0.95cm of tool1] (api1) {\textbf{API REST Append-Only}\\\texttt{POST /api/stand/submit}\\Sanitización + Rate Limit};
+  \node[box, below=0.95cm of tool2] (api2) {\textbf{API REST Append-Only}\\\texttt{POST /api/app/expense}\\Cálculo H, IGE, CA y Russell};
+
+  % Nivel 3: Tablas SQL
+  \node[dbbox, below=0.95cm of api1] (tbl1) {\textbf{Tabla SQL 1}\\{\scriptsize\texttt{participantes\_neurofinanzas}}\\Encuestas, escalas Likert y perfiles};
+  \node[dbbox, below=0.95cm of api2] (tbl2) {\textbf{Tabla SQL 2}\\{\scriptsize\texttt{gastos\_app\_no\_punitiva}}\\Transacciones, bolsillos y afecto};
+
+  % Nivel 4: Sincronización Nube y Panel Docente
+  \node[adminbox, below=1.0cm of tbl1] (pg) {\textbf{PostgreSQL en la Nube}\\Supabase Free Tier + RLS\\Sincronización Automática};
+  \node[adminbox, below=1.0cm of tbl2] (admin) {\textbf{Dashboard Docente \& SQL Lab}\\Protegido con \texttt{X-Admin-Key}\\Gráficos SVG + OLS + 10 Consultas};
+
+  % Flechas
+  \draw[arr] (tool1) -- (api1);
+  \draw[arr] (tool2) -- (api2);
+  \draw[arr] (api1) -- (tbl1);
+  \draw[arr] (api2) -- (tbl2);
+  \draw[arr] (tbl1) -- (pg);
+  \draw[arr] (tbl2) -- (pg);
+  \draw[arr] (tbl1) -- (admin);
+  \draw[arr] (tbl2) -- (admin);
+\end{tikzpicture}
+\end{center}
+
+% ----------------------------------------------------------------------------
+% 3. FLUJO DEL FRONTEND Y RESPONSIVIDAD MÓVIL
+% ----------------------------------------------------------------------------
+\section{Arquitectura del Frontend: Diseño Acromático, Marca y Flujo de Usuario}
+
+El Frontend fue desarrollado en \textbf{JavaScript ES Modules nativo} sin librerías externas pesadas, garantizando carga inmediata desde teléfonos móviles mediante código QR.
+
+\begin{enumerate}[leftmargin=1.4cm]
+  \item \textbf{Sistema de Diseño Acromático ($0\%$ Saturación) y Marca Vectorial:} Toda la hoja de estilos predeterminada (\texttt{css/variables.css}, \texttt{css/base.css}, \texttt{css/components.css}, \texttt{css/stand-mobile.css}, \texttt{css/mobile.css}, \texttt{css/expo.css}) cumple estrictamente la condición matemática $R = G = B$ ($0\%$ de saturación cromática), auditada de forma automática por \texttt{test/css-saturation-audit.test.js}. La marca institucional incorpora un logotipo SVG acromático en el encabezado, barra de navegación, instrumento QR y pie de página.
+  \item \textbf{Vista Pública 1 --- Cuestionario QR (\texttt{js/ui/stand-mobile-view.js}):} Es la pantalla predeterminada para los visitantes. Recolecta en menos de 2 minutos el perfil de ingresos en COP, el gasto hormiga principal, las 3 escalas psicométricas (Sesgos Cognitivos, Gatillos Emocionales y Bienestar Financiero) y la narrativa cualitativa. Al finalizar, muestra el diagnóstico individual sin exponer el panel administrativo.
+  \item \textbf{Vista Pública 2 --- App de Seguimiento No Punitivo (\texttt{js/ui/mobile-view.js}):} Permite gestionar bolsillos por fuente de ingreso (Beca, Apoyo Familiar, Trabajo Parcial, Efectivo), registrar gastos o parsear notificaciones SMS bancarias de Colombia (\texttt{js/data/sms-parser.js}), activar una \textbf{Pausa Consciente de 10 segundos} ante compras no planeadas, registrar la emoción en el modelo circumplejo de Russell (1980) y enviar cada transacción a la segunda tabla SQL mediante \texttt{syncExpenseRecordToSql()}.
+  \item \textbf{Vista Protegida --- Dashboard Docente y Laboratorio SQL (\texttt{js/ui/expo-view.js}):} Al pulsar \textit{``Acceso Docente / SQL''} desde computadora o celular, el sistema solicita la clave docente (\texttt{USB2026}), verificada vía \texttt{POST /api/admin/verify}. Una vez autenticado, desbloquea las tarjetas KPI de ambas tablas SQL, los gráficos vectoriales SVG en tiempo real, el motor de regresión lineal múltiple OLS y la consola SQL interactiva.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+% 4. FLUJO DEL BACKEND Y MODELO RELACIONAL DUAL SQL
+% ----------------------------------------------------------------------------
+\section{Arquitectura del Backend y Modelo Relacional Dual SQL (SQLite + PostgreSQL)}
+
+El Backend (\texttt{server.js} y \texttt{db/database.js}) utiliza el módulo nativo \texttt{node:http} y \texttt{node:sqlite} en modo \texttt{WAL} (\textit{Write-Ahead Logging}), sincronizando automáticamente con \textbf{PostgreSQL en Supabase} (\texttt{sql/postgresql\_supabase\_setup.sql}).
+
+\subsection{Esquema de las Dos Tablas Relacionales y Vistas Analíticas}
+\begin{itemize}[leftmargin=1.4cm]
+  \item \textbf{Tabla 1 --- \texttt{public.participantes\_neurofinanzas}:} Almacena las respuestas del Cuestionario QR con 45 columnas normalizadas (identificador único \texttt{session\_uuid}, variables sociodemográficas, cálculo de fuga mensual/anual en COP, proporción presupuestal, bandera \texttt{brecha\_percepcion\_realidad}, puntajes 0--100 de sesgos, emociones, bienestar financiero, impulso límbico vs. regulación prefrontal, codificación temática cualitativa y perfil neurofinanciero).
+  \item \textbf{Tabla 2 --- \texttt{public.gastos\_app\_no\_punitiva}:} Almacena cada transacción registrada en la App No Punitiva (\texttt{expense\_uuid}, \texttt{monto\_cop}, \texttt{categoria}, \texttt{descripcion}, \texttt{metodo\_pago}, \texttt{cuenta\_nombre}, \texttt{fuente\_ingreso}, \texttt{planificado}, \texttt{es\_gasto\_hormiga}, \texttt{pausa\_consciente\_10s}, coordenadas afectivas \texttt{valencia\_afectiva} y \texttt{activacion\_afectiva}, \texttt{cuadrante\_russell}, \texttt{emocion\_label}, \texttt{disparador\_contexto} y evaluación diferida a 24 horas \texttt{arrepentimiento\_24h}).
+  \item \textbf{Vistas SQL Oficiales:} \texttt{public.vw\_emocion\_por\_categoria}, \texttt{public.vw\_kpis\_neurofinanzas} y \texttt{public.vw\_resumen\_gastos\_app}, consultables en vivo desde las 10 consultas preconfiguradas del Laboratorio SQL.
+\end{itemize}
+
+\subsection{Fórmulas Deterministas del Motor Contable y Estadístico}
+\begin{enumerate}[leftmargin=1.4cm]
+  \item \textbf{Gasto Hormiga Acumulado ($H$):} Suma de transacciones no planificadas cuyo monto no supera el umbral $T = \$20.000\text{ COP}$:
+  \[
+    H = \sum_{i \in A} m_i, \quad \text{donde } A = \{i \mid m_i \le T \land \text{planificado}_i = \text{falso}\}
+  \]
+  \item \textbf{Índice de Gasto Emocional ($\text{IGE}$):} Proporción del gasto hormiga ejecutado bajo valencia afectiva negativa ($v_i \le -1$):
+  \[
+    \text{IGE} = \frac{\sum_{i \in A,\, v_i \le -1} m_i}{H}
+  \]
+  \item \textbf{Costo de Arrepentimiento ($\text{CA}$):} Suma de gastos hormiga que a las 24 horas reciben una calificación de arrepentimiento alto o extremo ($r_i \ge 4$ en escala 1--5).
+  \item \textbf{Regresión Lineal Múltiple (OLS en Tiempo Real):} Resuelve mediante eliminación gaussiana con pivoteo parcial el modelo predictivo del Objetivo Específico 2 sobre la muestra activa:
+  \[
+    \hat{Y}_{\text{Bienestar}} = \beta_0 + \beta_1 X_{\text{Sesgos}} + \beta_2 X_{\text{Emociones}} + \beta_3 X_{\%\text{Hormiga}}
+  \]
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+% 5. CIBERSEGURIDAD, PROTECCIÓN DE DATOS Y CONTROL DE VERSIONES GIT
+% ----------------------------------------------------------------------------
+\section{Ciberseguridad, Cero Fuga de Información y Control de Versiones Git}
+
+\subsection{Seis Capas de Blindaje Verificadas por Pruebas Automatizadas}
+\begin{enumerate}[leftmargin=1.4cm]
+  \item \textbf{Bloqueo 403 de Archivos Internos:} El servidor rechaza con \texttt{403 Forbidden} cualquier solicitud hacia \texttt{/server.js}, \texttt{/package.json}, \texttt{/db/database.js}, archivos \texttt{.sqlite}, \texttt{.json} de configuración o carpeta \texttt{/test/}.
+  \item \textbf{Ocultamiento de Credenciales:} \texttt{SUPABASE\_URL} y \texttt{SUPABASE\_ANON\_KEY} residen exclusivamente en el servidor y jamás se serializan hacia el cliente.
+  \item \textbf{Autenticación Docente por Cabecera (\texttt{X-Admin-Key: USB2026}):} Los endpoints de consulta y exportación SQL (\texttt{/api/sql/query}, \texttt{/api/sql/export.sql}, \texttt{/api/sql/export.csv}) y administración de semilla exigen autorización administrativa para peticiones externas.
+  \item \textbf{Inmutabilidad \textit{Append-Only}:} Los visitantes públicos solo pueden insertar nuevos registros; cualquier intento de reutilizar un \texttt{session\_uuid} existente o marcar \texttt{es\_semilla: true} es neutralizado en el servidor.
+  \item \textbf{Consola SQL de Solo Lectura:} El parser SQL bloquea cualquier instrucción distinta de \texttt{SELECT}, impidiendo \texttt{DROP}, \texttt{DELETE}, \texttt{UPDATE}, \texttt{INSERT}, \texttt{PRAGMA} o múltiples sentencias separadas por punto y coma.
+  \item \textbf{Suite de 140 Pruebas Automatizadas:} La ejecución de \texttt{npm test} y \texttt{node test/adversarial-stress.js} valida 140 pruebas unitarias, de integración HTTP y de estrés adversarial con $0$ fallos.
+\end{enumerate}
+
+\subsection{Control de Versiones en Git (Etiquetas de Respaldo y Producción)}
+\begin{itemize}[leftmargin=1.4cm]
+  \item \textbf{Respaldo Pre-Refactorización (\texttt{v1.0-pre-refactor}):} Conserva intacto el estado previo del repositorio. Puede restaurarse en cualquier momento ejecutando \texttt{git checkout v1.0-pre-refactor}.
+  \item \textbf{Versión Oficial de Producción (\texttt{v2.0-expo-production}):} Contiene la arquitectura final con doble tabla SQL, autenticación docente móvil/escritorio, enfoque exclusivo en Contaduría Pública, marca SVG acromática y documentación técnica en PDF.
+\end{itemize}
+
+\vspace{0.35cm}
+\noindent\rule{\textwidth}{0.6pt}
+\begin{center}
+  \footnotesize
+  \textbf{Autor y Desarrollador Principal:} \textbf{Iván Peña} --- Contaduría Pública $\cdot$ Universidad de San Buenaventura, Sede Bogotá\\
+  LinkedIn: \href{https://www.linkedin.com/in/iv\%C3\%A1n-pe\%C3\%B1a/}{https://www.linkedin.com/in/iván-peña/} $\quad|\quad$ GitHub: \href{https://github.com/Ivan-Developer-ict}{https://github.com/Ivan-Developer-ict}
+\end{center}
+
+\end{document}

@@ -108,7 +108,7 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
   const ingresoMensual = Math.min(50000000, Math.max(50000, parseInt(raw.ingreso_mensual_cop, 10) || 500000));
 
   // --- Sociodemográficos (18 a 25 años, Pregrado) ---
-  const facultad = sanitizeText(raw.facultad, 'Psicología', 80);
+  const facultad = sanitizeText(raw.facultad, 'Contaduría Pública', 80);
   const semestre = sanitizeText(raw.semestre, '3-4', 30);
   const rangoEdad = sanitizeText(raw.rango_edad, '20-21', 30);
   const fuenteIngreso = sanitizeText(raw.fuente_ingreso || raw.ocupacion, 'Apoyo familiar', 80);

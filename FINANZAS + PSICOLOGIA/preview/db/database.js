@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { evaluateNeurofinanzasSubmission, NEURO_PROFILES } from '../js/engine/neurofinanzas.js';
+import { SEED_EXPENSES, SEED_ACCOUNTS } from '../js/data/seed.js';
+import { getQuadrant } from '../js/engine/circumplex.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,7 +20,7 @@ const SUPABASE_CONFIG_PATH = path.resolve(__dirname, 'supabase-config.json');
  */
 export const PILOT_SUBMISSIONS = [
   {
-    session_uuid: 'seed-nf-001', es_semilla: true, facultad: 'Psicología', semestre: '3-4', rango_edad: '20-21', fuente_ingreso: 'Apoyo familiar', ingreso_mensual_cop: 480000,
+    session_uuid: 'seed-nf-001', es_semilla: true, facultad: 'Contaduría Pública', semestre: '3-4', rango_edad: '20-21', fuente_ingreso: 'Apoyo familiar', ingreso_mensual_cop: 480000,
     categoria_gasto_hormiga: 'Snacks / Comida rápida', gasto_unitario_cop: 8500, frecuencia_semanal: 5, percepcion_impacto: 'leve_moderado',
     sesgo_gratificacion_inmediata: 5, sesgo_presente: 4, sesgo_aprobacion_social: 3,
     gatillo_estres: 5, gatillo_ansiedad: 4, gatillo_recompensa: 5, emocion_detonante: 'Tristeza / Bajón',
@@ -54,7 +56,7 @@ export const PILOT_SUBMISSIONS = [
     reflexion_posgasto: 'Conozco la teoría contable, pero bajo estrés de entregas mi cerebro solo busca cafeína y algo dulce para aguantar la jornada.'
   },
   {
-    session_uuid: 'seed-nf-005', es_semilla: true, facultad: 'Psicología', semestre: '5-6', rango_edad: '22-23', fuente_ingreso: 'Mixto (Familia + Trabajo/Beca)', ingreso_mensual_cop: 820000,
+    session_uuid: 'seed-nf-005', es_semilla: true, facultad: 'Contaduría Pública', semestre: '5-6', rango_edad: '22-23', fuente_ingreso: 'Mixto (Familia + Trabajo/Beca)', ingreso_mensual_cop: 820000,
     categoria_gasto_hormiga: 'Snacks / Comida rápida', gasto_unitario_cop: 9000, frecuencia_semanal: 4, percepcion_impacto: 'leve_moderado',
     sesgo_gratificacion_inmediata: 4, sesgo_presente: 4, sesgo_aprobacion_social: 4,
     gatillo_estres: 4, gatillo_ansiedad: 3, gatillo_recompensa: 5, emocion_detonante: 'Tristeza / Bajón',
@@ -90,7 +92,7 @@ export const PILOT_SUBMISSIONS = [
     reflexion_posgasto: 'Esperar unos segundos y preguntarme si es hambre real o ansiedad antes de pagar con QR me redujo a la mitad los gastos hormiga.'
   },
   {
-    session_uuid: 'seed-nf-009', es_semilla: true, facultad: 'Psicología', semestre: '1-2', rango_edad: '18-19', fuente_ingreso: 'Apoyo familiar', ingreso_mensual_cop: 360000,
+    session_uuid: 'seed-nf-009', es_semilla: true, facultad: 'Contaduría Pública', semestre: '1-2', rango_edad: '18-19', fuente_ingreso: 'Apoyo familiar', ingreso_mensual_cop: 360000,
     categoria_gasto_hormiga: 'Snacks / Comida rápida', gasto_unitario_cop: 7500, frecuencia_semanal: 5, percepcion_impacto: 'leve_moderado',
     sesgo_gratificacion_inmediata: 5, sesgo_presente: 5, sesgo_aprobacion_social: 4,
     gatillo_estres: 5, gatillo_ansiedad: 5, gatillo_recompensa: 5, emocion_detonante: 'Tristeza / Bajón',
@@ -126,7 +128,7 @@ export const PILOT_SUBMISSIONS = [
     reflexion_posgasto: 'Ver descuentos en redes en la noche activa un impulso inmediato de recompensa después de estudiar todo el día.'
   },
   {
-    session_uuid: 'seed-nf-013', es_semilla: true, facultad: 'Psicología', semestre: '7-8', rango_edad: '22-23', fuente_ingreso: 'Trabajo parcial', ingreso_mensual_cop: 920000,
+    session_uuid: 'seed-nf-013', es_semilla: true, facultad: 'Contaduría Pública', semestre: '7-8', rango_edad: '22-23', fuente_ingreso: 'Trabajo parcial', ingreso_mensual_cop: 920000,
     categoria_gasto_hormiga: 'Café / Bebidas', gasto_unitario_cop: 5000, frecuencia_semanal: 2, percepcion_impacto: 'nulo',
     sesgo_gratificacion_inmediata: 2, sesgo_presente: 2, sesgo_aprobacion_social: 1,
     gatillo_estres: 2, gatillo_ansiedad: 2, gatillo_recompensa: 3, emocion_detonante: 'Recompensa / Disfrute',
@@ -162,7 +164,7 @@ export const PILOT_SUBMISSIONS = [
     reflexion_posgasto: 'Ir a tomar café con el grupo entre bloques es social, cuesta decir que no aunque uno esté corto de presupuesto.'
   },
   {
-    session_uuid: 'seed-nf-017', es_semilla: true, facultad: 'Psicología', semestre: '3-4', rango_edad: '20-21', fuente_ingreso: 'Beca / Subsidio', ingreso_mensual_cop: 440000,
+    session_uuid: 'seed-nf-017', es_semilla: true, facultad: 'Contaduría Pública', semestre: '3-4', rango_edad: '20-21', fuente_ingreso: 'Beca / Subsidio', ingreso_mensual_cop: 440000,
     categoria_gasto_hormiga: 'Snacks / Comida rápida', gasto_unitario_cop: 7500, frecuencia_semanal: 4, percepcion_impacto: 'leve_moderado',
     sesgo_gratificacion_inmediata: 4, sesgo_presente: 4, sesgo_aprobacion_social: 3,
     gatillo_estres: 5, gatillo_ansiedad: 5, gatillo_recompensa: 4, emocion_detonante: 'Ansiedad / Preocupación',
@@ -433,6 +435,54 @@ export class NeurofinanzasDatabase {
         ROUND(AVG(regulacion_prefrontal_score), 1) AS regulacion_prefrontal_media,
         SUM(fuga_anual_estimada_cop) AS fuga_anual_acumulada_cop
       FROM participantes_neurofinanzas;
+
+      CREATE TABLE IF NOT EXISTS gastos_app_no_punitiva (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        expense_uuid TEXT UNIQUE NOT NULL,
+        creado_en TEXT NOT NULL DEFAULT (datetime('now')),
+        es_semilla INTEGER NOT NULL DEFAULT 0,
+        sincronizado_pg INTEGER NOT NULL DEFAULT 0,
+
+        monto_cop INTEGER NOT NULL DEFAULT 0,
+        categoria TEXT NOT NULL,
+        descripcion TEXT NOT NULL DEFAULT '',
+        metodo_pago TEXT NOT NULL DEFAULT 'Efectivo',
+        cuenta_nombre TEXT NOT NULL DEFAULT 'Bolsillo General',
+        fuente_ingreso TEXT NOT NULL DEFAULT 'Apoyo Familiar',
+        ingreso_cuenta_cop INTEGER NOT NULL DEFAULT 0,
+        tope_hormiga_cop INTEGER NOT NULL DEFAULT 0,
+        planificado INTEGER NOT NULL DEFAULT 0,
+        es_gasto_hormiga INTEGER NOT NULL DEFAULT 1,
+        pausa_consciente_10s INTEGER NOT NULL DEFAULT 1,
+
+        valencia_afectiva INTEGER NOT NULL DEFAULT 0,
+        activacion_afectiva INTEGER NOT NULL DEFAULT 3,
+        cuadrante_russell TEXT NOT NULL DEFAULT 'neutral',
+        emocion_label TEXT NOT NULL DEFAULT 'neutral',
+        disparador_contexto TEXT NOT NULL DEFAULT 'hábito/rutina',
+
+        arrepentimiento_24h INTEGER DEFAULT NULL,
+        valencia_posterior_24h INTEGER DEFAULT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_local_app_cat ON gastos_app_no_punitiva (categoria);
+      CREATE INDEX IF NOT EXISTS idx_local_app_cuad ON gastos_app_no_punitiva (cuadrante_russell);
+      CREATE INDEX IF NOT EXISTS idx_local_app_met ON gastos_app_no_punitiva (metodo_pago);
+      CREATE INDEX IF NOT EXISTS idx_local_app_seed ON gastos_app_no_punitiva (es_semilla);
+
+      CREATE VIEW IF NOT EXISTS vw_resumen_gastos_app AS
+      SELECT
+        categoria,
+        cuadrante_russell,
+        metodo_pago,
+        COUNT(*) AS total_transacciones,
+        SUM(monto_cop) AS monto_total_cop,
+        ROUND(AVG(monto_cop), 0) AS ticket_promedio_cop,
+        SUM(CASE WHEN es_gasto_hormiga = 1 THEN monto_cop ELSE 0 END) AS total_hormiga_cop,
+        ROUND(AVG(COALESCE(arrepentimiento_24h, 1)), 2) AS arrepentimiento_medio_1a5
+      FROM gastos_app_no_punitiva
+      GROUP BY categoria, cuadrante_russell, metodo_pago
+      ORDER BY monto_total_cop DESC;
     `);
   }
 
@@ -440,6 +490,11 @@ export class NeurofinanzasDatabase {
     const row = this.db.prepare('SELECT COUNT(*) AS cnt FROM participantes_neurofinanzas').get();
     if (!row || Number(row.cnt) === 0) {
       this.seedPilotData();
+    } else {
+      const appRow = this.db.prepare('SELECT COUNT(*) AS cnt FROM gastos_app_no_punitiva').get();
+      if (!appRow || Number(appRow.cnt) === 0) {
+        this.seedAppExpensesData();
+      }
     }
   }
 
@@ -447,17 +502,301 @@ export class NeurofinanzasDatabase {
     for (const item of PILOT_SUBMISSIONS) {
       this.insertSubmission(item, { skipRemoteSync: true, internalSeed: true });
     }
+    this.seedAppExpensesData();
     return PILOT_SUBMISSIONS.length;
+  }
+
+  seedAppExpensesData() {
+    for (const exp of SEED_EXPENSES) {
+      const matchedAcc = SEED_ACCOUNTS.find(
+        a => String(a.channel || '').toLowerCase() === String(exp.paymentMethod || '').toLowerCase()
+      ) || SEED_ACCOUNTS[0];
+      this.insertAppExpense({
+        ...exp,
+        expense_uuid: `seed-${exp.id}`,
+        es_semilla: true,
+        cuenta_nombre: matchedAcc.name,
+        fuente_ingreso: matchedAcc.incomeSource,
+        ingreso_cuenta_cop: matchedAcc.monthlyIncome,
+        tope_hormiga_cop: matchedAcc.antLimit
+      }, { skipRemoteSync: true, internalSeed: true });
+    }
+    return SEED_EXPENSES.length;
   }
 
   clearSeedData() {
     const res = this.db.prepare('DELETE FROM participantes_neurofinanzas WHERE es_semilla = 1').run();
+    this.db.prepare('DELETE FROM gastos_app_no_punitiva WHERE es_semilla = 1').run();
     return Number(res.changes || 0);
   }
 
   wipeAllData() {
     const res = this.db.prepare('DELETE FROM participantes_neurofinanzas').run();
+    this.db.prepare('DELETE FROM gastos_app_no_punitiva').run();
     return Number(res.changes || 0);
+  }
+
+  sanitizeExpenseInput(raw = {}, isInternal = false) {
+    const cleanText = (val, fallback = '', maxLen = 140) => {
+      const s = String(val ?? fallback)
+        .replace(/[<>]/g, '')
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .trim();
+      return (s || fallback).slice(0, maxLen);
+    };
+    const clampInt = (val, min, max, fallback) => {
+      const parsed = parseInt(val, 10);
+      if (Number.isNaN(parsed)) return fallback;
+      return Math.min(max, Math.max(min, parsed));
+    };
+
+    const rawUuid = cleanText(raw.expense_uuid || raw.id, '', 80).replace(/[^a-zA-Z0-9_-]/g, '');
+    let expenseUuid = rawUuid || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    if (!isInternal && expenseUuid.startsWith('seed-')) {
+      expenseUuid = `exp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    const montoCop = clampInt(raw.monto_cop ?? raw.amount, 100, 50000000, 5000);
+    const categoria = cleanText(raw.categoria || raw.category, 'Cafetería / Tinto', 80);
+    const descripcion = cleanText(raw.descripcion || raw.description || categoria, categoria, 160);
+    const metodoPago = cleanText(raw.metodo_pago || raw.paymentMethod || raw.channel, 'Efectivo', 60);
+    const cuentaNombre = cleanText(raw.cuenta_nombre || raw.accountName, `${metodoPago} · Presupuesto`, 80);
+    const fuenteIngreso = cleanText(raw.fuente_ingreso || raw.incomeSource, 'Apoyo Familiar', 80);
+    const ingresoCuentaCop = clampInt(raw.ingreso_cuenta_cop ?? raw.monthlyIncome, 0, 50000000, 350000);
+    const topeHormigaCop = clampInt(raw.tope_hormiga_cop ?? raw.antLimit, 0, 50000000, 35000);
+    const planificado = Boolean(raw.planificado ?? raw.planned);
+    const esGastoHormiga = raw.es_gasto_hormiga !== undefined
+      ? Boolean(raw.es_gasto_hormiga)
+      : (!planificado && montoCop <= 20000);
+    const pausaConsciente10s = raw.pausa_consciente_10s !== undefined
+      ? Boolean(raw.pausa_consciente_10s)
+      : true;
+
+    const valenciaAfectiva = clampInt(raw.valencia_afectiva ?? raw.valence, -2, 2, 0);
+    const activacionAfectiva = clampInt(raw.activacion_afectiva ?? raw.arousal, 1, 5, 3);
+    const cuadranteRussell = cleanText(raw.cuadrante_russell || getQuadrant(valenciaAfectiva, activacionAfectiva), 'neutral', 30);
+    const emocionLabel = cleanText(raw.emocion_label || raw.emotion, 'neutral', 50);
+    const disparadorContexto = cleanText(raw.disparador_contexto || raw.trigger, 'hábito/rutina', 60);
+
+    const rawRegret = raw.arrepentimiento_24h ?? raw.regret;
+    const arrepentimiento24h = (rawRegret !== undefined && rawRegret !== null && rawRegret !== '')
+      ? clampInt(rawRegret, 1, 5, 1)
+      : null;
+
+    const rawValAfter = raw.valencia_posterior_24h ?? raw.valence_after;
+    const valenciaPosterior24h = (rawValAfter !== undefined && rawValAfter !== null && rawValAfter !== '')
+      ? clampInt(rawValAfter, -2, 2, 0)
+      : null;
+
+    const creadoEn = cleanText(raw.creado_en || raw.timestamp, new Date().toISOString(), 40);
+
+    return {
+      expense_uuid: expenseUuid,
+      creado_en: creadoEn,
+      es_semilla: isInternal ? Boolean(raw.es_semilla) : false,
+      monto_cop: montoCop,
+      categoria,
+      descripcion,
+      metodo_pago: metodoPago,
+      cuenta_nombre: cuentaNombre,
+      fuente_ingreso: fuenteIngreso,
+      ingreso_cuenta_cop: ingresoCuentaCop,
+      tope_hormiga_cop: topeHormigaCop,
+      planificado,
+      es_gasto_hormiga: esGastoHormiga,
+      pausa_consciente_10s: pausaConsciente10s,
+      valencia_afectiva: valenciaAfectiva,
+      activacion_afectiva: activacionAfectiva,
+      cuadrante_russell: cuadranteRussell,
+      emocion_label: emocionLabel,
+      disparador_contexto: disparadorContexto,
+      arrepentimiento_24h: arrepentimiento24h,
+      valencia_posterior_24h: valenciaPosterior24h
+    };
+  }
+
+  async insertAppExpense(rawInput, options = {}) {
+    const isInternal = Boolean(options.internalSeed || options.skipRemoteSync);
+    const ev = this.sanitizeExpenseInput(rawInput, isInternal);
+
+    // Si es petición pública y el UUID corresponde a una semilla, generar UUID nuevo
+    if (!isInternal) {
+      const existingSeed = this.db
+        .prepare('SELECT es_semilla FROM gastos_app_no_punitiva WHERE expense_uuid = ? LIMIT 1')
+        .get(ev.expense_uuid);
+      if (existingSeed && Number(existingSeed.es_semilla) === 1) {
+        ev.expense_uuid = `exp-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+    }
+
+    const stmt = this.db.prepare(`
+      INSERT INTO gastos_app_no_punitiva (
+        expense_uuid, creado_en, es_semilla, sincronizado_pg,
+        monto_cop, categoria, descripcion, metodo_pago, cuenta_nombre, fuente_ingreso,
+        ingreso_cuenta_cop, tope_hormiga_cop, planificado, es_gasto_hormiga, pausa_consciente_10s,
+        valencia_afectiva, activacion_afectiva, cuadrante_russell, emocion_label, disparador_contexto,
+        arrepentimiento_24h, valencia_posterior_24h
+      ) VALUES (
+        ?, ?, ?, 0,
+        ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?
+      )
+      ON CONFLICT(expense_uuid) DO UPDATE SET
+        arrepentimiento_24h = COALESCE(excluded.arrepentimiento_24h, gastos_app_no_punitiva.arrepentimiento_24h),
+        valencia_posterior_24h = COALESCE(excluded.valencia_posterior_24h, gastos_app_no_punitiva.valencia_posterior_24h)
+      WHERE gastos_app_no_punitiva.es_semilla = 0
+    `);
+
+    stmt.run(
+      ev.expense_uuid,
+      ev.creado_en,
+      ev.es_semilla ? 1 : 0,
+      ev.monto_cop,
+      ev.categoria,
+      ev.descripcion,
+      ev.metodo_pago,
+      ev.cuenta_nombre,
+      ev.fuente_ingreso,
+      ev.ingreso_cuenta_cop,
+      ev.tope_hormiga_cop,
+      ev.planificado ? 1 : 0,
+      ev.es_gasto_hormiga ? 1 : 0,
+      ev.pausa_consciente_10s ? 1 : 0,
+      ev.valencia_afectiva,
+      ev.activacion_afectiva,
+      ev.cuadrante_russell,
+      ev.emocion_label,
+      ev.disparador_contexto,
+      ev.arrepentimiento_24h,
+      ev.valencia_posterior_24h
+    );
+
+    let pgSyncResult = { synced: false, reason: 'local_only' };
+    if (!options.skipRemoteSync) {
+      pgSyncResult = await this.syncExpenseToSupabase(ev);
+    }
+
+    return {
+      record: ev,
+      postgresSync: pgSyncResult
+    };
+  }
+
+  getAppExpensesStats({ includeSeed = true } = {}) {
+    const whereClause = includeSeed ? '' : 'WHERE es_semilla = 0';
+    const counts = this.db.prepare(`
+      SELECT
+        COUNT(*) AS total_all,
+        SUM(CASE WHEN es_semilla = 0 THEN 1 ELSE 0 END) AS total_real,
+        SUM(CASE WHEN es_semilla = 1 THEN 1 ELSE 0 END) AS total_seed,
+        SUM(CASE WHEN sincronizado_pg = 1 THEN 1 ELSE 0 END) AS total_synced_pg
+      FROM gastos_app_no_punitiva
+    `).get();
+
+    const kpiRow = this.db.prepare(`
+      SELECT
+        COUNT(*) AS tx_count,
+        COALESCE(SUM(CASE WHEN es_gasto_hormiga = 1 THEN 1 ELSE 0 END), 0) AS ant_count,
+        COALESCE(SUM(CASE WHEN es_gasto_hormiga = 0 THEN 1 ELSE 0 END), 0) AS planned_count,
+        COALESCE(SUM(monto_cop), 0) AS total_monto_cop,
+        COALESCE(SUM(CASE WHEN es_gasto_hormiga = 1 THEN monto_cop ELSE 0 END), 0) AS total_hormiga_cop,
+        COALESCE(SUM(CASE WHEN es_gasto_hormiga = 1 AND valencia_afectiva <= -1 THEN monto_cop ELSE 0 END), 0) AS hormiga_negativa_cop,
+        COALESCE(SUM(CASE WHEN es_gasto_hormiga = 1 AND arrepentimiento_24h >= 4 THEN monto_cop ELSE 0 END), 0) AS costo_arrepentimiento_cop,
+        ROUND(COALESCE(AVG(arrepentimiento_24h), 0), 2) AS avg_regret,
+        ROUND(COALESCE(AVG(monto_cop), 0), 0) AS ticket_medio_cop
+      FROM gastos_app_no_punitiva
+      ${whereClause}
+    `).get();
+
+    const totalMonto = Number(kpiRow?.total_monto_cop || 0);
+    const totalHormiga = Number(kpiRow?.total_hormiga_cop || 0);
+    const hormigaNeg = Number(kpiRow?.hormiga_negativa_cop || 0);
+    const igePct = totalHormiga > 0 ? Number(((hormigaNeg / totalHormiga) * 100).toFixed(1)) : 0;
+
+    const byCategory = this.db.prepare(`
+      SELECT
+        categoria,
+        COUNT(*) AS count,
+        SUM(monto_cop) AS monto_total_cop,
+        SUM(CASE WHEN es_gasto_hormiga = 1 THEN monto_cop ELSE 0 END) AS hormiga_cop
+      FROM gastos_app_no_punitiva
+      ${whereClause}
+      GROUP BY categoria
+      ORDER BY monto_total_cop DESC
+    `).all().map(r => {
+      const totalCop = Number(r.monto_total_cop || 0);
+      return {
+        ...r,
+        total_cop: totalCop,
+        pct_monto: totalMonto > 0 ? Number(((totalCop / totalMonto) * 100).toFixed(1)) : 0
+      };
+    });
+
+    const byQuadrant = this.db.prepare(`
+      SELECT
+        cuadrante_russell AS cuadrante,
+        COUNT(*) AS count,
+        SUM(monto_cop) AS monto_total_cop,
+        SUM(CASE WHEN es_gasto_hormiga = 1 THEN monto_cop ELSE 0 END) AS hormiga_cop
+      FROM gastos_app_no_punitiva
+      ${whereClause}
+      GROUP BY cuadrante_russell
+      ORDER BY monto_total_cop DESC
+    `).all().map(r => ({ ...r, total_cop: Number(r.monto_total_cop || 0) }));
+
+    const byMethod = this.db.prepare(`
+      SELECT
+        metodo_pago,
+        COUNT(*) AS count,
+        SUM(monto_cop) AS monto_total_cop
+      FROM gastos_app_no_punitiva
+      ${whereClause}
+      GROUP BY metodo_pago
+      ORDER BY monto_total_cop DESC
+    `).all().map(r => ({ ...r }));
+
+    const recent = this.db.prepare(`
+      SELECT
+        id, expense_uuid, creado_en, es_semilla, monto_cop, categoria, descripcion,
+        metodo_pago, cuenta_nombre, fuente_ingreso, planificado, es_gasto_hormiga,
+        valencia_afectiva, activacion_afectiva, cuadrante_russell, emocion_label,
+        disparador_contexto, arrepentimiento_24h
+      FROM gastos_app_no_punitiva
+      ${whereClause}
+      ORDER BY id DESC
+      LIMIT 15
+    `).all().map(r => ({ ...r }));
+
+    return {
+      totalCount: Number(kpiRow?.tx_count || 0),
+      antCount: Number(kpiRow?.ant_count || 0),
+      plannedCount: Number(kpiRow?.planned_count || 0),
+      totalAmountCop: totalMonto,
+      totalAntCop: totalHormiga,
+      igePct,
+      regretCostCop: Number(kpiRow?.costo_arrepentimiento_cop || 0),
+      avgRegret: Number(kpiRow?.avg_regret || 0),
+      counts: {
+        totalAll: Number(counts?.total_all || 0),
+        totalReal: Number(counts?.total_real || 0),
+        totalSeed: Number(counts?.total_seed || 0),
+        totalSyncedPg: Number(counts?.total_synced_pg || 0)
+      },
+      kpis: {
+        txCount: Number(kpiRow?.tx_count || 0),
+        totalMontoCop: totalMonto,
+        totalHormigaCop: totalHormiga,
+        igePct,
+        costoArrepentimientoCop: Number(kpiRow?.costo_arrepentimiento_cop || 0),
+        ticketMedioCop: Number(kpiRow?.ticket_medio_cop || 0)
+      },
+      byCategory,
+      byQuadrant,
+      byMethod,
+      recent
+    };
   }
 
   async insertSubmission(rawInput, options = {}) {
@@ -595,8 +934,10 @@ export class NeurofinanzasDatabase {
 
     const normalizedSql = stripped
       .replace(/\bpublic\.participantes_neurofinanzas\b/gi, 'participantes_neurofinanzas')
+      .replace(/\bpublic\.gastos_app_no_punitiva\b/gi, 'gastos_app_no_punitiva')
       .replace(/\bpublic\.vw_emocion_por_categoria\b/gi, 'vw_emocion_por_categoria')
       .replace(/\bpublic\.vw_kpis_neurofinanzas\b/gi, 'vw_kpis_neurofinanzas')
+      .replace(/\bpublic\.vw_resumen_gastos_app\b/gi, 'vw_resumen_gastos_app')
       .replace(/\bTRUE\b/gi, '1')
       .replace(/\bFALSE\b/gi, '0');
 
@@ -807,6 +1148,8 @@ export class NeurofinanzasDatabase {
       }
     }
 
+    const appExpenses = this.getAppExpensesStats({ includeSeed });
+
     return {
       counts: {
         activeSampleN: n,
@@ -847,7 +1190,8 @@ export class NeurofinanzasDatabase {
       qualitativeSubsample,
       thematicSummary,
       conclusions,
-      profileCatalog: NEURO_PROFILES
+      profileCatalog: NEURO_PROFILES,
+      appExpenses
     };
   }
 
@@ -906,7 +1250,7 @@ export class NeurofinanzasDatabase {
       });
 
       if (res.ok) {
-        return { ok: true, message: 'Conexión exitosa con PostgreSQL en Supabase (tabla public.participantes_neurofinanzas activa).' };
+        return { ok: true, message: 'Conexión exitosa con PostgreSQL en Supabase (tablas public.participantes_neurofinanzas y public.gastos_app_no_punitiva activas).' };
       }
       const errText = await res.text();
       if (res.status === 404 || errText.includes('participantes_neurofinanzas')) {
@@ -970,6 +1314,32 @@ export class NeurofinanzasDatabase {
     };
   }
 
+  formatExpenseForPostgres(row) {
+    return {
+      expense_uuid: row.expense_uuid,
+      creado_en: row.creado_en,
+      es_semilla: Boolean(row.es_semilla),
+      monto_cop: Number(row.monto_cop || 0),
+      categoria: row.categoria || 'Otro',
+      descripcion: row.descripcion || '',
+      metodo_pago: row.metodo_pago || 'Efectivo',
+      cuenta_nombre: row.cuenta_nombre || 'Bolsillo General',
+      fuente_ingreso: row.fuente_ingreso || 'Apoyo Familiar',
+      ingreso_cuenta_cop: Number(row.ingreso_cuenta_cop || 0),
+      tope_hormiga_cop: Number(row.tope_hormiga_cop || 0),
+      planificado: Boolean(row.planificado),
+      es_gasto_hormiga: Boolean(row.es_gasto_hormiga),
+      pausa_consciente_10s: Boolean(row.pausa_consciente_10s),
+      valencia_afectiva: Number(row.valencia_afectiva || 0),
+      activacion_afectiva: Number(row.activacion_afectiva || 3),
+      cuadrante_russell: row.cuadrante_russell || 'neutral',
+      emocion_label: row.emocion_label || 'neutral',
+      disparador_contexto: row.disparador_contexto || 'hábito/rutina',
+      arrepentimiento_24h: row.arrepentimiento_24h !== null && row.arrepentimiento_24h !== undefined ? Number(row.arrepentimiento_24h) : null,
+      valencia_posterior_24h: row.valencia_posterior_24h !== null && row.valencia_posterior_24h !== undefined ? Number(row.valencia_posterior_24h) : null
+    };
+  }
+
   async syncRecordToSupabase(row) {
     const cfg = this.getSupabaseConfig();
     if (!cfg.enabled) {
@@ -997,19 +1367,14 @@ export class NeurofinanzasDatabase {
     }
   }
 
-  async syncAllPendingToSupabase({ includeSeed = false } = {}) {
+  async syncExpenseToSupabase(row) {
     const cfg = this.getSupabaseConfig();
     if (!cfg.enabled) {
-      return { ok: false, syncedCount: 0, message: 'Configura primero SUPABASE_URL y SUPABASE_ANON_KEY.' };
-    }
-    const filterSeed = includeSeed ? '' : 'AND es_semilla = 0';
-    const pending = this.db.prepare(`SELECT * FROM participantes_neurofinanzas WHERE sincronizado_pg = 0 ${filterSeed}`).all();
-    if (pending.length === 0) {
-      return { ok: true, syncedCount: 0, message: 'No hay registros pendientes por sincronizar.' };
+      return { synced: false, reason: 'supabase_not_configured' };
     }
     try {
-      const payload = pending.map(r => this.formatRowForPostgres(r));
-      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
+      const payload = [this.formatExpenseForPostgres(row)];
+      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/gastos_app_no_punitiva?on_conflict=expense_uuid`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1019,12 +1384,69 @@ export class NeurofinanzasDatabase {
         },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) {
-        return { ok: false, syncedCount: 0, message: `Error Supabase HTTP ${res.status}` };
+      if (res.ok) {
+        this.db.prepare('UPDATE gastos_app_no_punitiva SET sincronizado_pg = 1 WHERE expense_uuid = ?').run(row.expense_uuid);
+        return { synced: true };
       }
-      const markStmt = this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?');
-      for (const r of pending) markStmt.run(r.session_uuid);
-      return { ok: true, syncedCount: pending.length, message: `Se sincronizaron ${pending.length} registros con PostgreSQL en Supabase.` };
+      return { synced: false, reason: `HTTP ${res.status}` };
+    } catch (_) {
+      return { synced: false, reason: 'network_error' };
+    }
+  }
+
+  async syncAllPendingToSupabase({ includeSeed = false } = {}) {
+    const cfg = this.getSupabaseConfig();
+    if (!cfg.enabled) {
+      return { ok: false, syncedCount: 0, message: 'Configura primero SUPABASE_URL y SUPABASE_ANON_KEY.' };
+    }
+    const filterSeed = includeSeed ? '' : 'AND es_semilla = 0';
+    const pending = this.db.prepare(`SELECT * FROM participantes_neurofinanzas WHERE sincronizado_pg = 0 ${filterSeed}`).all();
+    const pendingExpenses = this.db.prepare(`SELECT * FROM gastos_app_no_punitiva WHERE sincronizado_pg = 0 ${filterSeed}`).all();
+    if (pending.length === 0 && pendingExpenses.length === 0) {
+      return { ok: true, syncedCount: 0, message: 'No hay registros pendientes por sincronizar.' };
+    }
+    let syncedCount = 0;
+    try {
+      if (pending.length > 0) {
+        const payload = pending.map(r => this.formatRowForPostgres(r));
+        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+            Prefer: 'resolution=ignore-duplicates,return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          return { ok: false, syncedCount: 0, message: `Error Supabase HTTP ${res.status}` };
+        }
+        const markStmt = this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?');
+        for (const r of pending) markStmt.run(r.session_uuid);
+        syncedCount += pending.length;
+      }
+
+      if (pendingExpenses.length > 0) {
+        const expPayload = pendingExpenses.map(r => this.formatExpenseForPostgres(r));
+        const expRes = await fetch(`${cfg.supabaseUrl}/rest/v1/gastos_app_no_punitiva?on_conflict=expense_uuid`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+            Prefer: 'resolution=ignore-duplicates,return=minimal'
+          },
+          body: JSON.stringify(expPayload)
+        });
+        if (expRes.ok) {
+          const markExpStmt = this.db.prepare('UPDATE gastos_app_no_punitiva SET sincronizado_pg = 1 WHERE expense_uuid = ?');
+          for (const r of pendingExpenses) markExpStmt.run(r.expense_uuid);
+          syncedCount += pendingExpenses.length;
+        }
+      }
+
+      return { ok: true, syncedCount, message: `Se sincronizaron ${syncedCount} registros con PostgreSQL en Supabase.` };
     } catch (err) {
       return { ok: false, syncedCount: 0, message: `Error de red: ${err.message}` };
     }
@@ -1048,16 +1470,37 @@ export class NeurofinanzasDatabase {
         return { ok: false, importedCount: 0, message: `Error al descargar desde Supabase HTTP ${res.status}: ${errBody.slice(0, 160)}` };
       }
       const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) {
-        return { ok: true, importedCount: 0, message: 'La tabla en Supabase está activa pero aún no tiene registros remotos.' };
-      }
       let imported = 0;
-      for (const r of rows) {
-        if (!r || !r.session_uuid) continue;
-        await this.insertSubmission(r, { skipRemoteSync: true });
-        this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?').run(r.session_uuid);
-        imported++;
+      if (Array.isArray(rows)) {
+        for (const r of rows) {
+          if (!r || !r.session_uuid) continue;
+          await this.insertSubmission(r, { skipRemoteSync: true });
+          this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?').run(r.session_uuid);
+          imported++;
+        }
       }
+
+      try {
+        const expRes = await fetch(`${cfg.supabaseUrl}/rest/v1/gastos_app_no_punitiva?select=*&order=id.asc`, {
+          method: 'GET',
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${cfg.supabaseAnonKey}`
+          }
+        });
+        if (expRes.ok) {
+          const expRows = await expRes.json();
+          if (Array.isArray(expRows)) {
+            for (const er of expRows) {
+              if (!er || !er.expense_uuid) continue;
+              await this.insertAppExpense(er, { skipRemoteSync: true });
+              this.db.prepare('UPDATE gastos_app_no_punitiva SET sincronizado_pg = 1 WHERE expense_uuid = ?').run(er.expense_uuid);
+              imported++;
+            }
+          }
+        }
+      } catch (_) {}
+
       return { ok: true, importedCount: imported, message: `Se hidrataron ${imported} registros desde PostgreSQL (Supabase) hacia el motor SQL.` };
     } catch (err) {
       return { ok: false, importedCount: 0, message: `Error de red al hidratar desde Supabase: ${err.message}` };
@@ -1067,6 +1510,7 @@ export class NeurofinanzasDatabase {
   exportPostgresSqlDump({ includeSeed = true } = {}) {
     const whereClause = includeSeed ? '' : 'WHERE es_semilla = 0';
     const rows = this.db.prepare(`SELECT * FROM participantes_neurofinanzas ${whereClause} ORDER BY id ASC`).all();
+    const expRows = this.db.prepare(`SELECT * FROM gastos_app_no_punitiva ${whereClause} ORDER BY id ASC`).all();
     const esc = (val) => `'${String(val ?? '').replace(/'/g, "''")}'`;
     const boolPg = (val) => (val ? 'TRUE' : 'FALSE');
 
@@ -1097,7 +1541,32 @@ export class NeurofinanzasDatabase {
       `) ON CONFLICT (session_uuid) DO NOTHING;`
     ));
 
-    return `${ddlHeader}\n\n-- ============================================================================\n-- VOLCADO DE DATOS RECOLECTADOS (${rows.length} REGISTROS)\n-- ============================================================================\n${insertLines.join('\n')}\n`;
+    const insertExpenseLines = expRows.map(er => (
+      `INSERT INTO public.gastos_app_no_punitiva (` +
+      `expense_uuid, creado_en, es_semilla, monto_cop, categoria, descripcion, metodo_pago, cuenta_nombre, ` +
+      `fuente_ingreso, ingreso_cuenta_cop, tope_hormiga_cop, planificado, es_gasto_hormiga, pausa_consciente_10s, ` +
+      `valencia_afectiva, activacion_afectiva, cuadrante_russell, emocion_label, disparador_contexto, ` +
+      `arrepentimiento_24h, valencia_posterior_24h` +
+      `) VALUES (` +
+      `${esc(er.expense_uuid)}, ${esc(er.creado_en)}, ${boolPg(er.es_semilla)}, ${Number(er.monto_cop || 0)}, ${esc(er.categoria)}, ${esc(er.descripcion)}, ${esc(er.metodo_pago)}, ${esc(er.cuenta_nombre)}, ` +
+      `${esc(er.fuente_ingreso)}, ${Number(er.ingreso_cuenta_cop || 0)}, ${Number(er.tope_hormiga_cop || 0)}, ${boolPg(er.planificado)}, ${boolPg(er.es_gasto_hormiga)}, ${boolPg(er.pausa_consciente_10s)}, ` +
+      `${Number(er.valencia_afectiva || 0)}, ${Number(er.activacion_afectiva || 3)}, ${esc(er.cuadrante_russell)}, ${esc(er.emocion_label)}, ${esc(er.disparador_contexto)}, ` +
+      `${er.arrepentimiento_24h !== null && er.arrepentimiento_24h !== undefined ? Number(er.arrepentimiento_24h) : 'NULL'}, ` +
+      `${er.valencia_posterior_24h !== null && er.valencia_posterior_24h !== undefined ? Number(er.valencia_posterior_24h) : 'NULL'}` +
+      `) ON CONFLICT (expense_uuid) DO NOTHING;`
+    ));
+
+    return (
+      `${ddlHeader}\n\n` +
+      `-- ============================================================================\n` +
+      `-- VOLCADO DE ENCUESTADOS (${rows.length} REGISTROS)\n` +
+      `-- ============================================================================\n` +
+      `${insertLines.join('\n')}\n\n` +
+      `-- ============================================================================\n` +
+      `-- VOLCADO DE TRANSACCIONES APP NO PUNITIVA (${expRows.length} REGISTROS)\n` +
+      `-- ============================================================================\n` +
+      `${insertExpenseLines.join('\n')}\n`
+    );
   }
 
   exportCsvDump({ includeSeed = true } = {}) {

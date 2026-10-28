@@ -4,17 +4,35 @@ import { renderCircumplexScatterSVG, renderSharesBarHTML, renderCategoryBarsSVG,
 import { renderQrSvg } from './qr-generator.js';
 
 /**
- * Controlador del Dashboard en Vivo y Panel Académico — Expo San Buenaventura 2026
+ * Controlador del Dashboard de Gráficos en Tiempo Real y Laboratorio SQL — Expo San Buenaventura 2026
+ * Contaduría Pública — Universidad de San Buenaventura, Sede Bogotá
  * Proyecto Integrador: "Neurofinanzas del gasto hormiga: cómo las compras impulsivas
  * influyen en el bienestar de las finanzas personales"
  *
  * Incluye:
- * - Marco Oficial del Proyecto (Problema, Justificación, Objetivos 1-3 y Metodología Mixta)
+ * - Acceso Docente / Administrativo protegido con X-Admin-Key
+ * - Monitoreo en vivo de las 2 tablas SQL:
+ *   1. public.participantes_neurofinanzas (Cuestionario QR)
+ *   2. public.gastos_app_no_punitiva (App de Seguimiento No Punitivo)
  * - Código QR escaneable en vivo + Avance Fase Cuantitativa (N = 250–300) y Fase Cualitativa (n = 12–15)
- * - KPIs Neurofinancieros, Brecha Percepción-Realidad, Correlaciones Pearson (r) y Regresión Múltiple (R², β)
+ * - KPIs Neurofinancieros, Gráficos SVG en Tiempo Real, Correlaciones Pearson (r) y Regresión Múltiple (R², β)
  * - Laboratorio SQL Interactivo + Conector PostgreSQL (Supabase) + Exportación .sql / .csv
- * - Simulador de Seguimiento No Punitivo Multi-Cuenta, Circumplejo de Russell, 15 Factores, H1–H6 y Ética
  */
+
+function getAdminKey() {
+  try {
+    return sessionStorage.getItem('usb_neuro_admin_key') || 'USB2026';
+  } catch (_) {
+    return 'USB2026';
+  }
+}
+
+function getAdminHeaders(extra = {}) {
+  return {
+    'X-Admin-Key': getAdminKey(),
+    ...extra
+  };
+}
 
 export const SQL_PRESET_QUERIES = [
   {
@@ -133,6 +151,39 @@ LIMIT 15;`
 FROM public.participantes_neurofinanzas
 GROUP BY categoria_tematica
 ORDER BY menciones DESC;`
+  },
+  {
+    id: 'q9_app_gastos_resumen',
+    label: '9. Tabla 2 · Resumen App No Punitiva',
+    sql: `SELECT
+  categoria,
+  cuadrante_russell,
+  metodo_pago,
+  total_transacciones,
+  monto_total_cop,
+  total_hormiga_cop,
+  ticket_promedio_cop,
+  arrepentimiento_medio_1a5
+FROM public.vw_resumen_gastos_app
+ORDER BY monto_total_cop DESC;`
+  },
+  {
+    id: 'q10_app_transacciones',
+    label: '10. Tabla 2 · Transacciones App No Punitiva',
+    sql: `SELECT
+  id,
+  categoria,
+  monto_cop,
+  es_gasto_hormiga,
+  emocion_label,
+  cuadrante_russell,
+  disparador_contexto,
+  metodo_pago,
+  arrepentimiento_24h,
+  descripcion
+FROM public.gastos_app_no_punitiva
+ORDER BY creado_en DESC
+LIMIT 20;`
   }
 ];
 
@@ -177,7 +228,7 @@ export const PSYCHOLOGICAL_FACTORS = [
     id: 4,
     name: 'Brecha caliente–frío (Hot-Cold Empathy Gap)',
     type: 'Tiempo / Estado visceral',
-    evidence: 'Alta en psicología básica',
+    evidence: 'Alta (Experimental)',
     authors: 'Loewenstein (1996); Ariely & Loewenstein (2006)',
     summary: 'En estado frío (calmado), los estudiantes subestiman cómo actuarán al hallarse en un estado caliente (estrés, ansiedad, hambre, ofertas).',
     mechanism: 'Activación límbica rápida seguida de reflexión cognitiva posterior con aparición de culpa o ambivalencia.',
@@ -203,7 +254,7 @@ export const PSYCHOLOGICAL_FACTORS = [
     type: 'Cognición / Método de pago',
     evidence: 'Media–alta',
     authors: 'Prelec & Loewenstein (1998); Rick et al. (2008)',
-    summary: 'El acto de desprenderse de dinero genera fricción psicológica que disminuye drásticamente en pagos digitales sin contacto.',
+    summary: 'El acto de desprenderse de dinero genera fricción conductual que disminuye drásticamente en pagos digitales sin contacto.',
     mechanism: 'Desacoplamiento temporal y sensorial: pagar con QR, billeteras digitales o un clic suprime la señal prefrontal de pérdida.',
     manifestation: 'Gastar con mayor ligereza en Nequi, Daviplata o apps de compras online que entregando billetes físicos.',
     variables: 'paymentMethod (Efectivo vs. Nequi, Daviplata, Tarjeta)',
@@ -264,7 +315,7 @@ export const PSYCHOLOGICAL_FACTORS = [
     evidence: 'Media',
     authors: 'Bearden & Etzel (1982); Przybylski et al. (2013)',
     summary: 'Sesgo cognitivo-social donde el consumo busca integración grupal y evita el costo interpersonal de rechazar planes.',
-    mechanism: 'Sensibilidad del sistema de recompensa adolescente/juvenil a la validación de pares en entornos universitarios.',
+    mechanism: 'Sensibilidad del sistema de recompensa juvenil a la validación de pares en entornos universitarios.',
     manifestation: 'Aceptar cafés, domicilios o salidas fuera de presupuesto para no quedar excluido del grupo de estudio.',
     variables: 'sesgo_aprobacion_social, trigger = social/amigos',
     limitations: 'Se articula con la fase cualitativa para comprender significados relacionales en estudiantes locales.'
@@ -300,7 +351,7 @@ export const PSYCHOLOGICAL_FACTORS = [
     evidence: 'Media (Fuerte en medios de pago)',
     authors: 'Soman (2001); Raghubir & Srivastava (2008)',
     summary: 'Suscripciones automáticas, compras en un clic y algoritmos promocionales explotan sesgos de gratificación inmediata.',
-    mechanism: 'Reducción extrema de fricción transaccional combinada con estímulos cromáticos de urgencia y escasez artificial.',
+    mechanism: 'Reducción extrema de fricción transaccional combinada con estímulos de urgencia y escasez artificial.',
     manifestation: 'Micro-suscripciones olvidadas, apps de movilidad y pedidos por impulso desde el celular.',
     variables: 'Suscripciones digitales, Compras online / Microcompras, interfaz 0% saturación',
     limitations: 'La investigación hispanohablante sobre neurofinanzas digitales en universitarios aún está en consolidación.'
@@ -342,14 +393,15 @@ export function initExpoView(options = {}) {
 }
 
 function renderExpoShell(container) {
+  const adminKeyParam = encodeURIComponent(getAdminKey());
   container.innerHTML = `
-    <!-- HERO INSTITUCIONAL DEL PROYECTO INTEGRADOR -->
+    <!-- HERO INSTITUCIONAL DEL DASHBOARD ADMINISTRATIVO -->
     <div class="expo-hero">
       <div class="hero-content">
-        <span class="hero-tag">Proyecto Integrador · Psicología &amp; Contaduría Pública · Pregrado (18–25 años)</span>
-        <h1 class="hero-title">Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales</h1>
+        <span class="hero-tag">Panel Docente &amp; Laboratorio SQL · Contaduría Pública · Pregrado (18–25 años)</span>
+        <h1 class="hero-title">Neurofinanzas del gasto hormiga: monitoreo en tiempo real y analítica SQL</h1>
         <p class="hero-desc">
-          Investigación de enfoque mixto explicativo secuencial sobre la interacción entre el <strong>sistema límbico</strong> (recompensa inmediata, descuentos, válvula emocional) y la <strong>corteza prefrontal</strong> (autocontrol y planificación), la brecha entre percepción y realidad acumulativa, y su efecto en el bienestar financiero universitario.
+          Panel centralizado para evaluar la recolección del <strong>Cuestionario QR</strong> (<code>public.participantes_neurofinanzas</code>) y las transacciones de la <strong>App de Seguimiento No Punitivo</strong> (<code>public.gastos_app_no_punitiva</code>), con regresión múltiple en vivo y conexión directa a PostgreSQL.
         </p>
         <div class="minds-equation-pill">
           <span>SISTEMA LÍMBICO (Impulso / Emoción)</span>
@@ -361,85 +413,28 @@ function renderExpoShell(container) {
       </div>
       <div class="hero-meta">
         <span class="badge-institution">Universidad de San Buenaventura</span>
-        <span class="badge-faculty">Sede Bogotá · Expo San Buenaventura 2026</span>
+        <span class="badge-faculty">Contaduría Pública · Sede Bogotá 2026</span>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
           <button id="stnd-btn-open-wizard" class="btn btn-primary btn-sm" type="button">
-            📲 Abrir Instrumento Móvil QR
+            Abrir Cuestionario QR
           </button>
           <button id="btn-expo-reset-seed" class="btn btn-secondary btn-sm" type="button">
-            🔄 Resetear Simulador Local
+            Restablecer Simulador Local
           </button>
         </div>
       </div>
     </div>
 
-    <!-- 0. MARCO OFICIAL DEL PROYECTO INTEGRADOR (PROBLEMA, JUSTIFICACIÓN, OBJETIVOS Y METODOLOGÍA) -->
+    <!-- 1. ESTACIÓN DE CAPTURA EN VIVO: CÓDIGO QR + AVANCE MUESTRAL -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">1. Fundamentación Oficial del Proyecto Integrador</h2>
-          <p class="section-subtitle">Planteamiento neurofinanciero, justificación tridimensional, objetivos y diseño mixto explicativo secuencial</p>
-        </div>
-      </div>
-
-      <div class="expo-analytics-grid" style="margin-bottom: 18px;">
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Referente Empírico · Tramo 5%–9%</span>
-          <span class="expo-stat-value">71,7%</span>
-          <span class="expo-stat-desc">Universitarios cuyos gastos menores absorben entre 5% y 9% del presupuesto mensual</span>
-        </div>
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Referente Empírico · Crítico &gt; 10%</span>
-          <span class="expo-stat-value">28,2%</span>
-          <span class="expo-stat-desc">Reporta más del 10% de sus ingresos (estimaciones llegan hasta 35% sin control)</span>
-        </div>
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Brecha Percepción–Realidad</span>
-          <span class="expo-stat-value">64,5%</span>
-          <span class="expo-stat-desc">Percibe impacto “leve o moderado” en el ahorro pese a la erosión acumulativa</span>
-        </div>
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Diseño Muestral Mixto</span>
-          <span class="expo-stat-value">250–300</span>
-          <span class="expo-stat-desc">Fase cuantitativa + <strong>12 a 15 casos</strong> cualitativos de máxima variación</span>
-        </div>
-      </div>
-
-      <div class="stand-two-col">
-        <div class="stand-panel-box">
-          <h3 class="stand-panel-title">Objetivos de Investigación</h3>
-          <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; display: flex; flex-direction: column; gap: 8px;">
-            <p>
-              <strong style="color: var(--text-primary);">Objetivo General:</strong> Analizar la influencia del gasto hormiga y las compras impulsivas en el bienestar de las finanzas personales de estudiantes universitarios, desde una perspectiva neurofinanciera que integre los sesgos cognitivos y los factores emocionales involucrados.
-            </p>
-            <p><strong style="color: var(--text-primary);">1. Patrones y proporción presupuestal:</strong> Identificar y cuantificar frecuencia, monto promedio y proporción del presupuesto mensual en café, snacks, transporte, suscripciones y compras online.</p>
-            <p><strong style="color: var(--text-primary);">2. Relación predictiva neurocognitiva:</strong> Establecer el peso predictivo de sesgos cognitivos (<em>gratificación inmediata, sesgo de presente, aprobación social</em>) y factores emocionales (<em>estrés, ansiedad, recompensa</em>) sobre las compras impulsivas y el bienestar financiero percibido.</p>
-            <p><strong style="color: var(--text-primary);">3. Experiencias y autocontrol no punitivo:</strong> Analizar significados, tensión control vs. disfrute y estrategias de autocontrol para formular recomendaciones de intervención neurofinanciera.</p>
-          </div>
-        </div>
-
-        <div class="stand-panel-box">
-          <h3 class="stand-panel-title">Justificación (3 Dimensiones) y Metodología Secuencial</h3>
-          <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; display: flex; flex-direction: column; gap: 8px;">
-            <p><strong style="color: var(--text-primary);">• Académica:</strong> Integra neurociencia, psicología cognitiva y economía del comportamiento en Generación Z hispanohablante, superando el enfoque prescriptivo tradicional (“deberías ahorrar”).</p>
-            <p><strong style="color: var(--text-primary);">• Social y práctica:</strong> El estrés financiero eleva el <em>cortisol</em>, afectando memoria, concentración, salud mental, rendimiento académico y transición a la adultez.</p>
-            <p><strong style="color: var(--text-primary);">• Educativa:</strong> Sustenta intervenciones neurocognitivas basadas en autorregulación, detección de “gatillos” emocionales y fricciones cognitivas no punitivas.</p>
-            <p><strong style="color: var(--text-primary);">• Procedimiento Mixto:</strong> Fase 1 cuantitativa (descriptivo, correlación y regresión múltiple) → Fase 2 cualitativa con entrevistas semiestructuradas (<em>n = 12–15</em>, bajo/medio/alto gasto) y análisis temático.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 0A. ESTACIÓN DE CAPTURA EN VIVO: CÓDIGO QR + AVANCE MUESTRAL -->
-    <section>
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">2. Captura Móvil QR en Vivo y Progreso Muestral (SQL / PostgreSQL)</h2>
+          <h2 class="section-title">1. Captura Móvil QR en Vivo y Progreso Muestral (SQL / PostgreSQL)</h2>
           <p class="section-subtitle">Los estudiantes (18–25 años) escanean el QR desde su celular, responden las 3 escalas (~2 min) y alimentan la base de datos en tiempo real</p>
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <span id="pg-status-badge" class="hypothesis-status-badge">SQL Local Activo</span>
-          <button id="stnd-btn-refresh-now" class="btn btn-outline btn-sm" type="button">🔄 Actualizar Panel</button>
+          <button id="stnd-btn-refresh-now" class="btn btn-outline btn-sm" type="button">Actualizar Panel</button>
         </div>
       </div>
 
@@ -468,12 +463,12 @@ function renderExpoShell(container) {
 
           <div>
             <label class="form-label" for="qr-target-url-input" style="font-size: 0.76rem; color: var(--text-secondary);">
-              URL codificada en el QR (Red Wi-Fi local automática o túnel HTTPS público para datos móviles 4G/5G):
+              URL codificada en el QR (Red Wi-Fi local automática o dominio HTTPS público para datos móviles 4G/5G):
             </label>
             <div class="stand-url-bar" style="margin-top: 4px;">
               <input id="qr-target-url-input" type="text" class="stand-url-input" value="http://localhost:3000/?modo=stand">
               <button id="qr-btn-regenerate" class="btn btn-secondary btn-sm" type="button">Generar QR</button>
-              <button id="qr-btn-copy-url" class="btn btn-outline btn-sm" type="button">📋 Copiar Link</button>
+              <button id="qr-btn-copy-url" class="btn btn-outline btn-sm" type="button">Copiar Link</button>
             </div>
             <div id="qr-lan-hint" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
               Detectando dirección IP de red local para celulares...
@@ -494,14 +489,14 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 0B. KPIs NEUROFINANCIEROS + CONCLUSIONES AUTOMÁTICAS POR OBJETIVO -->
+    <!-- 2. KPIs NEUROFINANCIEROS + CONCLUSIONES AUTOMÁTICAS POR OBJETIVO -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">3. Indicadores Neurofinancieros y Hallazgos Ejecutivos (Objetivos 1, 2 y 3)</h2>
-          <p class="section-subtitle">Contraste directo de la muestra recolectada frente a los referentes teóricos del planteamiento del problema</p>
+          <h2 class="section-title">2. Indicadores Neurofinancieros y Hallazgos Ejecutivos (Objetivos 1, 2 y 3)</h2>
+          <p class="section-subtitle">Contraste directo de la muestra recolectada en <code>public.participantes_neurofinanzas</code> frente a los referentes empíricos</p>
         </div>
-        <button id="stnd-btn-copy-conclusions" class="btn btn-outline btn-sm" type="button">📋 Copiar Conclusiones</button>
+        <button id="stnd-btn-copy-conclusions" class="btn btn-outline btn-sm" type="button">Copiar Conclusiones</button>
       </div>
 
       <div class="expo-analytics-grid">
@@ -540,7 +535,58 @@ function renderExpoShell(container) {
       <div id="stnd-conclusions-mount" class="stand-conclusions-list"></div>
     </section>
 
-    <!-- 0C. MODELO CORRELACIONAL Y REGRESIÓN MÚLTIPLE + CRUCES ANALÍTICOS -->
+    <!-- 3. MONITOREO SQL DE LA TABLA 2: GASTOS APP NO PUNITIVA -->
+    <section>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">3. Base de Datos en Vivo — Tabla 2: App de Seguimiento No Punitivo (<code>public.gastos_app_no_punitiva</code>)</h2>
+          <p class="section-subtitle">Cada gasto registrado por los usuarios en la App No Punitiva se almacena automáticamente en SQLite y PostgreSQL</p>
+        </div>
+      </div>
+
+      <div class="expo-analytics-grid" style="margin-bottom: 16px;">
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Transacciones en SQL (Tabla 2)</span>
+          <span id="sql-app-total-count" class="expo-stat-value">0</span>
+          <span id="sql-app-count-sub" class="expo-stat-desc">0 hormiga · 0 planificados</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Gasto Hormiga SQL (H)</span>
+          <span id="sql-app-ant-cop" class="expo-stat-value">$ 0</span>
+          <span id="sql-app-total-cop-sub" class="expo-stat-desc">Total registrado: $ 0</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Índice Gasto Emocional SQL (IGE)</span>
+          <span id="sql-app-ige-pct" class="expo-stat-value">0%</span>
+          <span class="expo-stat-desc">Proporción ejecutada bajo valencia negativa</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Costo Arrepentimiento SQL (CA)</span>
+          <span id="sql-app-regret-cop" class="expo-stat-value">$ 0</span>
+          <span id="sql-app-regret-sub" class="expo-stat-desc">Arrepentimiento medio a 24h: -- / 5</span>
+        </div>
+      </div>
+
+      <div class="stand-two-col">
+        <div class="stand-panel-box">
+          <div>
+            <h3 class="stand-panel-title">Gráfico SVG en Tiempo Real: Monto por Categoría (<code>gastos_app_no_punitiva</code>)</h3>
+            <p class="stand-panel-sub">Distribución acumulada de transacciones enviadas desde la App No Punitiva</p>
+          </div>
+          <div id="sql-app-category-svg-mount"></div>
+        </div>
+
+        <div class="stand-panel-box">
+          <div>
+            <h3 class="stand-panel-title">Últimas Transacciones Sincronizadas en SQL (<code>gastos_app_no_punitiva</code>)</h3>
+            <p class="stand-panel-sub">Registros recientes persistidos en el motor relacional</p>
+          </div>
+          <div id="sql-app-recent-mount" style="max-height: 250px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MODELO CORRELACIONAL Y REGRESIÓN MÚLTIPLE + CRUCES ANALÍTICOS -->
     <section>
       <div class="section-header">
         <div>
@@ -553,7 +599,7 @@ function renderExpoShell(container) {
         <div class="stand-panel-box">
           <div>
             <h3 class="stand-panel-title">Modelo Predictivo (Objetivo 2): Correlación y Regresión Múltiple</h3>
-            <p class="stand-panel-sub">Variable dependiente $Y$: Índice de Bienestar Financiero Percibido (0–100)</p>
+            <p class="stand-panel-sub">Variable dependiente Y: Índice de Bienestar Financiero Percibido (0–100)</p>
           </div>
           <div id="stnd-regression-mount"></div>
         </div>
@@ -620,23 +666,23 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 0D. CONSOLA SQL INTERACTIVA + CONECTOR POSTGRESQL (SUPABASE) -->
+    <!-- 5. CONSOLA SQL INTERACTIVA + CONECTOR POSTGRESQL (SUPABASE) -->
     <section>
       <div class="section-header">
         <div>
           <h2 class="section-title">5. Laboratorio de Consultas SQL y Conexión PostgreSQL (Supabase)</h2>
-          <p class="section-subtitle">Ejecuta consultas SQL sobre <code>public.participantes_neurofinanzas</code> o sincroniza con PostgreSQL gratuito en la nube</p>
+          <p class="section-subtitle">Ejecuta consultas SQL sobre <code>public.participantes_neurofinanzas</code> y <code>public.gastos_app_no_punitiva</code></p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <a href="/api/sql/export.sql" class="btn btn-primary btn-sm" style="text-decoration: none;">🐘 Descargar Dump .SQL (PostgreSQL)</a>
-          <a href="/api/sql/export.csv" class="btn btn-outline btn-sm" style="text-decoration: none;">📊 Exportar Dataset .CSV</a>
+          <a id="sql-export-dump-link" href="/api/sql/export.sql?adminKey=${adminKeyParam}" class="btn btn-primary btn-sm" style="text-decoration: none;">Descargar Dump .SQL (PostgreSQL)</a>
+          <a id="sql-export-csv-link" href="/api/sql/export.csv?adminKey=${adminKeyParam}" class="btn btn-outline btn-sm" style="text-decoration: none;">Exportar Dataset .CSV</a>
         </div>
       </div>
 
       <div class="sql-lab-card">
         <div>
           <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 8px;">
-            8 Consultas SQL oficiales alineadas con los Objetivos Específicos 1, 2 y 3:
+            10 Consultas SQL oficiales (Cuestionario QR + App No Punitiva):
           </span>
           <div id="sql-presets-mount" class="sql-presets-bar"></div>
         </div>
@@ -645,15 +691,15 @@ function renderExpoShell(container) {
 
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
           <div style="display: flex; gap: 10px; align-items: center;">
-            <button id="sql-btn-execute" class="btn btn-primary sql-run-btn" type="button">▶ Ejecutar Consulta SQL</button>
+            <button id="sql-btn-execute" class="btn btn-primary sql-run-btn" type="button">Ejecutar Consulta SQL</button>
             <span id="sql-query-meta" class="mono" style="font-size: 0.78rem; color: var(--text-secondary);">Listo para consultar</span>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button id="stnd-btn-clear-seed" class="btn btn-outline btn-sm" type="button" title="Deja en 0 los datos semilla para iniciar recolección real desde cero">
-              🧹 Limpiar Piloto (Iniciar Recolección en 0)
+              Limpiar Piloto (Iniciar Recolección en 0)
             </button>
             <button id="stnd-btn-restore-seed" class="btn btn-outline btn-sm" type="button">
-              🌱 Restaurar Muestra Piloto
+              Restaurar Muestra Piloto
             </button>
           </div>
         </div>
@@ -670,12 +716,12 @@ function renderExpoShell(container) {
         <!-- CONFIGURADOR POSTGRESQL SUPABASE -->
         <details class="pg-config-box">
           <summary style="cursor: pointer; font-weight: 700; font-size: 0.92rem; color: var(--text-primary);">
-            🐘 Configurar Base de Datos PostgreSQL en la Nube Gratuita (Supabase) — Guía Rápida de 2 Minutos
+            Configurar Base de Datos PostgreSQL en la Nube Gratuita (Supabase) — Guía Rápida
           </summary>
           <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 12px; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5;">
             <p>
-              La aplicación guarda cada respuesta automáticamente en su motor SQL local y permite exportar el archivo <code>.sql</code> estándar para PostgreSQL.
-              Si además deseas sincronización en vivo con <strong>PostgreSQL en la nube (Supabase Free Tier, costo cero)</strong> para consultar desde <strong>Supabase SQL Editor, pgAdmin o DBeaver</strong>:
+              La aplicación guarda cada respuesta y cada gasto automáticamente en su motor SQL local y permite exportar el archivo <code>.sql</code> estándar para PostgreSQL.
+              Si además deseas sincronización en vivo con <strong>PostgreSQL en la nube (Supabase Free Tier)</strong> para consultar desde <strong>Supabase SQL Editor, pgAdmin o DBeaver</strong>:
             </p>
             <ol style="padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
               <li>Crea un proyecto gratis en <code>supabase.com</code> → abre <strong>SQL Editor</strong> → pega <code>sql/postgresql_supabase_setup.sql</code> (botón abajo) y pulsa <strong>Run</strong>.</li>
@@ -695,9 +741,9 @@ function renderExpoShell(container) {
             </div>
 
             <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-              <button id="pg-btn-save-test" class="btn btn-primary btn-sm" type="button">🔌 Guardar y Probar Conexión PostgreSQL</button>
-              <button id="pg-btn-sync-pending" class="btn btn-secondary btn-sm" type="button">☁️ Sincronizar Registros Pendientes</button>
-              <button id="pg-btn-copy-ddl" class="btn btn-outline btn-sm" type="button">📋 Copiar Script SQL de Creación (DDL)</button>
+              <button id="pg-btn-save-test" class="btn btn-primary btn-sm" type="button">Guardar y Probar Conexión PostgreSQL</button>
+              <button id="pg-btn-sync-pending" class="btn btn-secondary btn-sm" type="button">Sincronizar Registros Pendientes</button>
+              <button id="pg-btn-copy-ddl" class="btn btn-outline btn-sm" type="button">Copiar Script SQL de Creación (DDL)</button>
             </div>
             <div id="pg-feedback-msg" class="mono" style="font-size: 0.78rem; color: var(--text-primary);"></div>
           </div>
@@ -705,12 +751,12 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 0E. EQUIPO INTERDISCIPLINAR -->
+    <!-- 6. EQUIPO DE INVESTIGACIÓN CONTADURÍA PÚBLICA -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">6. Equipo Interdisciplinar de Investigación (Psicología &amp; Contaduría Pública)</h2>
-          <p class="section-subtitle">Articulación entre neurociencia afectiva, psicología cognitiva, economía conductual y analítica contable</p>
+          <h2 class="section-title">6. Equipo de Investigación — Contaduría Pública (USB Bogotá)</h2>
+          <p class="section-subtitle">Analítica contable, neurofinanzas del comportamiento e ingeniería de datos SQL</p>
         </div>
       </div>
 
@@ -719,19 +765,18 @@ function renderExpoShell(container) {
           <span class="hypothesis-id">DIRECCIÓN ACADÉMICA</span>
           <h4 class="hypothesis-title">Acompañamiento Docente</h4>
           <p class="hypothesis-statement">
-            <strong>Prof. Julio César Chamorro</strong> — Contaduría Pública<br>
-            <strong>Prof. Cristian Rodríguez</strong> — Psicología
+            <strong>Prof. Julio César Chamorro</strong> — Programa de Contaduría Pública · Universidad de San Buenaventura, Sede Bogotá
           </p>
         </div>
         <div class="hypothesis-card">
-          <span class="hypothesis-id">COMPONENTE NEUROPSICOLÓGICO</span>
-          <h4 class="hypothesis-title">Psicología · USB Bogotá</h4>
+          <span class="hypothesis-id">ARQUITECTURA DE SOFTWARE Y MOTOR SQL</span>
+          <h4 class="hypothesis-title">Desarrollo Full-Stack &amp; Base de Datos</h4>
           <p class="hypothesis-statement">
-            Estefanía Pinzón · Laura Valentina Ávila · Valeria Rico · Karen Garzón
+            <strong>Iván Peña</strong> — Contaduría Pública &amp; Desarrollo de Software · USB Bogotá
           </p>
         </div>
         <div class="hypothesis-card">
-          <span class="hypothesis-id">COMPONENTE FINANCIERO Y DATOS SQL</span>
+          <span class="hypothesis-id">INVESTIGACIÓN FINANCIERA Y CONTABLE</span>
           <h4 class="hypothesis-title">Contaduría Pública · USB Bogotá</h4>
           <p class="hypothesis-statement">
             Iván Peña · Gabriela Gamboa · María José · María Paula
@@ -740,12 +785,12 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 1. PROTOTIPO DE INTERVENCIÓN: APP DE SEGUIMIENTO CON RETROALIMENTACIÓN NO PUNITIVA -->
+    <!-- 7. ANALÍTICA EN TIEMPO REAL DEL SIMULADOR DE SEGUIMIENTO NO PUNITIVO -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">7. Prototipo de Intervención Neurofinanciera: Seguimiento No Punitivo y Fricción Cognitiva</h2>
-          <p class="section-subtitle">Aplicación práctica propuesta en la metodología: diario personal sin culpa, pausa prefrontal de 10 s y bolsillos por fuente de ingreso</p>
+          <h2 class="section-title">7. Indicadores en Vivo de la App de Seguimiento No Punitivo y Fricción Cognitiva</h2>
+          <p class="section-subtitle">Métricas calculadas sobre las transacciones activas del diario financiero: pausa prefrontal de 10 s y bolsillos por fuente de ingreso</p>
         </div>
       </div>
 
@@ -773,11 +818,11 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 1B. MULTI-ACCOUNT & INCOME SOURCE BUDGETING -->
+    <!-- 8. MULTI-ACCOUNT & INCOME SOURCE BUDGETING -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">Administración de Ingresos Limitados (Becas, Apoyo Familiar y Trabajo Parcial)</h2>
+          <h2 class="section-title">8. Administración de Ingresos Limitados (Becas, Apoyo Familiar y Trabajo Parcial)</h2>
           <p class="section-subtitle">Contabilidad mental consciente (Thaler, 1985) para equilibrar control financiero y espacios de disfrute sin culpa</p>
         </div>
       </div>
@@ -786,12 +831,12 @@ function renderExpoShell(container) {
       <div id="expo-accounts-grid-mount" class="hypotheses-grid"></div>
     </section>
 
-    <!-- 2. RUSSELL CIRCUMPLEX & VISUALIZATIONS -->
+    <!-- 9. RUSSELL CIRCUMPLEX & VISUALIZATIONS -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">Modelo Circumplejo del Afecto (Russell, 1980)</h2>
-          <p class="section-subtitle">Mapeo bidimensional de transacciones del simulador: Valencia afectiva × Activación fisiológica</p>
+          <h2 class="section-title">9. Modelo Circumplejo del Afecto (Russell, 1980)</h2>
+          <p class="section-subtitle">Mapeo bidimensional de transacciones: Valencia afectiva × Activación fisiológica</p>
         </div>
       </div>
 
@@ -813,12 +858,12 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 3. 15 PSYCHOLOGICAL & NEUROFINANCE FACTORS EXPLORER -->
+    <!-- 10. 15 NEUROFINANCE FACTORS EXPLORER -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">Catálogo Teórico: 15 Factores Neurocognitivos, Afectivos y Conductuales</h2>
-          <p class="section-subtitle"> Articulación entre neurociencia de la decisión, psicología cognitiva y economía del comportamiento</p>
+          <h2 class="section-title">10. Catálogo Teórico: 15 Factores Neurocognitivos, Afectivos y Conductuales</h2>
+          <p class="section-subtitle">Articulación entre neurociencia de la decisión, sesgos cognitivos y economía del comportamiento</p>
         </div>
       </div>
 
@@ -839,27 +884,27 @@ function renderExpoShell(container) {
       <div id="factors-grid-mount" class="factors-grid"></div>
     </section>
 
-    <!-- 4. 6 HYPOTHESES LIVE EVALUATOR -->
+    <!-- 11. 6 HYPOTHESES LIVE EVALUATOR -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">Evaluador de 6 Hipótesis Exploratorias (H1–H6)</h2>
-          <p class="section-subtitle">Contraste descriptivo en tiempo real sobre las transacciones del simulador de seguimiento</p>
+          <h2 class="section-title">11. Evaluador de 6 Hipótesis Exploratorias (H1–H6)</h2>
+          <p class="section-subtitle">Contraste descriptivo en tiempo real sobre las transacciones registradas</p>
         </div>
       </div>
 
       <div id="hypotheses-grid-mount" class="hypotheses-grid"></div>
     </section>
 
-    <!-- 5. ETHICAL GUARDRAILS & COLOMBIAN HELPLINES -->
+    <!-- 12. ETHICAL GUARDRAILS & COLOMBIAN HELPLINES -->
     <section>
       <div class="ethics-card">
         <div class="ethics-header">
-          <span style="font-size: 1.5rem;">🛡️</span>
+          <span class="mono" style="font-size: 0.9rem; font-weight: 800; border: 1px solid var(--border-strong); padding: 4px 8px;">ÉTICA</span>
           <h2 class="ethics-title">Consideraciones Éticas, Retroalimentación No Punitiva y Líneas de Apoyo</h2>
         </div>
         <p class="ethics-statement">
-          <strong>Investigación Educativa No Clínica (Ley 1090 de 2006):</strong> Este ecosistema constituye una herramienta académica de educación financiera con enfoque neurocognitivo y retroalimentación no punitiva. No realiza diagnósticos clínicos ni reemplaza acompañamiento psicológico o psiquiátrico profesional.
+          <strong>Investigación Educativa No Clínica (Ley 1090 de 2006):</strong> Este ecosistema constituye una herramienta académica de educación financiera con enfoque neurocognitivo y retroalimentación no punitiva. No realiza diagnósticos clínicos ni reemplaza acompañamiento profesional.
         </p>
         <p class="ethics-statement">
           <strong>Consentimiento Informado y Confidencialidad (Ley 1581 de 2012):</strong> La participación es voluntaria, anónima y confidencial, con uso exclusivamente académico para el Proyecto Integrador en la Universidad de San Buenaventura.
@@ -910,7 +955,7 @@ async function initQrAndNetworkUrl(container) {
   }
 
   try {
-    const res = await fetch('/api/network-info');
+    const res = await fetch('/api/network-info', { headers: getAdminHeaders() });
     if (res.ok) {
       const info = await res.json();
       if (info.recommendedQrUrl && urlInput) {
@@ -919,11 +964,11 @@ async function initQrAndNetworkUrl(container) {
       }
       if (lanHint) {
         if (info.isCloudDomain) {
-          lanHint.innerHTML = `🔒 <strong>Modo Nube Público Blindado (Render + Supabase PostgreSQL):</strong> QR listo para datos móviles 4G/5G y Wi-Fi. Solo se permite registrar nuevas respuestas; la modificación o borrado de datos y el acceso a credenciales están bloqueados.`;
+          lanHint.innerHTML = `<strong>Modo Nube Público Blindado (Render + Supabase PostgreSQL):</strong> QR listo para datos móviles 4G/5G y Wi-Fi. Solo se permite registrar nuevas respuestas; la modificación o borrado de datos y el acceso a credenciales están bloqueados.`;
         } else {
           const ipList = (info.lanIps || []).map(i => `${i.address} (${i.interface})`).join(' · ');
           lanHint.innerHTML = ipList
-            ? `✅ <strong>Wi-Fi Local detectado:</strong> ${escapeHtml(ipList)}. Si los participantes usan datos móviles 4G/5G, abre el enlace en la nube o usa un túnel HTTPS.`
+            ? `<strong>Wi-Fi Local detectado:</strong> ${escapeHtml(ipList)}. Si los participantes usan datos móviles 4G/5G, abre el enlace en la nube o usa un túnel HTTPS.`
             : `Modo local activo en este equipo.`;
         }
       }
@@ -937,7 +982,7 @@ async function initQrAndNetworkUrl(container) {
       }
     }
 
-    const pgRes = await fetch('/api/supabase/config');
+    const pgRes = await fetch('/api/supabase/config', { headers: getAdminHeaders() });
     if (pgRes.ok) {
       const pgCfg = await pgRes.json();
       const pgFeedback = container.querySelector('#pg-feedback-msg');
@@ -949,7 +994,7 @@ async function initQrAndNetworkUrl(container) {
         if (restoreBtn) restoreBtn.style.display = 'none';
         if (pgDetails) pgDetails.style.display = 'none';
       } else if (pgFeedback && pgCfg.enabled) {
-        pgFeedback.textContent = '🔒 Credenciales PostgreSQL configuradas y protegidas en el servidor (ocultas en el navegador).';
+        pgFeedback.textContent = 'Credenciales PostgreSQL configuradas y protegidas en el servidor (ocultas en el navegador).';
       }
     }
   } catch (_) {
@@ -961,7 +1006,9 @@ async function initQrAndNetworkUrl(container) {
 
 export async function refreshStandDashboard() {
   try {
-    const res = await fetch(`/api/stand/stats?includeSeed=${standIncludeSeed ? 'true' : 'false'}`);
+    const res = await fetch(`/api/stand/stats?includeSeed=${standIncludeSeed ? 'true' : 'false'}`, {
+      headers: getAdminHeaders()
+    });
     if (!res.ok) return;
     const data = await res.json();
     if (!data.ok) return;
@@ -969,6 +1016,37 @@ export async function refreshStandDashboard() {
   } catch (_) {
     // En pruebas sin backend activo se omite silenciosamente
   }
+}
+
+function renderAppExpensesSvgChart(byCategory = []) {
+  if (!byCategory || byCategory.length === 0) {
+    return `<div class="stand-panel-sub">Sin transacciones registradas en <code>gastos_app_no_punitiva</code>.</div>`;
+  }
+  const width = 440;
+  const rowH = 34;
+  const height = Math.max(120, byCategory.length * rowH + 24);
+  const maxCop = Math.max(...byCategory.map(c => Number(c.total_cop) || 1), 1);
+
+  const barsSvg = byCategory.map((c, idx) => {
+    const y = 14 + idx * rowH;
+    const barMaxW = 210;
+    const w = Math.max(6, Math.round(((Number(c.total_cop) || 0) / maxCop) * barMaxW));
+    const label = String(c.categoria || 'Otros').slice(0, 22);
+    return `
+      <g transform="translate(0, ${y})">
+        <text x="4" y="15" fill="#e5e5e5" font-family="IBM Plex Mono, monospace" font-size="11">${escapeHtml(label)}</text>
+        <rect x="145" y="3" width="${barMaxW}" height="16" fill="#141414" stroke="#262626" stroke-width="1" rx="2" />
+        <rect x="145" y="3" width="${w}" height="16" fill="#d4d4d4" rx="2" />
+        <text x="364" y="15" fill="#a3a3a3" font-family="IBM Plex Mono, monospace" font-size="10">${formatCOP(c.total_cop)} (${c.pct_monto}%)</text>
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Gráfico SVG de gastos por categoría en App No Punitiva" style="display: block; background: #0a0a0a; border: 1px solid #262626; border-radius: 4px;">
+      ${barsSvg}
+    </svg>
+  `;
 }
 
 function renderStandStatsIntoDom(data) {
@@ -984,14 +1062,15 @@ function renderStandStatsIntoDom(data) {
     byIncomeSource,
     qualitativeSubsample,
     thematicSummary,
-    conclusions
+    conclusions,
+    appExpenses
   } = data;
 
   const pgBadge = document.getElementById('pg-status-badge');
   if (pgBadge) {
     pgBadge.textContent = data.postgresConfigured
-      ? `☁️ PostgreSQL Supabase Conectado (${counts.totalSyncedPg} sinc.)`
-      : '🗄️ Motor SQL Local Activo (Listo para PostgreSQL)';
+      ? `PostgreSQL Supabase Conectado (${counts.totalSyncedPg} sinc.)`
+      : 'Motor SQL Local Activo (Listo para PostgreSQL)';
   }
 
   const sampleHeadline = document.getElementById('stnd-sample-headline');
@@ -1051,6 +1130,62 @@ function renderStandStatsIntoDom(data) {
     elFugaSub.textContent = `Mensual media: ${formatCOP(kpis.fugaMensualPromedioCop)} · Acumulado muestra: ${formatCOP(kpis.fugaAnualTotalCop)}/año`;
   }
 
+  // Tabla 2: gastos_app_no_punitiva
+  if (appExpenses) {
+    const elAppCount = document.getElementById('sql-app-total-count');
+    if (elAppCount) elAppCount.textContent = String(appExpenses.totalCount || 0);
+
+    const elAppCountSub = document.getElementById('sql-app-count-sub');
+    if (elAppCountSub) {
+      elAppCountSub.textContent = `${appExpenses.antCount || 0} hormiga · ${appExpenses.plannedCount || 0} planificados`;
+    }
+
+    const elAppAntCop = document.getElementById('sql-app-ant-cop');
+    if (elAppAntCop) elAppAntCop.textContent = formatCOP(appExpenses.totalAntCop || 0);
+
+    const elAppTotalSub = document.getElementById('sql-app-total-cop-sub');
+    if (elAppTotalSub) {
+      elAppTotalSub.textContent = `Total registrado: ${formatCOP(appExpenses.totalAmountCop || 0)}`;
+    }
+
+    const elAppIge = document.getElementById('sql-app-ige-pct');
+    if (elAppIge) elAppIge.textContent = `${appExpenses.igePct || 0}%`;
+
+    const elAppRegretCop = document.getElementById('sql-app-regret-cop');
+    if (elAppRegretCop) elAppRegretCop.textContent = formatCOP(appExpenses.regretCostCop || 0);
+
+    const elAppRegretSub = document.getElementById('sql-app-regret-sub');
+    if (elAppRegretSub) {
+      elAppRegretSub.textContent = `Arrepentimiento medio a 24h: ${appExpenses.avgRegret !== null && appExpenses.avgRegret !== undefined ? `${appExpenses.avgRegret} / 5` : '-- / 5'}`;
+    }
+
+    const svgMount = document.getElementById('sql-app-category-svg-mount');
+    if (svgMount) {
+      svgMount.innerHTML = renderAppExpensesSvgChart(appExpenses.byCategory || []);
+    }
+
+    const recentMount = document.getElementById('sql-app-recent-mount');
+    if (recentMount) {
+      const recentList = (appExpenses.recent || []).slice(0, 8);
+      if (recentList.length === 0) {
+        recentMount.innerHTML = `<div class="stand-panel-sub">Sin transacciones registradas aún.</div>`;
+      } else {
+        recentMount.innerHTML = recentList.map(tx => `
+          <div class="stand-bar-row" style="padding: 6px 0; border-bottom: 1px solid var(--border-subtle);">
+            <div class="stand-bar-top" style="font-size: 0.76rem;">
+              <span><strong>${escapeHtml(tx.categoria)}</strong> · ${escapeHtml(tx.descripcion || tx.metodo_pago)}</span>
+              <span class="mono"><strong>${formatCOP(tx.monto_cop)}</strong></span>
+            </div>
+            <div style="font-size: 0.7rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-top: 2px;">
+              <span>Emoción: ${escapeHtml(tx.emocion_label)} (${escapeHtml(tx.cuadrante_russell)}) · Disparador: ${escapeHtml(tx.disparador_contexto)}</span>
+              <span class="mono">${tx.es_gasto_hormiga ? 'HORMIGA' : 'PLANEADO'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+  }
+
   // Conclusiones ejecutivas automáticas
   const conclMount = document.getElementById('stnd-conclusions-mount');
   if (conclMount) {
@@ -1077,7 +1212,7 @@ function renderStandStatsIntoDom(data) {
       regMount.innerHTML = `
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.78rem; margin-bottom: 10px;">
           <div style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs);">
-            <div style="color: var(--text-muted);">Varianza Explicada ($R^2$)</div>
+            <div style="color: var(--text-muted);">Varianza Explicada (R²)</div>
             <div class="mono" style="font-size: 1.15rem; font-weight: 800;">R² = ${regression.rSquared} (${r2Pct}%)</div>
             <div style="font-size: 0.7rem; color: var(--text-secondary);">Modelo OLS sobre N = ${inferential.n}</div>
           </div>
@@ -1304,13 +1439,13 @@ async function executeSqlQueryInConsole(sqlText) {
   try {
     const res = await fetch('/api/sql/query', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ sql: sqlText })
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
       if (errEl) {
-        errEl.textContent = `❌ Error SQL: ${data.error || 'Consulta rechazada'}`;
+        errEl.textContent = `Error SQL: ${data.error || 'Consulta rechazada'}`;
         errEl.classList.remove('hidden');
       }
       if (metaEl) metaEl.textContent = 'Error en consulta';
@@ -1318,7 +1453,7 @@ async function executeSqlQueryInConsole(sqlText) {
     }
 
     if (metaEl) {
-      metaEl.textContent = `✅ ${data.rowCount} fila(s) · ${data.durationMs} ms`;
+      metaEl.textContent = `${data.rowCount} fila(s) · ${data.durationMs} ms`;
     }
 
     const cols = data.columns || [];
@@ -1360,8 +1495,8 @@ function setupExpoInteractivity(container) {
     qrCopyBtn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(qrInput.value);
-        qrCopyBtn.textContent = '✅ Link Copiado';
-        setTimeout(() => { qrCopyBtn.textContent = '📋 Copiar Link'; }, 2000);
+        qrCopyBtn.textContent = 'Link Copiado';
+        setTimeout(() => { qrCopyBtn.textContent = 'Copiar Link'; }, 2000);
       } catch (_) {
         qrInput.select();
       }
@@ -1407,8 +1542,8 @@ function setupExpoInteractivity(container) {
       if (!lastConclText) return;
       try {
         await navigator.clipboard.writeText(`• ${lastConclText}`);
-        copyConclBtn.textContent = '✅ Conclusiones Copiadas';
-        setTimeout(() => { copyConclBtn.textContent = '📋 Copiar Conclusiones'; }, 2000);
+        copyConclBtn.textContent = 'Conclusiones Copiadas';
+        setTimeout(() => { copyConclBtn.textContent = 'Copiar Conclusiones'; }, 2000);
       } catch (_) {}
     });
   }
@@ -1447,7 +1582,10 @@ function setupExpoInteractivity(container) {
   if (clearSeedBtn) {
     clearSeedBtn.addEventListener('click', async () => {
       if (!confirm('¿Eliminar los registros piloto de demostración para dejar únicamente participantes reales escaneados?')) return;
-      const res = await fetch('/api/stand/clear-seed', { method: 'POST' });
+      const res = await fetch('/api/stand/clear-seed', {
+        method: 'POST',
+        headers: getAdminHeaders()
+      });
       const data = await res.json();
       alert(data.message || 'Registros piloto limpiados.');
       refreshStandDashboard();
@@ -1458,7 +1596,10 @@ function setupExpoInteractivity(container) {
   const restoreSeedBtn = container.querySelector('#stnd-btn-restore-seed');
   if (restoreSeedBtn) {
     restoreSeedBtn.addEventListener('click', async () => {
-      const res = await fetch('/api/stand/seed', { method: 'POST' });
+      const res = await fetch('/api/stand/seed', {
+        method: 'POST',
+        headers: getAdminHeaders()
+      });
       const data = await res.json();
       if (seedToggle) {
         seedToggle.checked = true;
@@ -1483,17 +1624,17 @@ function setupExpoInteractivity(container) {
       try {
         const res = await fetch('/api/supabase/config', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ supabaseUrl, supabaseAnonKey })
         });
         const data = await res.json();
         const msg = data.connectionTest?.message || 'Configuración guardada.';
         if (pgFeedback) {
-          pgFeedback.textContent = `${data.connectionTest?.ok ? '✅' : '⚠️'} ${msg}`;
+          pgFeedback.textContent = `${data.connectionTest?.ok ? '[OK]' : '[AVISO]'} ${msg}`;
         }
         refreshStandDashboard();
       } catch (err) {
-        if (pgFeedback) pgFeedback.textContent = `❌ Error: ${err.message}`;
+        if (pgFeedback) pgFeedback.textContent = `Error: ${err.message}`;
       }
     });
   }
@@ -1504,14 +1645,14 @@ function setupExpoInteractivity(container) {
       try {
         const res = await fetch('/api/supabase/sync', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ includeSeed: standIncludeSeed })
         });
         const data = await res.json();
-        if (pgFeedback) pgFeedback.textContent = `${data.ok ? '✅' : '⚠️'} ${data.message}`;
+        if (pgFeedback) pgFeedback.textContent = `${data.ok ? '[OK]' : '[AVISO]'} ${data.message}`;
         refreshStandDashboard();
       } catch (err) {
-        if (pgFeedback) pgFeedback.textContent = `❌ Error: ${err.message}`;
+        if (pgFeedback) pgFeedback.textContent = `Error: ${err.message}`;
       }
     });
   }
@@ -1522,7 +1663,7 @@ function setupExpoInteractivity(container) {
         const res = await fetch('/sql/postgresql_supabase_setup.sql');
         const ddl = await res.text();
         await navigator.clipboard.writeText(ddl);
-        if (pgFeedback) pgFeedback.textContent = '✅ Script sql/postgresql_supabase_setup.sql copiado al portapapeles. Pégalo en Supabase → SQL Editor → Run.';
+        if (pgFeedback) pgFeedback.textContent = 'Script sql/postgresql_supabase_setup.sql copiado al portapapeles. Pégalo en Supabase → SQL Editor → Run.';
       } catch (_) {
         if (pgFeedback) pgFeedback.textContent = 'Abre el archivo preview/sql/postgresql_supabase_setup.sql para copiar el esquema.';
       }
@@ -1619,7 +1760,7 @@ function renderFactorsList(factors) {
 
         ${isEgoDepletion ? `
           <div class="factor-note-controversial">
-            ⚠️ <strong>Nota de Replicación Crítica:</strong> Hagger et al. (2016, 23 laboratorios multilab preregistrado) no encontraron efecto consistente de agotamiento del ego. En esta investigación neurofinanciera se maneja con transparencia como hipótesis disputada.
+            <strong>Nota de Replicación Crítica:</strong> Hagger et al. (2016, 23 laboratorios multilab preregistrado) no encontraron efecto consistente de agotamiento del ego. En esta investigación neurofinanciera se maneja con transparencia como hipótesis disputada.
           </div>
         ` : ''}
       </div>

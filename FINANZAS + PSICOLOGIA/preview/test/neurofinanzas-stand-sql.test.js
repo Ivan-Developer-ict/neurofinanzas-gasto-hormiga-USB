@@ -14,6 +14,13 @@ import {
 import { createServer } from '../server.js';
 import { SQL_PRESET_QUERIES } from '../js/ui/expo-view.js';
 import { auditCssContent } from './css-saturation-audit.test.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PREVIEW_ROOT = path.resolve(__dirname, '..');
 
 describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltiple y SQL/PostgreSQL Suite', () => {
 
@@ -359,8 +366,6 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
         assert.equal(admRes.status, 403, `Visitante externo en ${adminEndpoint} debe recibir 403 Forbidden`);
       }
 
-      // 4. Inmutabilidad Append-Only: un visitante que intente enviar un session_uuid existente ("seed-001")
-      // no puede sobrescribir el registro existente; se le asigna un nuevo UUID automáticamente.
       const spoofRes = await fetch(`${baseUrl}/api/stand/submit`, {
         method: 'POST',
         headers: {
@@ -381,6 +386,126 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
       const spoofJson = await spoofRes.json();
       assert.notEqual(spoofJson.record.session_uuid, 'seed-001', 'No debe permitir reutilizar ni sobrescribir seed-001');
       assert.equal(spoofJson.record.es_semilla, false, 'Un visitante público jamás puede inyectar es_semilla = true');
+
+      // 5. Visitantes externos reciben 403 en /api/sql/query y /api/sql/export.sql sin X-Admin-Key,
+      // pero obtienen 200 al autenticarse con X-Admin-Key: USB2026
+      const extSqlDenied = await fetch(`${baseUrl}/api/sql/query`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '181.50.10.25'
+        },
+        body: JSON.stringify({ sql: 'SELECT COUNT(*) AS n FROM public.participantes_neurofinanzas;' })
+      });
+      assert.equal(extSqlDenied.status, 403, 'Visitante externo sin X-Admin-Key no puede usar consola SQL');
+
+      const extSqlAllowed = await fetch(`${baseUrl}/api/sql/query`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '181.50.10.25',
+          'X-Admin-Key': 'USB2026'
+        },
+        body: JSON.stringify({ sql: 'SELECT COUNT(*) AS n FROM public.participantes_neurofinanzas;' })
+      });
+      assert.equal(extSqlAllowed.status, 200, 'Docente/Admin con X-Admin-Key: USB2026 puede consultar SQL desde móvil');
+
+      const verifyBad = await fetch(`${baseUrl}/api/admin/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '181.50.10.25' },
+        body: JSON.stringify({ key: 'clave-incorrecta' })
+      });
+      assert.equal(verifyBad.status, 401);
+
+      const verifyOk = await fetch(`${baseUrl}/api/admin/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '181.50.10.25' },
+        body: JSON.stringify({ key: 'USB2026' })
+      });
+      assert.equal(verifyOk.status, 200);
+    });
+
+    it('registra y consulta gastos en la segunda tabla SQL (public.gastos_app_no_punitiva) vía /api/app/expense', async () => {
+      const expRes = await fetch(`${baseUrl}/api/app/expense`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '181.50.10.25'
+        },
+        body: JSON.stringify({
+          amount: 12500,
+          category: 'Cafetería / Tinto',
+          description: 'Café americano antes de clase de auditoría',
+          paymentMethod: 'Nequi',
+          accountId: 'acc-nequi',
+          planned: false,
+          valence: -1,
+          arousal: 4,
+          emotion: 'Estrés',
+          trigger: 'Parciales / Entrega',
+          regret: 4,
+          valence_after: 1
+        })
+      });
+      assert.equal(expRes.status, 201);
+      const expJson = await expRes.json();
+      assert.equal(expJson.ok, true);
+      assert.equal(expJson.record.monto_cop, 12500);
+      assert.equal(expJson.record.es_gasto_hormiga, true);
+      assert.equal(expJson.record.cuadrante_russell, 'tension');
+
+      const listRes = await fetch(`${baseUrl}/api/app/expenses?includeSeed=true`);
+      assert.equal(listRes.status, 200);
+      const listJson = await listRes.json();
+      assert.equal(listJson.ok, true);
+      assert.ok(listJson.appExpenses.totalCount >= 1);
+
+      const sqlViewRes = await fetch(`${baseUrl}/api/sql/query`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'USB2026' },
+        body: JSON.stringify({
+          sql: 'SELECT * FROM public.vw_resumen_gastos_app;'
+        })
+      });
+      assert.equal(sqlViewRes.status, 200);
+      const sqlViewJson = await sqlViewRes.json();
+      assert.ok(sqlViewJson.rowCount >= 1);
+    });
+  });
+
+  describe('5. Auditoría de Interfaz Pública y Profesionalismo (Cero Emojis, Contaduría Pública, Marca y Contacto)', () => {
+    it('verifica ausencia de emojis, ausencia de controles de video/audio eliminados y presencia de enlaces de contacto e identidad Contaduría Pública', () => {
+      const uiFiles = [
+        'index.html',
+        'js/app.js',
+        'js/ui/hero-view.js',
+        'js/ui/stand-mobile-view.js',
+        'js/ui/mobile-view.js',
+        'js/ui/expo-view.js'
+      ];
+
+      // Rango Unicode de pictografías/emojis decorativos
+      const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{1FA70}-\u{1FAFF}]/u;
+
+      for (const relPath of uiFiles) {
+        const fullPath = path.resolve(PREVIEW_ROOT, relPath);
+        const content = fs.readFileSync(fullPath, 'utf8');
+        assert.equal(
+          emojiRegex.test(content),
+          false,
+          `El archivo ${relPath} no debe contener emojis decorativos`
+        );
+      }
+
+      const indexHtml = fs.readFileSync(path.resolve(PREVIEW_ROOT, 'index.html'), 'utf8');
+      assert.ok(!indexHtml.includes('input-hero-video'), 'No debe existir #input-hero-video en index.html');
+      assert.ok(!indexHtml.includes('btn-toggle-ambient'), 'No debe existir #btn-toggle-ambient en index.html');
+      assert.ok(!indexHtml.includes('btn-toggle-mute'), 'No debe existir #btn-toggle-mute en index.html');
+      assert.ok(!indexHtml.includes('Psicología'), 'index.html debe estar enfocado exclusivamente en Contaduría Pública');
+      assert.ok(indexHtml.includes('Contaduría Pública'), 'index.html debe destacar Contaduría Pública');
+      assert.ok(indexHtml.includes('https://www.linkedin.com/in/iv%C3%A1n-pe%C3%B1a/'), 'Debe incluir el LinkedIn de Iván Peña');
+      assert.ok(indexHtml.includes('https://github.com/Ivan-Developer-ict'), 'Debe incluir el GitHub de Iván Peña');
     });
   });
 });
+

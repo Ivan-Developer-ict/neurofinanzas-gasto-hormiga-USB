@@ -41,15 +41,27 @@ function sendJson(res, statusCode, payload) {
     ...SECURITY_HEADERS,
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key, X-Admin-Secret'
   });
   res.end(body);
 }
 
-function isLocalLoopbackAdmin(req) {
+function getExpectedAdminKey() {
+  return String(process.env.ADMIN_SECRET || 'USB2026').trim();
+}
+
+function isLocalLoopbackAdmin(req, parsedUrl = null) {
+  const expectedKey = getExpectedAdminKey();
+  const headerKey = String(req.headers['x-admin-key'] || req.headers['x-admin-secret'] || '').trim();
+  const queryKey = parsedUrl ? String(parsedUrl.searchParams.get('adminKey') || '').trim() : '';
+
+  if ((headerKey && headerKey === expectedKey) || (queryKey && queryKey === expectedKey)) {
+    return true;
+  }
+
   const configuredSecret = String(process.env.ADMIN_SECRET || '').trim();
   if (configuredSecret) {
-    return req.headers['x-admin-secret'] === configuredSecret;
+    return false;
   }
   if (req.headers['x-forwarded-for'] || req.headers['x-render-routing']) {
     return false;
@@ -138,7 +150,7 @@ export function createServer(customDb = null) {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type'
+        'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key, X-Admin-Secret'
       });
       res.end();
       return;
@@ -159,6 +171,28 @@ export function createServer(customDb = null) {
             app: 'Neurofinanzas del gasto hormiga — Expo San Buenaventura 2026',
             sqlEngine: 'SQLite nativo + Conector PostgreSQL (Supabase)',
             postgresConfigured: pgCfg.enabled
+          });
+          return;
+        }
+
+        if (reqPath === '/api/admin/verify' && req.method === 'POST') {
+          const body = await readJsonBody(req, 8 * 1024);
+          const provided = String(
+            body.adminKey || body.key || req.headers['x-admin-key'] || req.headers['x-admin-secret'] || ''
+          ).trim();
+          const valid = provided.length > 0 && provided === getExpectedAdminKey();
+          if (!valid) {
+            sendJson(res, 401, {
+              ok: false,
+              adminAuthorized: false,
+              error: 'Clave de acceso docente/administrador inválida.'
+            });
+            return;
+          }
+          sendJson(res, 200, {
+            ok: true,
+            adminAuthorized: true,
+            message: 'Acceso Administrativo y Laboratorio SQL desbloqueados.'
           });
           return;
         }
@@ -189,7 +223,7 @@ export function createServer(customDb = null) {
             ok: true,
             port: portPart,
             isCloudDomain: !isLocalOrLanHost,
-            publicReadOnly: !isLocalLoopbackAdmin(req),
+            publicReadOnly: !isLocalLoopbackAdmin(req, parsedUrl),
             lanIps,
             recommendedQrUrl
           });
@@ -203,7 +237,7 @@ export function createServer(customDb = null) {
           sendJson(res, 200, {
             ok: true,
             postgresConfigured: pgCfg.enabled,
-            publicReadOnly: !isLocalLoopbackAdmin(req),
+            publicReadOnly: !isLocalLoopbackAdmin(req, parsedUrl),
             ...stats
           });
           return;
@@ -231,7 +265,50 @@ export function createServer(customDb = null) {
           return;
         }
 
+        if (reqPath === '/api/app/expense' && req.method === 'POST') {
+          if (!checkSubmitRateLimit(req)) {
+            sendJson(res, 429, {
+              ok: false,
+              error: 'Demasiados registros consecutivos desde esta dirección IP. Espera un minuto.'
+            });
+            return;
+          }
+          const body = await readJsonBody(req, 32 * 1024);
+          const result = await mindsDb.insertAppExpense({ ...body, es_semilla: 0 });
+          sendJson(res, 201, {
+            ok: true,
+            record: result.record,
+            postgresSync: result.postgresSync
+          });
+          return;
+        }
+
+        if (reqPath === '/api/app/expenses' && req.method === 'GET') {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Acceso reservado al Dashboard Docente / Admin (X-Admin-Key requerido).'
+            });
+            return;
+          }
+          const includeSeed = parsedUrl.searchParams.get('includeSeed') !== 'false';
+          const appExpenses = mindsDb.getAppExpensesStats({ includeSeed });
+          sendJson(res, 200, {
+            ok: true,
+            appExpenses,
+            ...appExpenses
+          });
+          return;
+        }
+
         if (reqPath === '/api/sql/query' && req.method === 'POST') {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Laboratorio SQL reservado a Docente / Administrador. Ingresa la clave administrativa para ejecutar consultas.'
+            });
+            return;
+          }
           const body = await readJsonBody(req, 16 * 1024);
           const queryResult = mindsDb.runSelectQuery(body.sql);
           sendJson(res, 200, { ok: true, ...queryResult });
@@ -239,6 +316,13 @@ export function createServer(customDb = null) {
         }
 
         if (reqPath === '/api/sql/export.sql' && req.method === 'GET') {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Exportación SQL reservada al panel Docente / Administrador.'
+            });
+            return;
+          }
           const includeSeed = parsedUrl.searchParams.get('includeSeed') !== 'false';
           const sqlDump = mindsDb.exportPostgresSqlDump({ includeSeed });
           res.writeHead(200, {
@@ -252,6 +336,13 @@ export function createServer(customDb = null) {
         }
 
         if (reqPath === '/api/sql/export.csv' && req.method === 'GET') {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Exportación CSV reservada al panel Docente / Administrador.'
+            });
+            return;
+          }
           const includeSeed = parsedUrl.searchParams.get('includeSeed') !== 'false';
           const csvDump = mindsDb.exportCsvDump({ includeSeed });
           res.writeHead(200, {
@@ -270,16 +361,16 @@ export function createServer(customDb = null) {
             ok: true,
             enabled: cfg.enabled,
             hasAnonKey: Boolean(cfg.supabaseAnonKey),
-            publicReadOnly: !isLocalLoopbackAdmin(req)
+            publicReadOnly: !isLocalLoopbackAdmin(req, parsedUrl)
           });
           return;
         }
 
         if (reqPath === '/api/supabase/config' && req.method === 'POST') {
-          if (!isLocalLoopbackAdmin(req)) {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
             sendJson(res, 403, {
               ok: false,
-              error: 'Operación administrativa bloqueada en modo público. Las credenciales de base de datos solo pueden configurarse desde el servidor local o variables de entorno.'
+              error: 'Operación administrativa bloqueada en modo público. Las credenciales de base de datos solo pueden configurarse con clave de administrador.'
             });
             return;
           }
@@ -293,17 +384,17 @@ export function createServer(customDb = null) {
             : { ok: true, message: 'Configuración de Supabase limpiada (modo local activo).' };
           sendJson(res, 200, {
             ok: true,
-            saved: { enabled: saved.enabled, hasAnonKey: Boolean(saved.supabaseAnonKey) },
+            saved: { enabled: saved.enabled, hasAnonKey: Boolean(body.supabaseAnonKey) },
             connectionTest: test
           });
           return;
         }
 
         if (reqPath === '/api/supabase/sync' && req.method === 'POST') {
-          if (!isLocalLoopbackAdmin(req)) {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
             sendJson(res, 403, {
               ok: false,
-              error: 'Operación reservada al administrador local. Los envíos de participantes ya se sincronizan automáticamente.'
+              error: 'Operación reservada al administrador. Los envíos de participantes y gastos de la app ya se sincronizan automáticamente.'
             });
             return;
           }
@@ -314,10 +405,10 @@ export function createServer(customDb = null) {
         }
 
         if (reqPath === '/api/supabase/pull' && req.method === 'POST') {
-          if (!isLocalLoopbackAdmin(req)) {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
             sendJson(res, 403, {
               ok: false,
-              error: 'Operación reservada al administrador local.'
+              error: 'Operación reservada al administrador.'
             });
             return;
           }
@@ -327,7 +418,7 @@ export function createServer(customDb = null) {
         }
 
         if (reqPath === '/api/stand/seed' && req.method === 'POST') {
-          if (!isLocalLoopbackAdmin(req)) {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
             sendJson(res, 403, {
               ok: false,
               error: 'Modo Público Blindado: no se permite alterar ni restaurar registros desde visitantes externos.'
@@ -335,12 +426,13 @@ export function createServer(customDb = null) {
             return;
           }
           const count = mindsDb.seedPilotData();
-          sendJson(res, 200, { ok: true, seeded: count, message: `Se restauraron ${count} registros piloto de prueba.` });
+          mindsDb.seedAppExpensesData();
+          sendJson(res, 200, { ok: true, seeded: count, message: `Se restauraron ${count} registros piloto y transacciones semilla de la App.` });
           return;
         }
 
         if (reqPath === '/api/stand/clear-seed' && req.method === 'POST') {
-          if (!isLocalLoopbackAdmin(req)) {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
             sendJson(res, 403, {
               ok: false,
               error: 'Modo Público Blindado: la eliminación de datos está deshabilitada para visitantes.'
@@ -353,7 +445,7 @@ export function createServer(customDb = null) {
         }
 
         if (reqPath === '/api/stand/wipe-all' && req.method === 'POST') {
-          if (!isLocalLoopbackAdmin(req)) {
+          if (!isLocalLoopbackAdmin(req, parsedUrl)) {
             sendJson(res, 403, {
               ok: false,
               error: 'Modo Público Blindado: el vaciado de la base de datos está bloqueado para cualquier visitante externo.'

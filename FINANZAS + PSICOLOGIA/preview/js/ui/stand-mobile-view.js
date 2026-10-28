@@ -4,6 +4,7 @@ import { escapeHtml, formatCOP } from './charts.js';
 /**
  * Controlador Móvil QR — "Neurofinanzas del gasto hormiga: cómo las compras
  * impulsivas influyen en el bienestar de las finanzas personales"
+ * Programa de Contaduría Pública — Universidad de San Buenaventura Bogotá
  *
  * Aplica desde el celular (~2 min) los 3 instrumentos de la Metodología Mixta
  * Explicativa Secuencial + exploración cualitativa, guarda en SQL / PostgreSQL
@@ -20,20 +21,20 @@ const HORMIGA_CATEGORIES = [
 ];
 
 const EMOTION_TRIGGERS = [
-  { id: 'Recompensa / Disfrute', label: '🎁 Recompensa / Válvula de disfrute' },
-  { id: 'Estrés / Cortisol académico', label: '⚡ Estrés / Carga académica' },
-  { id: 'Ansiedad / Preocupación', label: '😰 Ansiedad / Preocupación' },
-  { id: 'Tristeza / Bajón', label: '😢 Tristeza / Bajón anímico' },
-  { id: 'Aburrimiento / Rutina', label: '🥱 Aburrimiento / Huecos de clase' },
-  { id: 'Presión / Parche social', label: '👥 Aprobación / Parche social' }
+  { id: 'Recompensa / Disfrute', label: 'Recompensa / Válvula de disfrute' },
+  { id: 'Estrés / Cortisol académico', label: 'Estrés / Carga académica' },
+  { id: 'Ansiedad / Preocupación', label: 'Ansiedad / Preocupación' },
+  { id: 'Tristeza / Bajón', label: 'Tristeza / Bajón anímico' },
+  { id: 'Aburrimiento / Rutina', label: 'Aburrimiento / Huecos de clase' },
+  { id: 'Presión / Parche social', label: 'Aprobación / Parche social' }
 ];
 
 const PERSONAL_GOALS = [
-  { id: 'Fondo de tranquilidad / Ahorro', label: '🛡️ Fondo de tranquilidad / Ahorro', defaultAmount: 1400000 },
-  { id: 'Viaje académico / Vacaciones', label: '✈️ Viaje / Vacaciones', defaultAmount: 1500000 },
-  { id: 'Tecnología / Laptop', label: '💻 Laptop / Equipo estudio', defaultAmount: 2200000 },
-  { id: 'Matrícula / Semestre', label: '🎓 Matrícula / Semestre', defaultAmount: 2500000 },
-  { id: 'Ropa / Bienestar personal', label: '🎒 Ropa / Bienestar personal', defaultAmount: 800000 }
+  { id: 'Fondo de tranquilidad / Ahorro', label: 'Fondo de tranquilidad / Ahorro', defaultAmount: 1400000 },
+  { id: 'Viaje académico / Vacaciones', label: 'Viaje académico / Vacaciones', defaultAmount: 1500000 },
+  { id: 'Tecnología / Laptop', label: 'Laptop / Equipo de estudio', defaultAmount: 2200000 },
+  { id: 'Matrícula / Semestre', label: 'Matrícula / Semestre', defaultAmount: 2500000 },
+  { id: 'Ropa / Bienestar personal', label: 'Ropa / Bienestar personal', defaultAmount: 800000 }
 ];
 
 const AUTOCONTROL_STRATEGIES = [
@@ -44,11 +45,19 @@ const AUTOCONTROL_STRATEGIES = [
   'Efectivo / Tope semanal fijo'
 ];
 
+const BRAND_LOGO_SVG = `
+  <svg class="brand-logo-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <rect x="2" y="2" width="20" height="20" rx="3"/>
+    <path d="M6 16V10M10 16V8M14 16V12M18 16V7"/>
+    <circle cx="18" cy="7" r="1.5" fill="currentColor"/>
+  </svg>
+`;
+
 function createInitialDraft() {
   return {
     step: 0,
     consentimiento_aceptado: true,
-    facultad: 'Psicología',
+    facultad: 'Contaduría Pública',
     semestre: '3-4',
     rango_edad: '20-21',
     fuente_ingreso: 'Apoyo familiar',
@@ -93,7 +102,7 @@ export function initStandMobileView(options = {}) {
 }
 
 function renderStepper(currentStep) {
-  const labels = ['Perfil', '1. Hábitos', '2. Sesgos', '3. Bienestar'];
+  const labels = ['Perfil', 'Hábitos', 'Sesgos', 'Bienestar'];
   return `
     <div class="stand-stepper">
       ${labels.map((lbl, idx) => {
@@ -145,9 +154,12 @@ function renderStandStep(mount, options = {}) {
     mount.innerHTML = `
       <div class="stand-shell-card">
         <div class="stand-brand-bar">
-          <div>
-            <span class="stand-logo-title">Neurofinanzas · Gasto Hormiga</span>
-            <span class="stand-logo-sub">Cómo las compras impulsivas influyen en el bienestar financiero · USB</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${BRAND_LOGO_SVG}
+            <div>
+              <span class="stand-logo-title">Neurofinanzas · Gasto Hormiga</span>
+              <span class="stand-logo-sub">Contaduría Pública · Universidad de San Buenaventura Bogotá</span>
+            </div>
           </div>
           <span class="badge mono">QR · 2 MIN</span>
         </div>
@@ -155,9 +167,9 @@ function renderStandStep(mount, options = {}) {
         ${renderStepper(0)}
 
         <div class="stand-q-block">
-          <div class="stand-q-title">Bienvenido/a al Estudio Interdisciplinar</div>
+          <div class="stand-q-title">Diagnóstico Neurofinanciero de Gasto Hormiga</div>
           <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45;">
-            Explora cómo interactúan tu <strong>sistema límbico</strong> (recompensa inmediata) y tu <strong>corteza prefrontal</strong> (planificación y autocontrol) frente al gasto hormiga universitario, y recibe tu perfil de bienestar financiero al instante.
+            Evalúa cómo interactúan tus decisiones impulsivas (<strong>sistema límbico</strong>) y tu planificación presupuestal (<strong>corteza prefrontal</strong>), y obtén tu diagnóstico financiero al instante.
           </p>
         </div>
 
@@ -166,13 +178,12 @@ function renderStandStep(mount, options = {}) {
             <label class="form-label" for="stnd-facultad">Facultad / Programa</label>
             <select id="stnd-facultad" class="form-select">
               ${[
-                'Psicología',
                 'Contaduría Pública',
-                'Ingeniería',
                 'Administración / Economía',
-                'Arquitectura / Diseño',
+                'Ingeniería',
                 'Derecho / Ciencias Políticas',
-                'Comunicación / Humanidades',
+                'Arquitectura / Diseño',
+                'Ciencias Humanas y Sociales',
                 'Externo / Visitante Expo'
               ].map(f => `<option value="${f}" ${draft.facultad === f ? 'selected' : ''}>${f}</option>`).join('')}
             </select>
@@ -225,7 +236,7 @@ function renderStandStep(mount, options = {}) {
         </div>
 
         <button type="button" id="stnd-next-0" class="btn btn-primary btn-block" style="padding: 13px; font-size: 0.95rem; margin-top: 8px;">
-          Continuar a Instrumento 1: Hábitos →
+          Continuar a Instrumento 1: Hábitos
         </button>
       </div>
     `;
@@ -271,9 +282,12 @@ function renderStandStep(mount, options = {}) {
     mount.innerHTML = `
       <div class="stand-shell-card">
         <div class="stand-brand-bar">
-          <div>
-            <span class="stand-logo-title">1. Hábitos de Gasto Hormiga</span>
-            <span class="stand-logo-sub">Objetivo 1 · Frecuencia, monto y proporción del presupuesto</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${BRAND_LOGO_SVG}
+            <div>
+              <span class="stand-logo-title">1. Hábitos de Gasto Hormiga</span>
+              <span class="stand-logo-sub">Objetivo 1 · Frecuencia, monto y proporción del presupuesto</span>
+            </div>
           </div>
           <span class="badge mono">1 / 3</span>
         </div>
@@ -332,8 +346,8 @@ function renderStandStep(mount, options = {}) {
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="button" id="stnd-prev-1" class="btn btn-outline" style="flex: 1;">← Atrás</button>
-          <button type="button" id="stnd-next-1" class="btn btn-primary" style="flex: 2;">2. Sesgos y Emociones →</button>
+          <button type="button" id="stnd-prev-1" class="btn btn-outline" style="flex: 1;">Atrás</button>
+          <button type="button" id="stnd-next-1" class="btn btn-primary" style="flex: 2;">2. Sesgos y Emociones</button>
         </div>
       </div>
     `;
@@ -372,9 +386,12 @@ function renderStandStep(mount, options = {}) {
     mount.innerHTML = `
       <div class="stand-shell-card">
         <div class="stand-brand-bar">
-          <div>
-            <span class="stand-logo-title">2. Sesgos y Gatillos Límbicos</span>
-            <span class="stand-logo-sub">Objetivo 2 · Sistema Límbico vs. Corteza Prefrontal</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${BRAND_LOGO_SVG}
+            <div>
+              <span class="stand-logo-title">2. Sesgos y Gatillos Límbicos</span>
+              <span class="stand-logo-sub">Objetivo 2 · Sistema Límbico vs. Corteza Prefrontal</span>
+            </div>
           </div>
           <span class="badge mono">2 / 3</span>
         </div>
@@ -403,11 +420,11 @@ function renderStandStep(mount, options = {}) {
         )}
 
         <div class="stand-q-block">
-          <div class="stand-q-title">¿Cuál es el principal "gatillo" emocional cuando haces estas compras?</div>
+          <div class="stand-q-title">¿Cuál es el principal gatillo emocional cuando haces estas compras?</div>
           <div class="stand-choices" data-choice-field="emocion_detonante" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
             ${EMOTION_TRIGGERS.map(em => `
               <button type="button" class="stand-choice-btn ${draft.emocion_detonante === em.id ? 'selected' : ''}" data-choice-val="${escapeHtml(em.id)}" style="padding: 9px 10px; font-size: 0.76rem;">
-                ${em.label}
+                ${escapeHtml(em.label)}
               </button>
             `).join('')}
           </div>
@@ -435,8 +452,8 @@ function renderStandStep(mount, options = {}) {
         )}
 
         <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="button" id="stnd-prev-2" class="btn btn-outline" style="flex: 1;">← Atrás</button>
-          <button type="button" id="stnd-next-2" class="btn btn-primary" style="flex: 2;">3. Bienestar y Autocontrol →</button>
+          <button type="button" id="stnd-prev-2" class="btn btn-outline" style="flex: 1;">Atrás</button>
+          <button type="button" id="stnd-next-2" class="btn btn-primary" style="flex: 2;">3. Bienestar y Autocontrol</button>
         </div>
       </div>
     `;
@@ -463,9 +480,12 @@ function renderStandStep(mount, options = {}) {
     mount.innerHTML = `
       <div class="stand-shell-card">
         <div class="stand-brand-bar">
-          <div>
-            <span class="stand-logo-title">3. Bienestar y Autocontrol</span>
-            <span class="stand-logo-sub">Objetivos 2 y 3 · Escala de Bienestar + Fase Cualitativa</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${BRAND_LOGO_SVG}
+            <div>
+              <span class="stand-logo-title">3. Bienestar y Autocontrol</span>
+              <span class="stand-logo-sub">Objetivos 2 y 3 · Escala de Bienestar + Fase Cualitativa</span>
+            </div>
           </div>
           <span class="badge mono">3 / 3</span>
         </div>
@@ -509,7 +529,7 @@ function renderStandStep(mount, options = {}) {
           <div style="margin-top: 10px;">
             <label class="form-label" for="stnd-meta">Meta financiera principal hoy</label>
             <select id="stnd-meta" class="form-select">
-              ${PERSONAL_GOALS.map(g => `<option value="${escapeHtml(g.id)}" data-def="${g.defaultAmount}" ${draft.meta_personal_tipo === g.id ? 'selected' : ''}>${g.label}</option>`).join('')}
+              ${PERSONAL_GOALS.map(g => `<option value="${escapeHtml(g.id)}" data-def="${g.defaultAmount}" ${draft.meta_personal_tipo === g.id ? 'selected' : ''}>${escapeHtml(g.label)}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -520,9 +540,9 @@ function renderStandStep(mount, options = {}) {
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="button" id="stnd-prev-3" class="btn btn-outline" style="flex: 1;">← Atrás</button>
+          <button type="button" id="stnd-prev-3" class="btn btn-outline" style="flex: 1;">Atrás</button>
           <button type="button" id="stnd-submit-all" class="btn btn-primary" style="flex: 2; padding: 12px;">
-            ✨ Ver Perfil Neurofinanciero
+            Calcular Perfil Neurofinanciero
           </button>
         </div>
       </div>
@@ -561,7 +581,7 @@ function renderStandStep(mount, options = {}) {
         if (json.ok && json.record) {
           draft.lastResult = json.record;
           draft.dbStatusText = json.postgresSync && json.postgresSync.synced
-            ? 'Guardado en SQL Local + PostgreSQL (Supabase)'
+            ? 'Sincronizado en SQL Local + PostgreSQL (Supabase)'
             : 'Registrado en Base de Datos SQL del Estudio';
         } else {
           draft.lastResult = evaluateNeurofinanzasSubmission(draft);
@@ -592,9 +612,12 @@ function renderStandStep(mount, options = {}) {
   mount.innerHTML = `
     <div class="stand-shell-card">
       <div class="stand-brand-bar">
-        <div>
-          <span class="stand-logo-title">Tu Perfil Neurofinanciero</span>
-          <span class="stand-logo-sub">${escapeHtml(draft.dbStatusText)}</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          ${BRAND_LOGO_SVG}
+          <div>
+            <span class="stand-logo-title">Tu Perfil Neurofinanciero</span>
+            <span class="stand-logo-sub">${escapeHtml(draft.dbStatusText)}</span>
+          </div>
         </div>
         <span class="badge mono" style="font-size: 0.82rem;">BIENESTAR: ${r.indice_bienestar_financiero}/100</span>
       </div>
@@ -647,7 +670,7 @@ function renderStandStep(mount, options = {}) {
         </div>
         <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;">
           ${r.brecha_percepcion_realidad
-            ? `💡 <strong>Brecha Percepción–Realidad detectada:</strong> Percibías un impacto leve, pero este gasto absorbe el <strong>${r.proporcion_presupuesto_pct}%</strong> de tu ingreso mensual (igual que el 64,5% de universitarios en la literatura). Equivale a <strong>${r.meses_retraso_meta} meses</strong> de tu meta (<em>${escapeHtml(r.meta_personal_tipo)}</em>).`
+            ? `<strong>Brecha Percepción–Realidad detectada:</strong> Percibías un impacto leve, pero este gasto absorbe el <strong>${r.proporcion_presupuesto_pct}%</strong> de tu ingreso mensual (igual que el 64,5% de universitarios en la literatura). Equivale a <strong>${r.meses_retraso_meta} meses</strong> de tu meta (<em>${escapeHtml(r.meta_personal_tipo)}</em>).`
             : `Representa el <strong>${r.proporcion_presupuesto_pct}%</strong> de tu ingreso mensual (estrato <strong>${escapeHtml(r.nivel_gasto_hormiga)}</strong>) y equivale a <strong>${r.meses_retraso_meta} meses</strong> de tu meta (<em>${escapeHtml(r.meta_personal_tipo)}</em>).`}
         </p>
       </div>
@@ -662,31 +685,23 @@ function renderStandStep(mount, options = {}) {
 
       <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
         <button type="button" id="stnd-open-app-proto" class="btn btn-primary btn-block" style="padding: 13px;">
-          📱 Probar App de Seguimiento No Punitivo (Pausa 10s + Cuentas)
+          Ir al Paso 2: Probar App de Seguimiento No Punitivo (Pausa 10s + Cuentas)
         </button>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" id="stnd-open-dashboard" class="btn btn-outline" style="flex: 1;">
-            🏛️ Ver Análisis Global y SQL
-          </button>
-          <button type="button" id="stnd-restart" class="btn btn-outline" style="flex: 1;">
-            🔄 Nuevo Participante
-          </button>
-        </div>
+        <button type="button" id="stnd-restart" class="btn btn-outline btn-block" style="padding: 11px;">
+          Registrar Nuevo Participante
+        </button>
       </div>
     </div>
   `;
 
   mount.querySelector('#stnd-open-app-proto').addEventListener('click', () => {
     document.body.classList.remove('kiosk-stand-only');
-    const modeMobileBtn = document.getElementById('mode-btn-mobile');
-    if (modeMobileBtn) modeMobileBtn.click();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  mount.querySelector('#stnd-open-dashboard').addEventListener('click', () => {
-    document.body.classList.remove('kiosk-stand-only');
-    const modeExpoBtn = document.getElementById('mode-btn-expo');
-    if (modeExpoBtn) modeExpoBtn.click();
+    if (typeof options.onSwitchToApp === 'function') {
+      options.onSwitchToApp();
+    } else {
+      const modeMobileBtn = document.getElementById('mode-btn-mobile');
+      if (modeMobileBtn) modeMobileBtn.click();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 

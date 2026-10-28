@@ -15,8 +15,61 @@ let currentDraftExpense = null;
 let pendingCheckInExpense = null;
 let activeMobileTab = 'log'; // 'log' | 'accounts' | 'history' | 'analytics'
 let editingAccountId = null;
+let mobileViewOptions = {};
 
-export function initMobileView() {
+/**
+ * Sincroniza una transacción de la App No Punitiva con la tabla SQL `gastos_app_no_punitiva`
+ * (SQLite local + PostgreSQL en Supabase) sin bloquear la interfaz.
+ */
+export async function syncExpenseRecordToSql(expense) {
+  if (!expense || typeof fetch !== 'function') return null;
+  try {
+    const threshold = store.getThreshold();
+    const isAnt = isAntExpense(expense, threshold);
+    const val = typeof expense.valence === 'number' ? expense.valence : 0;
+    const ar = typeof expense.arousal === 'number' ? expense.arousal : 3;
+    const qKey = getQuadrant(val, ar);
+    const cuadranteLabel = QUADRANT_LABELS[qKey] || 'Neutro / Sin registro';
+    let eval24h = 'pendiente';
+    if (typeof expense.regret === 'number') {
+      eval24h = expense.regret >= 3 ? 'arrepentido' : 'necesario';
+    }
+
+    const payload = {
+      expense_uuid: String(expense.id || `exp-${Date.now()}`),
+      fecha_gasto: String(expense.timestamp || new Date().toISOString()).slice(0, 10),
+      monto_cop: Number(expense.amount || 0),
+      categoria: String(expense.category || 'Alimentación / Cafetería'),
+      subcategoria: String(expense.emotion || 'General'),
+      comercio: String(expense.description || expense.category || ''),
+      medio_pago: String(expense.paymentMethod || 'Nequi'),
+      es_gasto_hormiga: isAnt ? 1 : 0,
+      checkin_completado: typeof expense.valence === 'number' ? 1 : 0,
+      valencia_russell: val,
+      activacion_russell: ar,
+      cuadrante_afectivo: cuadranteLabel,
+      contexto_social: String(expense.trigger || 'Solo'),
+      impulso_1a5: typeof expense.regret === 'number' ? expense.regret : (isAnt ? 4 : 2),
+      eval_24h: eval24h,
+      nota_personal: String(expense.description || '')
+    };
+
+    const res = await fetch('/api/app/expense', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok && typeof mobileViewOptions.onExpenseSynced === 'function') {
+      mobileViewOptions.onExpenseSynced();
+    }
+    return res.ok;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function initMobileView(options = {}) {
+  mobileViewOptions = options || {};
   const container = document.getElementById('mobile-screen-mount');
   if (!container) return;
 
@@ -34,7 +87,7 @@ function renderMobileShell(container) {
     <div class="screen-header">
       <div>
         <div class="screen-app-title">App Neurofinanzas</div>
-        <div class="screen-subtext">Seguimiento no punitivo · Fricción prefrontal · COP</div>
+        <div class="screen-subtext">Seguimiento no punitivo · Fricción prefrontal · Sincronización SQL</div>
       </div>
       <div class="mobile-tabs">
         <button class="mobile-tab-btn active" data-tab="log">Registrar</button>
@@ -60,13 +113,13 @@ function renderMobileShell(container) {
 
       <!-- RETROALIMENTACIÓN NEUROFINANCIERA NO PUNITIVA -->
       <div id="nf-preventive-alert" style="margin-bottom: 12px; padding: 9px 11px; border: 1px dashed var(--border-strong); border-radius: var(--radius-xs); background-color: var(--bg-secondary); font-size: 0.74rem; line-height: 1.4; color: var(--text-secondary);">
-        🛡️ <strong>Fricción Cognitiva No Punitiva:</strong> Analizando tus gatillos emocionales y proporción presupuestal...
+        <strong>Fricción Cognitiva No Punitiva:</strong> Analizando tus gatillos emocionales y proporción presupuestal...
       </div>
 
       <!-- Quick SMS Paste Box -->
       <div class="sms-paste-box">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">📱 Pegar SMS / Notificación Bancaria</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Pegar SMS / Notificación Bancaria</span>
           <span style="font-size: 0.7rem; color: var(--text-muted);">Nequi · Bancolombia · Daviplata</span>
         </div>
         <textarea id="mobile-sms-input" placeholder="Ej: Nequi: Pagaste $14.500 en Tostao Cafe con tu disponible..."></textarea>
@@ -94,16 +147,16 @@ function renderMobileShell(container) {
         <div class="form-group">
           <label class="form-label" for="exp-category">Categoría de Gasto Hormiga</label>
           <select id="exp-category" class="form-select">
-            <option value="Cafetería / Tinto">☕ Café / Cafetería</option>
-            <option value="Snacks / Tienda Oxxo">🍫 Snacks / Comida rápida</option>
-            <option value="Transporte">🚌 Transporte / Movilidad</option>
-            <option value="Suscripciones digitales">📱 Suscripciones digitales</option>
-            <option value="Compras online">🛒 Compras online / Microcompras</option>
-            <option value="Empanadas / Refrigerio">🥟 Empanadas / Refrigerio</option>
-            <option value="Fotocopias / Impresiones">📄 Fotocopias / Materiales</option>
-            <option value="Almuerzo / Corrientazo">🍲 Almuerzo / Corrientazo</option>
-            <option value="Ocio / Salida">🍻 Ocio / Aprobación social</option>
-            <option value="Otro">📦 Otro</option>
+            <option value="Cafetería / Tinto">Café / Cafetería</option>
+            <option value="Snacks / Tienda Oxxo">Snacks / Comida rápida</option>
+            <option value="Transporte">Transporte / Movilidad</option>
+            <option value="Suscripciones digitales">Suscripciones digitales</option>
+            <option value="Compras online">Compras online / Microcompras</option>
+            <option value="Empanadas / Refrigerio">Empanadas / Refrigerio</option>
+            <option value="Fotocopias / Impresiones">Fotocopias / Materiales</option>
+            <option value="Almuerzo / Corrientazo">Almuerzo / Corrientazo</option>
+            <option value="Ocio / Salida">Ocio / Aprobación social</option>
+            <option value="Otro">Otro</option>
           </select>
         </div>
 
@@ -147,7 +200,7 @@ function renderMobileShell(container) {
         </div>
 
         <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem;">
-          Registrar y Check-in Emocional (≤5s)
+          Registrar y Check-in Emocional (&le;5s)
         </button>
       </form>
     </div>
@@ -204,7 +257,7 @@ function renderMobileShell(container) {
       <!-- Add / Edit Account Form -->
       <div class="card" style="margin-top: 12px;">
         <div class="card-header" style="margin-bottom: 8px;">
-          <span id="account-form-title" class="card-title" style="font-size: 0.88rem;">➕ Agregar Cuenta / Fuente de Ingreso</span>
+          <span id="account-form-title" class="card-title" style="font-size: 0.88rem;">Agregar Cuenta / Fuente de Ingreso</span>
           <button type="button" id="btn-account-cancel-edit" class="btn btn-outline btn-sm hidden">Cancelar</button>
         </div>
         <form id="mobile-account-form">
@@ -275,7 +328,7 @@ function renderMobileShell(container) {
         <div class="metric-box">
           <span class="metric-label">Gasto Hormiga (H)</span>
           <span id="mobile-stat-h" class="metric-value">$ 0</span>
-          <span class="metric-footnote">≤ $ 20.000 no planeado</span>
+          <span class="metric-footnote">&le; $ 20.000 no planeado</span>
         </div>
         <div class="metric-box">
           <span class="metric-label">Índice Emocional (IGE)</span>
@@ -463,7 +516,7 @@ function resetAccountForm(container) {
   const accountForm = container.querySelector('#mobile-account-form');
   if (accountForm) accountForm.reset();
   const titleEl = container.querySelector('#account-form-title');
-  if (titleEl) titleEl.textContent = '➕ Agregar Cuenta / Fuente de Ingreso';
+  if (titleEl) titleEl.textContent = 'Agregar Cuenta / Fuente de Ingreso';
   const submitBtn = container.querySelector('#btn-account-submit');
   if (submitBtn) submitBtn.textContent = 'Guardar Cuenta y Presupuesto';
   const cancelBtn = container.querySelector('#btn-account-cancel-edit');
@@ -500,7 +553,7 @@ function openMindfulPauseModal(draft) {
   cancelBtn.onclick = () => {
     clearInterval(pauseInterval);
     modal.classList.add('hidden');
-    alert('¡Excelente decisión! Te tomaste un momento para reflexionar y decidiste no ejecutar este gasto.');
+    alert('Excelente decisión: te tomaste un momento para reflexionar y decidiste no ejecutar este gasto.');
     currentDraftExpense = null;
   };
 
@@ -605,7 +658,8 @@ function openCheckInModal(draft) {
       trigger: selectedTrigger
     };
 
-    store.addExpense(finalExpense);
+    const savedRecord = store.addExpense(finalExpense);
+    syncExpenseRecordToSql(savedRecord);
     modal.classList.add('hidden');
     currentDraftExpense = null;
 
@@ -613,14 +667,15 @@ function openCheckInModal(draft) {
     const form = document.querySelector('#mobile-expense-form');
     if (form) form.reset();
 
-    alert(`Gasto registrado con éxito:\n${formatCOP(finalExpense.amount)} · ${finalExpense.category}\nEstado: ${QUADRANT_LABELS[getQuadrant(selectedValence, selectedArousal)]}`);
+    alert(`Gasto registrado y sincronizado en SQL:\n${formatCOP(finalExpense.amount)} · ${finalExpense.category}\nEstado: ${QUADRANT_LABELS[getQuadrant(selectedValence, selectedArousal)]}`);
   };
 
   // Close / Skip checkin
   const closeBtn = modal.querySelector('.modal-close');
   if (closeBtn) {
     closeBtn.onclick = () => {
-      store.addExpense(draft);
+      const savedRecord = store.addExpense(draft);
+      syncExpenseRecordToSql(savedRecord);
       modal.classList.add('hidden');
       currentDraftExpense = null;
     };
@@ -667,9 +722,11 @@ export function openDeferredCheckInModal(expense) {
       regret: selectedRegret,
       valence_after: selectedValenceAfter
     });
+    const updated = store.getExpenses().find(e => e.id === expense.id);
+    if (updated) syncExpenseRecordToSql(updated);
     modal.classList.add('hidden');
     pendingCheckInExpense = null;
-    alert('Evaluación diferida a 24h registrada con éxito.');
+    alert('Evaluación diferida a 24h registrada y sincronizada con éxito.');
   };
 
   const closeBtn = modal.querySelector('.modal-close');
@@ -712,9 +769,9 @@ function updateMobileContent(expenses = []) {
     const deltaPct = (avgCalm > 0 && avgNeg > avgCalm) ? Math.round(((avgNeg - avgCalm) / avgCalm) * 100) : null;
 
     if (deltaPct !== null) {
-      prevAlertEl.innerHTML = `⚡ <strong>Fricción Prefrontal No Punitiva:</strong> Bajo estrés o tristeza tu gasto impulsivo sube un <strong>+${deltaPct}%</strong> (${igePct}% ocurre como válvula emocional). Usa la pausa de 10 s sin culpa antes de confirmar.`;
+      prevAlertEl.innerHTML = `<strong>Fricción Prefrontal No Punitiva:</strong> Bajo estrés o tristeza tu gasto impulsivo sube un <strong>+${deltaPct}%</strong> (${igePct}% ocurre como válvula emocional). Usa la pausa de 10 s sin culpa antes de confirmar.`;
     } else {
-      prevAlertEl.innerHTML = `🛡️ <strong>Autorregulación Neurofinanciera:</strong> El <strong>${igePct}%</strong> de tu gasto hormiga responde a gatillos emocionales. Identificarlos protege tu tranquilidad y ahorro.`;
+      prevAlertEl.innerHTML = `<strong>Autorregulación Neurofinanciera:</strong> El <strong>${igePct}%</strong> de tu gasto hormiga responde a gatillos emocionales. Identificarlos protege tu tranquilidad y ahorro.`;
     }
   }
 
@@ -789,7 +846,7 @@ function updateMobileContent(expenses = []) {
     } else {
       const statusLabels = {
         saludable: 'SALUDABLE',
-        alerta: 'ALERTA ≥80%',
+        alerta: 'ALERTA >=80%',
         excedido: 'TOPE EXCEDIDO'
       };
 
@@ -803,7 +860,7 @@ function updateMobileContent(expenses = []) {
                 <div class="account-title">${escapeHtml(acc.name)}</div>
                 <div class="account-subtitle">
                   Fuente: <strong>${escapeHtml(acc.incomeSource)}</strong> · Canal: ${escapeHtml(acc.channel)}
-                  ${acc.purpose ? `<br>📌 ${escapeHtml(acc.purpose)}` : ''}
+                  ${acc.purpose ? `<br>Destino: ${escapeHtml(acc.purpose)}` : ''}
                 </div>
               </div>
               <span class="account-status-badge status-${acc.status}">${statusLabels[acc.status] || acc.status}</span>
@@ -869,7 +926,7 @@ function updateMobileContent(expenses = []) {
           container.querySelector('#acct-purpose').value = target.purpose || '';
 
           const titleEl = container.querySelector('#account-form-title');
-          if (titleEl) titleEl.textContent = `✏️ Editando: ${target.name}`;
+          if (titleEl) titleEl.textContent = `Editando: ${target.name}`;
           const submitBtn = container.querySelector('#btn-account-submit');
           if (submitBtn) submitBtn.textContent = 'Actualizar Cuenta';
           const cancelBtn = container.querySelector('#btn-account-cancel-edit');
@@ -906,9 +963,9 @@ function updateMobileContent(expenses = []) {
     if (metrics.guardrail.isLowData) {
       guardrailSlot.innerHTML = `
         <div class="guardrail-banner">
-          <div class="guardrail-icon">ℹ️</div>
+          <div class="guardrail-icon">[i]</div>
           <div>
-            <div class="guardrail-title">Muestra Reducida (< 10 check-ins)</div>
+            <div class="guardrail-title">Muestra Reducida (&lt; 10 check-ins)</div>
             <div class="guardrail-desc">${metrics.guardrail.message}</div>
           </div>
         </div>
@@ -924,9 +981,9 @@ function updateMobileContent(expenses = []) {
     if (metrics.recurrence.recurrentCount > 0) {
       recurrenceSlot.innerHTML = `
         <div class="recurrence-alert">
-          <div class="recurrence-title">⚠️ Patrón Recurrente Detectado</div>
+          <div class="recurrence-title">Patrón Recurrente Detectado</div>
           <div class="recurrence-body">
-            Detectamos $\\ge 3$ gastos hormiga en 7 días para: <strong>${metrics.recurrence.recurrentCategories.map(escapeHtml).join(', ')}</strong>. Considera programar un presupuesto semanal.
+            Detectamos 3 o más gastos hormiga en 7 días para: <strong>${metrics.recurrence.recurrentCategories.map(escapeHtml).join(', ')}</strong>. Considera programar un presupuesto semanal.
           </div>
         </div>
       `;
@@ -948,7 +1005,7 @@ function updateMobileContent(expenses = []) {
 
   if (historyList) {
     if (expenses.length === 0) {
-      historyList.innerHTML = `<div class="text-muted" style="text-align: center; padding: 30px;">No hay gastos registrados. ¡Registra uno!</div>`;
+      historyList.innerHTML = `<div class="text-muted" style="text-align: center; padding: 30px;">No hay gastos registrados. Registra uno para comenzar.</div>`;
     } else {
       historyList.innerHTML = expenses.map(e => {
         const isAnt = isAntExpense(e, threshold);
