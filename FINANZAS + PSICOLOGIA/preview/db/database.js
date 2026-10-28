@@ -855,6 +855,9 @@ export class NeurofinanzasDatabase {
   // CONECTOR POSTGRESQL EN LA NUBE (SUPABASE REST / POSTGREST)
   // =========================================================================
   getSupabaseConfig() {
+    if (this.dbFilePath === ':memory:') {
+      return { supabaseUrl: '', supabaseAnonKey: '', enabled: false, source: 'memory_test' };
+    }
     const envUrl = process.env.SUPABASE_URL || '';
     const envKey = process.env.SUPABASE_ANON_KEY || '';
     if (envUrl && envKey) {
