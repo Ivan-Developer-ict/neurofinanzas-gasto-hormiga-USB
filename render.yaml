@@ -2,15 +2,16 @@
 # DESPLIEGUE GRATUITO EN LA NUBE (RENDER.COM — $0 COP)
 # Permite que el Dashboard Expo, el QR móvil y la conexión PostgreSQL (Supabase)
 # funcionen desde cualquier celular, televisor o computador sin depender de este PC.
+# Nota: Render no admite espacios ni '+' en rootDir, por eso se arranca desde la raíz.
 # ============================================================================
 services:
   - type: web
     name: neurofinanzas-gasto-hormiga-usb
     runtime: node
     plan: free
-    rootDir: FINANZAS + PSICOLOGIA/preview
-    buildCommand: npm install
-    startCommand: node server.js
+    buildCommand: echo "Sin dependencias externas"
+    startCommand: node "FINANZAS + PSICOLOGIA/preview/server.js"
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: 22.14.0
