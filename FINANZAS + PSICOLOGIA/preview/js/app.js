@@ -227,7 +227,7 @@ function setupAdminAuthModal() {
       const data = await res.json();
       if (!res.ok || !data.adminAuthorized) {
         if (feedback) {
-          feedback.textContent = data.error || 'Clave de administrador inválida. Usa USB2026.';
+          feedback.textContent = data.error || 'Clave de acceso incorrecta. Verifica con el administrador.';
           feedback.classList.remove('hidden');
         }
         return;

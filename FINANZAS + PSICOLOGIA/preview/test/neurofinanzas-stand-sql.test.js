@@ -256,6 +256,11 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
       const nJson = await nRes.json();
       assert.ok(nJson.recommendedQrUrl.includes('modo=stand'));
 
+      const favRes = await fetch(`${baseUrl}/favicon.svg`);
+      assert.equal(favRes.status, 200, 'favicon.svg debe servirse correctamente para la pestaña del navegador');
+      const favSvg = await favRes.text();
+      assert.ok(favSvg.includes('<svg'), 'favicon.svg debe contener un documento SVG válido');
+
       const pageRes = await fetch(`${baseUrl}/?modo=stand`);
       assert.equal(pageRes.status, 200);
       const html = await pageRes.text();
@@ -504,7 +509,9 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
       assert.ok(!indexHtml.includes('Psicología'), 'index.html debe estar enfocado exclusivamente en Contaduría Pública');
       assert.ok(indexHtml.includes('Contaduría Pública'), 'index.html debe destacar Contaduría Pública');
       assert.ok(indexHtml.includes('https://www.linkedin.com/in/iv%C3%A1n-pe%C3%B1a/'), 'Debe incluir el LinkedIn de Iván Peña');
-      assert.ok(indexHtml.includes('https://github.com/Ivan-Developer-ict'), 'Debe incluir el GitHub de Iván Peña');
+      assert.ok(!indexHtml.includes('USB2026'), 'index.html no debe mostrar la contraseña de administrador en el código ni en placeholders');
+      assert.ok(indexHtml.includes('favicon.svg'), 'index.html debe vincular el favicon SVG para el navegador');
+      assert.ok(fs.existsSync(path.resolve(PREVIEW_ROOT, 'favicon.svg')), 'favicon.svg debe existir en la raíz del frontend');
     });
   });
 });

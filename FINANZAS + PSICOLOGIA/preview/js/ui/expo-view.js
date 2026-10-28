@@ -21,9 +21,9 @@ import { renderQrSvg } from './qr-generator.js';
 
 function getAdminKey() {
   try {
-    return sessionStorage.getItem('usb_neuro_admin_key') || 'USB2026';
+    return sessionStorage.getItem('usb_neuro_admin_key') || '';
   } catch (_) {
-    return 'USB2026';
+    return '';
   }
 }
 
