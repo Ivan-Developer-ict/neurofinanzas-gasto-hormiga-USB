@@ -90,25 +90,36 @@ export function inferQualitativeTheme(text = '', emotion = '') {
   return 'Subestimación cotidiana del microgasto';
 }
 
+function sanitizeText(val, fallback = '', maxLen = 120) {
+  const s = String(val || fallback)
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .trim();
+  return (s || fallback).slice(0, maxLen);
+}
+
 /**
  * Evalúa la respuesta integral del participante según los 3 Objetivos Específicos
  * y la Metodología Mixta Explicativa Secuencial.
  */
 export function evaluateNeurofinanzasSubmission(raw = {}) {
-  const sessionUuid = String(raw.session_uuid || `nf-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-  const ingresoMensual = Math.max(50000, parseInt(raw.ingreso_mensual_cop, 10) || 500000);
+  const rawUuid = sanitizeText(raw.session_uuid, '', 80).replace(/[^a-zA-Z0-9_-]/g, '');
+  const sessionUuid = rawUuid || `nf-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const ingresoMensual = Math.min(50000000, Math.max(50000, parseInt(raw.ingreso_mensual_cop, 10) || 500000));
 
   // --- Sociodemográficos (18 a 25 años, Pregrado) ---
-  const facultad = String(raw.facultad || 'Psicología').trim();
-  const semestre = String(raw.semestre || '3-4').trim();
-  const rangoEdad = String(raw.rango_edad || '20-21').trim();
-  const fuenteIngreso = String(raw.fuente_ingreso || raw.ocupacion || 'Apoyo familiar').trim();
+  const facultad = sanitizeText(raw.facultad, 'Psicología', 80);
+  const semestre = sanitizeText(raw.semestre, '3-4', 30);
+  const rangoEdad = sanitizeText(raw.rango_edad, '20-21', 30);
+  const fuenteIngreso = sanitizeText(raw.fuente_ingreso || raw.ocupacion, 'Apoyo familiar', 80);
 
   // --- Objetivo 1: Cuestionario de Hábitos de Gasto Hormiga ---
-  const categoriaHormiga = String(
-    raw.categoria_gasto_hormiga || raw.producto_campus_principal || 'Snacks / Comida rápida'
-  ).trim();
-  const gastoUnitario = Math.max(500, parseInt(raw.gasto_unitario_cop, 10) || 7500);
+  const categoriaHormiga = sanitizeText(
+    raw.categoria_gasto_hormiga || raw.producto_campus_principal,
+    'Snacks / Comida rápida',
+    80
+  );
+  const gastoUnitario = Math.min(2000000, Math.max(500, parseInt(raw.gasto_unitario_cop, 10) || 7500));
   const frecuenciaSemanal = clampInt(raw.frecuencia_semanal, 1, 25, 4);
 
   const fugaMensual = Math.round(gastoUnitario * frecuenciaSemanal * 4.33);
@@ -133,7 +144,8 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
     nivelGastoHormiga = 'Alto';
   }
 
-  const percepcionImpacto = String(raw.percepcion_impacto || 'leve_moderado').trim();
+  const rawPercepcion = sanitizeText(raw.percepcion_impacto, 'leve_moderado', 30);
+  const percepcionImpacto = ['nulo', 'leve_moderado', 'alto'].includes(rawPercepcion) ? rawPercepcion : 'leve_moderado';
   // Brecha percepción-realidad (64.5% percibe impacto leve/moderado pese a peso >= 10%)
   const brechaPercepcionRealidad =
     (percepcionImpacto === 'leve_moderado' || percepcionImpacto === 'nulo') &&
@@ -153,7 +165,7 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
   const mediaEmocional = (gatilloEstres + gatilloAnsiedad + gatilloRecompensa) / 3;
   const scoreFactoresEmocionales = Math.round(((mediaEmocional - 1) / 4) * 100);
 
-  const emocionDetonante = String(raw.emocion_detonante || 'Recompensa / Disfrute').trim();
+  const emocionDetonante = sanitizeText(raw.emocion_detonante, 'Recompensa / Disfrute', 60);
   const russell = EMOTION_RUSSELL_MAP[emocionDetonante] || { valence: -1, arousal: 3 };
 
   // --- Objetivo 2C: Escala de Bienestar Financiero Percibido (4 dimensiones Likert 1..5) ---
@@ -177,11 +189,11 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
   );
 
   // --- Objetivo 3: Autocontrol, Meta Personal y Fase Cualitativa ---
-  const estrategiaAutocontrol = String(raw.estrategia_autocontrol || 'Presupuesto mental aproximado').trim();
-  const metaTipo = String(raw.meta_personal_tipo || 'Fondo de tranquilidad / Ahorro').trim();
-  const metaMonto = Math.max(100000, parseInt(raw.meta_personal_monto_cop, 10) || 1200000);
+  const estrategiaAutocontrol = sanitizeText(raw.estrategia_autocontrol, 'Presupuesto mental aproximado', 80);
+  const metaTipo = sanitizeText(raw.meta_personal_tipo, 'Fondo de tranquilidad / Ahorro', 80);
+  const metaMonto = Math.min(100000000, Math.max(100000, parseInt(raw.meta_personal_monto_cop, 10) || 1200000));
   const mesesRetrasoMeta = Number((fugaAnual / Math.max(1, metaMonto / 12)).toFixed(1));
-  const reflexionPosgasto = String(raw.reflexion_posgasto || '').trim();
+  const reflexionPosgasto = sanitizeText(raw.reflexion_posgasto, '', 500);
   const categoriaTematica = inferQualitativeTheme(reflexionPosgasto, emocionDetonante);
 
   // Clasificación en Perfil Neurofinanciero

@@ -918,20 +918,39 @@ async function initQrAndNetworkUrl(container) {
         updateQrDisplay(info.recommendedQrUrl);
       }
       if (lanHint) {
-        const ipList = (info.lanIps || []).map(i => `${i.address} (${i.interface})`).join(' · ');
-        lanHint.innerHTML = ipList
-          ? `✅ <strong>Wi-Fi Local detectado:</strong> ${escapeHtml(ipList)}. Si los participantes usan datos móviles 4G/5G, ejecuta <code>npx cloudflared tunnel --url http://localhost:${escapeHtml(String(info.port || '3000'))}</code> y pega arriba la URL pública <code>https://...</code>.`
-          : `Modo local activo. Para que celulares con datos 4G/5G escaneen sin compartir Wi-Fi, ejecuta <code>npx cloudflared tunnel --url http://localhost:3000</code> y pega la URL aquí.`;
+        if (info.isCloudDomain) {
+          lanHint.innerHTML = `🔒 <strong>Modo Nube Público Blindado (Render + Supabase PostgreSQL):</strong> QR listo para datos móviles 4G/5G y Wi-Fi. Solo se permite registrar nuevas respuestas; la modificación o borrado de datos y el acceso a credenciales están bloqueados.`;
+        } else {
+          const ipList = (info.lanIps || []).map(i => `${i.address} (${i.interface})`).join(' · ');
+          lanHint.innerHTML = ipList
+            ? `✅ <strong>Wi-Fi Local detectado:</strong> ${escapeHtml(ipList)}. Si los participantes usan datos móviles 4G/5G, abre el enlace en la nube o usa un túnel HTTPS.`
+            : `Modo local activo en este equipo.`;
+        }
+      }
+      if (info.publicReadOnly) {
+        const clearBtn = container.querySelector('#stnd-btn-clear-seed');
+        const restoreBtn = container.querySelector('#stnd-btn-restore-seed');
+        const pgDetails = container.querySelector('.pg-config-box');
+        if (clearBtn) clearBtn.style.display = 'none';
+        if (restoreBtn) restoreBtn.style.display = 'none';
+        if (pgDetails) pgDetails.style.display = 'none';
       }
     }
 
     const pgRes = await fetch('/api/supabase/config');
     if (pgRes.ok) {
       const pgCfg = await pgRes.json();
-      const pgUrlIn = container.querySelector('#pg-url-input');
-      const pgKeyIn = container.querySelector('#pg-key-input');
-      if (pgUrlIn && pgCfg.supabaseUrl) pgUrlIn.value = pgCfg.supabaseUrl;
-      if (pgKeyIn && pgCfg.supabaseAnonKey) pgKeyIn.value = pgCfg.supabaseAnonKey;
+      const pgFeedback = container.querySelector('#pg-feedback-msg');
+      if (pgCfg.publicReadOnly) {
+        const clearBtn = container.querySelector('#stnd-btn-clear-seed');
+        const restoreBtn = container.querySelector('#stnd-btn-restore-seed');
+        const pgDetails = container.querySelector('.pg-config-box');
+        if (clearBtn) clearBtn.style.display = 'none';
+        if (restoreBtn) restoreBtn.style.display = 'none';
+        if (pgDetails) pgDetails.style.display = 'none';
+      } else if (pgFeedback && pgCfg.enabled) {
+        pgFeedback.textContent = '🔒 Credenciales PostgreSQL configuradas y protegidas en el servidor (ocultas en el navegador).';
+      }
     }
   } catch (_) {
     if (lanHint) {

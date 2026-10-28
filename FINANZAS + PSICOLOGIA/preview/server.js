@@ -27,16 +27,69 @@ const MIME_TYPES = {
   '.webm': 'video/webm'
 };
 
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin'
+};
+
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...SECURITY_HEADERS,
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type'
   });
   res.end(body);
+}
+
+function isLocalLoopbackAdmin(req) {
+  const configuredSecret = String(process.env.ADMIN_SECRET || '').trim();
+  if (configuredSecret) {
+    return req.headers['x-admin-secret'] === configuredSecret;
+  }
+  if (req.headers['x-forwarded-for'] || req.headers['x-render-routing']) {
+    return false;
+  }
+  const hostHeader = String(req.headers.host || '').split(':')[0].toLowerCase();
+  const isLoopbackHost = hostHeader === 'localhost' || hostHeader === '127.0.0.1';
+  const remoteAddr = String(req.socket?.remoteAddress || '');
+  const isLoopbackSocket =
+    remoteAddr === '127.0.0.1' ||
+    remoteAddr === '::1' ||
+    remoteAddr === '::ffff:127.0.0.1';
+  return isLoopbackHost && isLoopbackSocket;
+}
+
+function isAllowedPublicStaticPath(reqPath) {
+  const normalized = String(reqPath || '').replace(/\\/g, '/');
+  if (normalized.includes('..') || normalized.includes('\0')) {
+    return false;
+  }
+  if (normalized === '/index.html') return true;
+  if (/^\/css\/[a-zA-Z0-9._/-]+\.css$/.test(normalized)) return true;
+  if (/^\/js\/[a-zA-Z0-9._/-]+\.js$/.test(normalized)) return true;
+  if (normalized === '/sql/postgresql_supabase_setup.sql') return true;
+  return false;
+}
+
+const submitRateLimiter = new Map();
+function checkSubmitRateLimit(req) {
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  if (!forwarded) return true; // En pruebas locales sin proxy no aplica bloqueo por IP compartida
+  const now = Date.now();
+  const windowMs = 60 * 1000;
+  const maxPerWindow = 30;
+  const entry = submitRateLimiter.get(forwarded);
+  if (!entry || now - entry.start > windowMs) {
+    submitRateLimiter.set(forwarded, { start: now, count: 1 });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= maxPerWindow;
 }
 
 function readJsonBody(req, maxBytes = 256 * 1024) {
@@ -117,13 +170,14 @@ export function createServer(customDb = null) {
           const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
           const proto = forwardedProto || 'http';
           const isLocalOrLanHost =
-            hostnameOnly === 'localhost' ||
-            hostnameOnly === '127.0.0.1' ||
-            /^192\.168\./.test(hostnameOnly) ||
-            /^10\./.test(hostnameOnly) ||
-            /^172\.(1[6-9]|2\d|3[0-1])\./.test(hostnameOnly);
+            !req.headers['x-forwarded-for'] &&
+            (hostnameOnly === 'localhost' ||
+              hostnameOnly === '127.0.0.1' ||
+              /^192\.168\./.test(hostnameOnly) ||
+              /^10\./.test(hostnameOnly) ||
+              /^172\.(1[6-9]|2\d|3[0-1])\./.test(hostnameOnly));
 
-          const lanIps = getLocalLanIps();
+          const lanIps = isLocalOrLanHost ? getLocalLanIps() : [];
           const primaryIp = lanIps.length > 0 ? lanIps[0].address : null;
           const recommendedQrUrl = !isLocalOrLanHost
             ? `${proto}://${hostHeader}/?modo=stand`
@@ -135,6 +189,7 @@ export function createServer(customDb = null) {
             ok: true,
             port: portPart,
             isCloudDomain: !isLocalOrLanHost,
+            publicReadOnly: !isLocalLoopbackAdmin(req),
             lanIps,
             recommendedQrUrl
           });
@@ -148,14 +203,21 @@ export function createServer(customDb = null) {
           sendJson(res, 200, {
             ok: true,
             postgresConfigured: pgCfg.enabled,
-            supabaseUrl: pgCfg.supabaseUrl || '',
+            publicReadOnly: !isLocalLoopbackAdmin(req),
             ...stats
           });
           return;
         }
 
         if (reqPath === '/api/stand/submit' && req.method === 'POST') {
-          const body = await readJsonBody(req);
+          if (!checkSubmitRateLimit(req)) {
+            sendJson(res, 429, {
+              ok: false,
+              error: 'Demasiados envíos consecutivos desde esta dirección IP. Espera un minuto antes de registrar otro participante.'
+            });
+            return;
+          }
+          const body = await readJsonBody(req, 32 * 1024);
           if (body.consentimiento_aceptado === false) {
             sendJson(res, 400, { ok: false, error: 'Se requiere aceptar el consentimiento informado (Ley 1581 de 2012 / Ley 1090 de 2006).' });
             return;
@@ -170,7 +232,7 @@ export function createServer(customDb = null) {
         }
 
         if (reqPath === '/api/sql/query' && req.method === 'POST') {
-          const body = await readJsonBody(req);
+          const body = await readJsonBody(req, 16 * 1024);
           const queryResult = mindsDb.runSelectQuery(body.sql);
           sendJson(res, 200, { ok: true, ...queryResult });
           return;
@@ -182,7 +244,8 @@ export function createServer(customDb = null) {
           res.writeHead(200, {
             'Content-Type': 'application/sql; charset=utf-8',
             'Content-Disposition': `attachment; filename="neurofinanzas_gasto_hormiga_${new Date().toISOString().slice(0, 10)}.sql"`,
-            'Cache-Control': 'no-store'
+            'Cache-Control': 'no-store',
+            ...SECURITY_HEADERS
           });
           res.end(sqlDump);
           return;
@@ -194,7 +257,8 @@ export function createServer(customDb = null) {
           res.writeHead(200, {
             'Content-Type': 'text/csv; charset=utf-8',
             'Content-Disposition': `attachment; filename="neurofinanzas_resultados_${new Date().toISOString().slice(0, 10)}.csv"`,
-            'Cache-Control': 'no-store'
+            'Cache-Control': 'no-store',
+            ...SECURITY_HEADERS
           });
           res.end(csvDump);
           return;
@@ -205,16 +269,21 @@ export function createServer(customDb = null) {
           sendJson(res, 200, {
             ok: true,
             enabled: cfg.enabled,
-            supabaseUrl: cfg.supabaseUrl,
             hasAnonKey: Boolean(cfg.supabaseAnonKey),
-            // Devolver la anon key pública para permitir fallback REST desde celulares si se requiere
-            supabaseAnonKey: cfg.supabaseAnonKey || ''
+            publicReadOnly: !isLocalLoopbackAdmin(req)
           });
           return;
         }
 
         if (reqPath === '/api/supabase/config' && req.method === 'POST') {
-          const body = await readJsonBody(req);
+          if (!isLocalLoopbackAdmin(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Operación administrativa bloqueada en modo público. Las credenciales de base de datos solo pueden configurarse desde el servidor local o variables de entorno.'
+            });
+            return;
+          }
+          const body = await readJsonBody(req, 16 * 1024);
           const saved = mindsDb.saveSupabaseConfig({
             supabaseUrl: body.supabaseUrl,
             supabaseAnonKey: body.supabaseAnonKey
@@ -222,36 +291,75 @@ export function createServer(customDb = null) {
           const test = saved.enabled
             ? await mindsDb.testSupabaseConnection(body.supabaseUrl, body.supabaseAnonKey)
             : { ok: true, message: 'Configuración de Supabase limpiada (modo local activo).' };
-          sendJson(res, 200, { ok: true, saved, connectionTest: test });
+          sendJson(res, 200, {
+            ok: true,
+            saved: { enabled: saved.enabled, hasAnonKey: Boolean(saved.supabaseAnonKey) },
+            connectionTest: test
+          });
           return;
         }
 
         if (reqPath === '/api/supabase/sync' && req.method === 'POST') {
-          const body = await readJsonBody(req);
+          if (!isLocalLoopbackAdmin(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Operación reservada al administrador local. Los envíos de participantes ya se sincronizan automáticamente.'
+            });
+            return;
+          }
+          const body = await readJsonBody(req, 16 * 1024);
           const syncRes = await mindsDb.syncAllPendingToSupabase({ includeSeed: Boolean(body.includeSeed) });
           sendJson(res, 200, syncRes);
           return;
         }
 
         if (reqPath === '/api/supabase/pull' && req.method === 'POST') {
+          if (!isLocalLoopbackAdmin(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Operación reservada al administrador local.'
+            });
+            return;
+          }
           const pullRes = await mindsDb.pullFromSupabaseToLocal();
           sendJson(res, 200, pullRes);
           return;
         }
 
         if (reqPath === '/api/stand/seed' && req.method === 'POST') {
+          if (!isLocalLoopbackAdmin(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Modo Público Blindado: no se permite alterar ni restaurar registros desde visitantes externos.'
+            });
+            return;
+          }
           const count = mindsDb.seedPilotData();
           sendJson(res, 200, { ok: true, seeded: count, message: `Se restauraron ${count} registros piloto de prueba.` });
           return;
         }
 
         if (reqPath === '/api/stand/clear-seed' && req.method === 'POST') {
+          if (!isLocalLoopbackAdmin(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Modo Público Blindado: la eliminación de datos está deshabilitada para visitantes.'
+            });
+            return;
+          }
           const deleted = mindsDb.clearSeedData();
           sendJson(res, 200, { ok: true, deleted, message: `Se eliminaron ${deleted} registros semilla. Base lista para datos reales de la Expo.` });
           return;
         }
 
         if (reqPath === '/api/stand/wipe-all' && req.method === 'POST') {
+          if (!isLocalLoopbackAdmin(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Modo Público Blindado: el vaciado de la base de datos está bloqueado para cualquier visitante externo.'
+            });
+            return;
+          }
           const deleted = mindsDb.wipeAllData();
           sendJson(res, 200, { ok: true, deleted, message: `Se eliminaron todos los registros (${deleted}).` });
           return;
@@ -266,22 +374,37 @@ export function createServer(customDb = null) {
     }
 
     // =========================================================================
-    // ARCHIVOS ESTÁTICOS DEL FRONTEND
+    // ARCHIVOS ESTÁTICOS DEL FRONTEND (ALLOWLIST ESTRICTA — SIN FUGA DE BACKEND/DB)
     // =========================================================================
     if (reqPath === '/' || reqPath === '') {
       reqPath = '/index.html';
     }
 
+    if (!isAllowedPublicStaticPath(reqPath)) {
+      res.writeHead(403, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...SECURITY_HEADERS
+      });
+      res.end('403 Forbidden: Acceso a archivos internos del servidor o base de datos bloqueado.');
+      return;
+    }
+
     const safePath = path.normalize(path.join(PUBLIC_DIR, reqPath));
     if (!safePath.startsWith(PUBLIC_DIR)) {
-      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.writeHead(403, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...SECURITY_HEADERS
+      });
       res.end('403 Forbidden: Acceso no autorizado');
       return;
     }
 
     fs.stat(safePath, (err, stats) => {
       if (err || !stats.isFile()) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.writeHead(404, {
+          'Content-Type': 'text/plain; charset=utf-8',
+          ...SECURITY_HEADERS
+        });
         res.end(`404 Not Found: El recurso '${reqPath}' no fue encontrado.`);
         return;
       }
@@ -292,7 +415,7 @@ export function createServer(customDb = null) {
       res.writeHead(200, {
         'Content-Type': contentType,
         'Cache-Control': 'no-cache',
-        'X-Content-Type-Options': 'nosniff'
+        ...SECURITY_HEADERS
       });
 
       const readStream = fs.createReadStream(safePath);

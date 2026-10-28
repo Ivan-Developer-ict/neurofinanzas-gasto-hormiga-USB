@@ -194,11 +194,13 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
         assert.ok(qRes.rowCount >= 1, `Consulta ${preset.id} debe devolver al menos 1 fila`);
       }
 
-      // Rechazar intentos de SQL destructivo o múltiples sentencias
+      // Rechazar intentos de SQL destructivo, múltiples sentencias o acceso a tablas de sistema
       assert.throws(() => db.runSelectQuery('DROP TABLE participantes_neurofinanzas;'));
       assert.throws(() => db.runSelectQuery('DELETE FROM participantes_neurofinanzas WHERE 1=1'));
       assert.throws(() => db.runSelectQuery('UPDATE participantes_neurofinanzas SET indice_bienestar_financiero = 100'));
       assert.throws(() => db.runSelectQuery('SELECT 1; SELECT 2;'));
+      assert.throws(() => db.runSelectQuery('SELECT * FROM sqlite_master'));
+      assert.throws(() => db.runSelectQuery('SELECT * FROM sqlite_schema'));
 
       // Exportar Dump PostgreSQL (.sql) y CSV (.csv)
       const pgDump = db.exportPostgresSqlDump({ includeSeed: false });
@@ -305,6 +307,80 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
       assert.equal(sqlRes.status, 200);
       const sqlJson = await sqlRes.json();
       assert.equal(sqlJson.rows[0].reales, 1);
+    });
+
+    it('blinda archivos de backend/base de datos (403), oculta credenciales y bloquea mutaciones de visitantes públicos', async () => {
+      // 1. Ningún archivo interno de servidor, configuración ni base de datos puede descargarse por HTTP
+      for (const forbiddenPath of [
+        '/server.js',
+        '/package.json',
+        '/db/database.js',
+        '/db/neurofinanzas_expo.sqlite',
+        '/db/supabase-config.json',
+        '/test/neurofinanzas-stand-sql.test.js'
+      ]) {
+        const fRes = await fetch(`${baseUrl}${forbiddenPath}`);
+        assert.equal(fRes.status, 403, `La ruta ${forbiddenPath} debe responder 403 Forbidden`);
+      }
+
+      // 2. /api/supabase/config y /api/stand/stats jamás exponen supabaseAnonKey ni supabaseUrl
+      const cfgRes = await fetch(`${baseUrl}/api/supabase/config`, {
+        headers: { 'X-Forwarded-For': '181.50.10.25' }
+      });
+      assert.equal(cfgRes.status, 200);
+      const cfgJson = await cfgRes.json();
+      assert.equal(cfgJson.supabaseAnonKey, undefined, 'No debe exponer supabaseAnonKey');
+      assert.equal(cfgJson.supabaseUrl, undefined, 'No debe exponer supabaseUrl');
+      assert.equal(cfgJson.publicReadOnly, true, 'Petición externa debe marcar publicReadOnly = true');
+
+      const statsRes = await fetch(`${baseUrl}/api/stand/stats`, {
+        headers: { 'X-Forwarded-For': '181.50.10.25' }
+      });
+      const statsJson = await statsRes.json();
+      assert.equal(statsJson.supabaseUrl, undefined, '/api/stand/stats no debe exponer supabaseUrl');
+
+      // 3. Visitantes externos (con X-Forwarded-For) reciben 403 en todos los endpoints destructivos o administrativos
+      for (const adminEndpoint of [
+        '/api/stand/wipe-all',
+        '/api/stand/clear-seed',
+        '/api/stand/seed',
+        '/api/supabase/config',
+        '/api/supabase/sync',
+        '/api/supabase/pull'
+      ]) {
+        const admRes = await fetch(`${baseUrl}${adminEndpoint}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '181.50.10.25'
+          },
+          body: JSON.stringify({})
+        });
+        assert.equal(admRes.status, 403, `Visitante externo en ${adminEndpoint} debe recibir 403 Forbidden`);
+      }
+
+      // 4. Inmutabilidad Append-Only: un visitante que intente enviar un session_uuid existente ("seed-001")
+      // no puede sobrescribir el registro existente; se le asigna un nuevo UUID automáticamente.
+      const spoofRes = await fetch(`${baseUrl}/api/stand/submit`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '181.50.10.25'
+        },
+        body: JSON.stringify({
+          session_uuid: 'seed-001',
+          es_semilla: true,
+          consentimiento_aceptado: true,
+          facultad: 'Ingeniería',
+          ingreso_mensual_cop: 900000,
+          gasto_unitario_cop: 10000,
+          frecuencia_semanal: 3
+        })
+      });
+      assert.equal(spoofRes.status, 201);
+      const spoofJson = await spoofRes.json();
+      assert.notEqual(spoofJson.record.session_uuid, 'seed-001', 'No debe permitir reutilizar ni sobrescribir seed-001');
+      assert.equal(spoofJson.record.es_semilla, false, 'Un visitante público jamás puede inyectar es_semilla = true');
     });
   });
 });

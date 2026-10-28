@@ -445,7 +445,7 @@ export class NeurofinanzasDatabase {
 
   seedPilotData() {
     for (const item of PILOT_SUBMISSIONS) {
-      this.insertSubmission(item, { skipRemoteSync: true });
+      this.insertSubmission(item, { skipRemoteSync: true, internalSeed: true });
     }
     return PILOT_SUBMISSIONS.length;
   }
@@ -461,7 +461,22 @@ export class NeurofinanzasDatabase {
   }
 
   async insertSubmission(rawInput, options = {}) {
-    const ev = evaluateNeurofinanzasSubmission(rawInput);
+    const isInternal = Boolean(options.internalSeed || options.skipRemoteSync);
+    const safeInput = isInternal
+      ? { ...(rawInput || {}) }
+      : { ...(rawInput || {}), es_semilla: false };
+
+    const ev = evaluateNeurofinanzasSubmission(safeInput);
+
+    // Blindaje Append-Only: una petición externa jamás puede sobrescribir un registro existente ni un seed-*
+    if (!isInternal) {
+      const existing = this.db
+        .prepare('SELECT 1 FROM participantes_neurofinanzas WHERE session_uuid = ? LIMIT 1')
+        .get(ev.session_uuid);
+      if (existing || ev.session_uuid.startsWith('seed-')) {
+        ev.session_uuid = `nf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+    }
 
     const stmt = this.db.prepare(`
       INSERT INTO participantes_neurofinanzas (
@@ -491,14 +506,7 @@ export class NeurofinanzasDatabase {
         ?, ?, ?, ?,
         ?, ?, ?, ?
       )
-      ON CONFLICT(session_uuid) DO UPDATE SET
-        facultad = excluded.facultad,
-        categoria_gasto_hormiga = excluded.categoria_gasto_hormiga,
-        emocion_detonante = excluded.emocion_detonante,
-        fuga_mensual_estimada_cop = excluded.fuga_mensual_estimada_cop,
-        proporcion_presupuesto_pct = excluded.proporcion_presupuesto_pct,
-        indice_bienestar_financiero = excluded.indice_bienestar_financiero,
-        perfil_neurofinanciero = excluded.perfil_neurofinanciero
+      ON CONFLICT(session_uuid) DO NOTHING
     `);
 
     stmt.run(
@@ -580,9 +588,9 @@ export class NeurofinanzasDatabase {
       throw new Error('Modo seguro activo: la consola interactiva solo permite consultas de lectura (SELECT o WITH).');
     }
 
-    const forbidden = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b/i;
+    const forbidden = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_sequence|load_extension|randomblob|zeroblob)\b/i;
     if (forbidden.test(stripped)) {
-      throw new Error('Se detectó una palabra clave de modificación no permitida en la consola de análisis.');
+      throw new Error('Se detectó una palabra clave o tabla interna restringida no permitida en la consola de análisis.');
     }
 
     const normalizedSql = stripped
@@ -593,7 +601,11 @@ export class NeurofinanzasDatabase {
       .replace(/\bFALSE\b/gi, '0');
 
     const t0 = performance.now();
-    const rows = this.db.prepare(normalizedSql).all().map(r => ({ ...r }));
+    const rows = this.db.prepare(normalizedSql).all().map(r => {
+      const copy = { ...r };
+      delete copy.sincronizado_pg;
+      return copy;
+    });
     const durationMs = Number((performance.now() - t0).toFixed(2));
     const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
 
@@ -968,7 +980,7 @@ export class NeurofinanzasDatabase {
           'Content-Type': 'application/json',
           apikey: cfg.supabaseAnonKey,
           Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=ignore-duplicates,return=minimal'
         },
         body: JSON.stringify(payload)
       });
@@ -976,10 +988,9 @@ export class NeurofinanzasDatabase {
         this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?').run(row.session_uuid);
         return { synced: true };
       }
-      const errBody = await res.text();
-      return { synced: false, reason: `HTTP ${res.status}: ${errBody.slice(0, 140)}` };
-    } catch (err) {
-      return { synced: false, reason: err.message };
+      return { synced: false, reason: `HTTP ${res.status}` };
+    } catch (_) {
+      return { synced: false, reason: 'network_error' };
     }
   }
 
@@ -1001,13 +1012,12 @@ export class NeurofinanzasDatabase {
           'Content-Type': 'application/json',
           apikey: cfg.supabaseAnonKey,
           Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-          Prefer: 'resolution=merge-duplicates,return=minimal'
+          Prefer: 'resolution=ignore-duplicates,return=minimal'
         },
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
-        const errBody = await res.text();
-        return { ok: false, syncedCount: 0, message: `Error Supabase HTTP ${res.status}: ${errBody.slice(0, 180)}` };
+        return { ok: false, syncedCount: 0, message: `Error Supabase HTTP ${res.status}` };
       }
       const markStmt = this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?');
       for (const r of pending) markStmt.run(r.session_uuid);
