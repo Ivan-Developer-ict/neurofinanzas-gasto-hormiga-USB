@@ -41,3 +41,6 @@ desktop.ini
 # Temporales y agentes
 .agents/
 scratch/
+
+# Base de datos local (se regenera sola y se hidrata desde Supabase)
+*.sqlite
