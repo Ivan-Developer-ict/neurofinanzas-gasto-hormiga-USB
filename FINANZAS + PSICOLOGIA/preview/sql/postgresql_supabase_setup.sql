@@ -77,6 +77,21 @@ CREATE INDEX IF NOT EXISTS idx_nf_nivel ON public.participantes_neurofinanzas (n
 CREATE INDEX IF NOT EXISTS idx_nf_perfil ON public.participantes_neurofinanzas (perfil_neurofinanciero);
 CREATE INDEX IF NOT EXISTS idx_nf_semilla ON public.participantes_neurofinanzas (es_semilla);
 
+-- Control de calidad de datos y microexperimento (Psicología del Consumidor).
+-- ADD COLUMN IF NOT EXISTS permite correr este bloque también sobre una tabla ya creada.
+ALTER TABLE public.participantes_neurofinanzas
+  ADD COLUMN IF NOT EXISTS es_estudiante_pregrado BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS cumple_criterios_inclusion BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS item_atencion_1 SMALLINT CHECK (item_atencion_1 BETWEEN 1 AND 5),
+  ADD COLUMN IF NOT EXISTS item_atencion_2 SMALLINT CHECK (item_atencion_2 BETWEEN 1 AND 5),
+  ADD COLUMN IF NOT EXISTS paso_control_atencion BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS incluir_en_analisis BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS experimento_condicion TEXT CHECK (experimento_condicion IN ('control', 'escasez')),
+  ADD COLUMN IF NOT EXISTS experimento_intencion_compra SMALLINT CHECK (experimento_intencion_compra BETWEEN 1 AND 7),
+  ADD COLUMN IF NOT EXISTS sugerir_orientacion_bienestar BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_nf_incluir ON public.participantes_neurofinanzas (incluir_en_analisis);
+
 -- ----------------------------------------------------------------------------
 -- TABLA 2: REGISTROS DE LA APP NO PUNITIVA (public.gastos_app_no_punitiva)
 -- ----------------------------------------------------------------------------
