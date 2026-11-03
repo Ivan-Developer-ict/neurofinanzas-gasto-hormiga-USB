@@ -18,21 +18,23 @@ export const NEURO_PROFILES = {
   IMPULSIVO_LIMBICO: {
     id: 'Impulsivo-Límbico (Gratificación Inmediata)',
     title: 'Impulsivo-Límbico (Gratificación Inmediata)',
-    diagnosis: 'Predominio de respuesta límbica rápida ante descuentos, novedad y válvulas de recompensa cotidiana, subestimando la acumulación mensual del gasto hormiga.',
+    displayTitle: 'Tendencia a la gratificación inmediata',
+    diagnosis: 'Tus respuestas sugieren que los descuentos, la novedad y los pequeños premios del día a día pesan mucho en tus decisiones de compra, y que la suma mensual de estos gastos tiende a pasar desapercibida.',
     prescriptionTitle: 'Fricción Cognitiva No Punitiva + Regla de Espera',
     prescriptionSteps: [
-      'Inserta una pausa prefrontal de 10 segundos antes de confirmar pagos QR o compras online por impulso.',
+      'Haz una pausa de 10 segundos antes de confirmar pagos QR o compras online no planeadas.',
       'Separa un "Bolsillo de Disfrute sin Culpa" con monto semanal fijo para conservar tu válvula de recompensa sin drenar becas o apoyos.',
-      'Desactiva notificaciones promocionales y tarjetas guardadas en un clic para reducir gatillos dopaminérgicos digitales.'
+      'Desactiva notificaciones promocionales y el pago en un clic con tarjetas guardadas para reducir las compras por impulso digital.'
     ]
   },
   AMBIVALENTE_ESTRESADO: {
     id: 'Ambivalente-Estresado (Tensión Control vs. Disfrute)',
     title: 'Ambivalente-Estresado (Tensión Control vs. Disfrute)',
-    diagnosis: 'Círculo de estrés financiero y culpa posgasto: el malestar académico/económico detona microcompras reguladoras que luego elevan la ansiedad y evitan revisar el presupuesto.',
+    displayTitle: 'Tensión entre control y disfrute',
+    diagnosis: 'Tus respuestas sugieren un ciclo frecuente entre estrés y gasto: el malestar académico o económico se asocia con pequeñas compras para sentirte mejor, que luego pueden generar culpa y ganas de no revisar tus cuentas.',
     prescriptionTitle: 'Seguimiento Compasivo + Reducción de Carga Cognitiva',
     prescriptionSteps: [
-      'Reemplaza presupuestos rígidos o punitivos por una revisión breve semanal en estado de calma (bajo cortisol).',
+      'Reemplaza presupuestos rígidos o punitivos por una revisión breve semanal en un momento de calma.',
       'Identifica tus 2 gatillos emocionales principales (estrés académico o ansiedad) y ten lista una micro-pausa alternativa gratuita.',
       'Automatiza primero tus gastos esenciales universitarios (transporte, alimentación base) apenas recibas tu ingreso.'
     ]
@@ -40,7 +42,8 @@ export const NEURO_PROFILES = {
   AUTORREGULADO_PREFRONTAL: {
     id: 'Autorregulado-Prefrontal (Bienestar Sostenible)',
     title: 'Autorregulado-Prefrontal (Bienestar Sostenible)',
-    diagnosis: 'Activación consistente de funciones ejecutivas prefrontales: planificación futura, conciencia clara de la proporción de gastos menores y disfrute regulado sin culpa.',
+    displayTitle: 'Autorregulación en marcha',
+    diagnosis: 'Tus respuestas sugieren hábitos de planificación, una noción clara de cuánto pesan tus gastos pequeños y un disfrute que no te genera culpa.',
     prescriptionTitle: 'Consolidación de Ahorro y Metas de Mediano Plazo',
     prescriptionSteps: [
       'Mantén la separación automática de ahorro al inicio del mes por cada fuente de ingreso (beca, familia o trabajo parcial).',
@@ -146,6 +149,7 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
 
   const rawPercepcion = sanitizeText(raw.percepcion_impacto, 'leve_moderado', 30);
   const percepcionImpacto = ['nulo', 'leve_moderado', 'alto'].includes(rawPercepcion) ? rawPercepcion : 'leve_moderado';
+  // Nota: el cuestionario pregunta la percepción ANTES de mostrar el cálculo, para no sesgarla.
   // Brecha percepción-realidad (64.5% percibe impacto leve/moderado pese a peso >= 10%)
   const brechaPercepcionRealidad =
     (percepcionImpacto === 'leve_moderado' || percepcionImpacto === 'nulo') &&
@@ -211,10 +215,46 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
     reflexionPosgasto.length >= 20 &&
     (nivelGastoHormiga === 'Bajo' || nivelGastoHormiga === 'Medio' || nivelGastoHormiga === 'Alto');
 
+  // --- Control de calidad de datos (Psicología del Consumidor) ---
+  // Criterios de inclusión: estudiante de pregrado entre 18 y 25 años.
+  const esSemilla = Boolean(raw.es_semilla);
+  const esEstudiantePregrado = raw.es_estudiante_pregrado === undefined && esSemilla
+    ? true
+    : raw.es_estudiante_pregrado === true || raw.es_estudiante_pregrado === 'si';
+  const cumpleCriteriosInclusion =
+    esEstudiantePregrado && ['18-19', '20-21', '22-23', '24-25'].includes(rangoEdad);
+
+  // Ítems de atención: el primero pide marcar 2 y el segundo pide marcar 4.
+  const itemAtencion1 = clampInt(raw.item_atencion_1, 1, 5, null);
+  const itemAtencion2 = clampInt(raw.item_atencion_2, 1, 5, null);
+  const pasoControlAtencion = esSemilla || (itemAtencion1 === 2 && itemAtencion2 === 4);
+
+  // Microexperimento entre sujetos: encuadre de escasez/urgencia vs. control (intención 1..7).
+  const experimentoCondicion = ['control', 'escasez'].includes(raw.experimento_condicion)
+    ? raw.experimento_condicion
+    : null;
+  const experimentoIntencionCompra = experimentoCondicion
+    ? clampInt(raw.experimento_intencion_compra, 1, 7, null)
+    : null;
+
+  // Orientación (no diagnóstico): alto estrés financiero junto con ansiedad o estrés al comprar.
+  const sugerirOrientacionBienestar =
+    bfEstresFinanciero >= 4 && (gatilloAnsiedad >= 4 || gatilloEstres >= 5);
+
   return {
     session_uuid: sessionUuid,
-    es_semilla: Boolean(raw.es_semilla),
-    consentimiento_aceptado: raw.consentimiento_aceptado !== false,
+    es_semilla: esSemilla,
+    consentimiento_aceptado: raw.consentimiento_aceptado === true || esSemilla,
+
+    es_estudiante_pregrado: esEstudiantePregrado,
+    cumple_criterios_inclusion: cumpleCriteriosInclusion,
+    item_atencion_1: itemAtencion1,
+    item_atencion_2: itemAtencion2,
+    paso_control_atencion: pasoControlAtencion,
+    incluir_en_analisis: !esSemilla && cumpleCriteriosInclusion && pasoControlAtencion,
+    experimento_condicion: experimentoCondicion,
+    experimento_intencion_compra: experimentoIntencionCompra,
+    sugerir_orientacion_bienestar: sugerirOrientacionBienestar,
 
     facultad,
     semestre,

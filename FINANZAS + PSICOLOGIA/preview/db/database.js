@@ -403,7 +403,18 @@ export class NeurofinanzasDatabase {
         reflexion_posgasto TEXT DEFAULT '',
         categoria_tematica TEXT NOT NULL,
         candidato_fase_cualitativa INTEGER NOT NULL DEFAULT 0,
-        perfil_neurofinanciero TEXT NOT NULL
+        perfil_neurofinanciero TEXT NOT NULL,
+
+        -- Control de calidad y microexperimento (Psicología del Consumidor)
+        es_estudiante_pregrado INTEGER NOT NULL DEFAULT 0,
+        cumple_criterios_inclusion INTEGER NOT NULL DEFAULT 0,
+        item_atencion_1 INTEGER DEFAULT NULL,
+        item_atencion_2 INTEGER DEFAULT NULL,
+        paso_control_atencion INTEGER NOT NULL DEFAULT 0,
+        incluir_en_analisis INTEGER NOT NULL DEFAULT 0,
+        experimento_condicion TEXT DEFAULT NULL,
+        experimento_intencion_compra INTEGER DEFAULT NULL,
+        sugerir_orientacion_bienestar INTEGER NOT NULL DEFAULT 0
       );
 
       CREATE INDEX IF NOT EXISTS idx_local_nf_cat ON participantes_neurofinanzas (categoria_gasto_hormiga);
@@ -484,6 +495,33 @@ export class NeurofinanzasDatabase {
       GROUP BY categoria, cuadrante_russell, metodo_pago
       ORDER BY monto_total_cop DESC;
     `);
+    this.migrateParticipantColumns();
+  }
+
+  /**
+   * Agrega a bases SQLite existentes las columnas nuevas de control de calidad
+   * y microexperimento (CREATE TABLE IF NOT EXISTS no altera tablas ya creadas).
+   */
+  migrateParticipantColumns() {
+    const existing = new Set(
+      this.db.prepare('PRAGMA table_info(participantes_neurofinanzas)').all().map(c => c.name)
+    );
+    const newColumns = [
+      ['es_estudiante_pregrado', 'INTEGER NOT NULL DEFAULT 0'],
+      ['cumple_criterios_inclusion', 'INTEGER NOT NULL DEFAULT 0'],
+      ['item_atencion_1', 'INTEGER DEFAULT NULL'],
+      ['item_atencion_2', 'INTEGER DEFAULT NULL'],
+      ['paso_control_atencion', 'INTEGER NOT NULL DEFAULT 0'],
+      ['incluir_en_analisis', 'INTEGER NOT NULL DEFAULT 0'],
+      ['experimento_condicion', 'TEXT DEFAULT NULL'],
+      ['experimento_intencion_compra', 'INTEGER DEFAULT NULL'],
+      ['sugerir_orientacion_bienestar', 'INTEGER NOT NULL DEFAULT 0']
+    ];
+    for (const [name, type] of newColumns) {
+      if (!existing.has(name)) {
+        this.db.exec(`ALTER TABLE participantes_neurofinanzas ADD COLUMN ${name} ${type}`);
+      }
+    }
   }
 
   ensureSeedIfEmpty() {
@@ -830,7 +868,8 @@ export class NeurofinanzasDatabase {
         bf_estres_financiero, bf_tranquilidad, bf_capacidad_ahorro, bf_planificacion_futura, indice_bienestar_financiero,
         impulso_limbico_score, regulacion_prefrontal_score,
         estrategia_autocontrol, meta_personal_tipo, meta_personal_monto_cop, meses_retraso_meta,
-        reflexion_posgasto, categoria_tematica, candidato_fase_cualitativa, perfil_neurofinanciero
+        reflexion_posgasto, categoria_tematica, candidato_fase_cualitativa, perfil_neurofinanciero,
+        es_estudiante_pregrado, cumple_criterios_inclusion, item_atencion_1, item_atencion_2, paso_control_atencion, incluir_en_analisis, experimento_condicion, experimento_intencion_compra, sugerir_orientacion_bienestar
       ) VALUES (
         ?, ?, 0, ?,
         ?, ?, ?, ?, ?,
@@ -843,7 +882,8 @@ export class NeurofinanzasDatabase {
         ?, ?, ?, ?, ?,
         ?, ?,
         ?, ?, ?, ?,
-        ?, ?, ?, ?
+        ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?, ?
       )
       ON CONFLICT(session_uuid) DO NOTHING
     `);
@@ -892,7 +932,16 @@ export class NeurofinanzasDatabase {
       ev.reflexion_posgasto,
       ev.categoria_tematica,
       ev.candidato_fase_cualitativa ? 1 : 0,
-      ev.perfil_neurofinanciero
+      ev.perfil_neurofinanciero,
+      ev.es_estudiante_pregrado ? 1 : 0,
+      ev.cumple_criterios_inclusion ? 1 : 0,
+      ev.item_atencion_1,
+      ev.item_atencion_2,
+      ev.paso_control_atencion ? 1 : 0,
+      ev.incluir_en_analisis ? 1 : 0,
+      ev.experimento_condicion,
+      ev.experimento_intencion_compra,
+      ev.sugerir_orientacion_bienestar ? 1 : 0
     );
 
     let pgSyncResult = { synced: false, reason: 'local_only' };
@@ -1310,7 +1359,16 @@ export class NeurofinanzasDatabase {
       reflexion_posgasto: row.reflexion_posgasto || '',
       categoria_tematica: row.categoria_tematica,
       candidato_fase_cualitativa: Boolean(row.candidato_fase_cualitativa),
-      perfil_neurofinanciero: row.perfil_neurofinanciero
+      perfil_neurofinanciero: row.perfil_neurofinanciero,
+      es_estudiante_pregrado: Boolean(row.es_estudiante_pregrado),
+      cumple_criterios_inclusion: Boolean(row.cumple_criterios_inclusion),
+      item_atencion_1: row.item_atencion_1 == null ? null : Number(row.item_atencion_1),
+      item_atencion_2: row.item_atencion_2 == null ? null : Number(row.item_atencion_2),
+      paso_control_atencion: Boolean(row.paso_control_atencion),
+      incluir_en_analisis: Boolean(row.incluir_en_analisis),
+      experimento_condicion: row.experimento_condicion || null,
+      experimento_intencion_compra: row.experimento_intencion_compra == null ? null : Number(row.experimento_intencion_compra),
+      sugerir_orientacion_bienestar: Boolean(row.sugerir_orientacion_bienestar)
     };
   }
 
@@ -1513,6 +1571,7 @@ export class NeurofinanzasDatabase {
     const expRows = this.db.prepare(`SELECT * FROM gastos_app_no_punitiva ${whereClause} ORDER BY id ASC`).all();
     const esc = (val) => `'${String(val ?? '').replace(/'/g, "''")}'`;
     const boolPg = (val) => (val ? 'TRUE' : 'FALSE');
+    const intOrNull = (val) => (val === null || val === undefined ? 'NULL' : Number(val));
 
     const setupPath = path.resolve(__dirname, '..', 'sql', 'postgresql_supabase_setup.sql');
     const ddlHeader = fs.existsSync(setupPath)
@@ -1528,7 +1587,9 @@ export class NeurofinanzasDatabase {
       `gatillo_estres, gatillo_ansiedad, gatillo_recompensa, score_factores_emocionales, emocion_detonante, valencia_afectiva, activacion_afectiva, ` +
       `bf_estres_financiero, bf_tranquilidad, bf_capacidad_ahorro, bf_planificacion_futura, indice_bienestar_financiero, ` +
       `impulso_limbico_score, regulacion_prefrontal_score, estrategia_autocontrol, meta_personal_tipo, meta_personal_monto_cop, meses_retraso_meta, ` +
-      `reflexion_posgasto, categoria_tematica, candidato_fase_cualitativa, perfil_neurofinanciero` +
+      `reflexion_posgasto, categoria_tematica, candidato_fase_cualitativa, perfil_neurofinanciero, ` +
+      `es_estudiante_pregrado, cumple_criterios_inclusion, item_atencion_1, item_atencion_2, paso_control_atencion, ` +
+      `incluir_en_analisis, experimento_condicion, experimento_intencion_compra, sugerir_orientacion_bienestar` +
       `) VALUES (` +
       `${esc(r.session_uuid)}, ${boolPg(r.es_semilla)}, ${boolPg(r.consentimiento_aceptado)}, ${esc(r.facultad)}, ${esc(r.semestre)}, ${esc(r.rango_edad)}, ${esc(r.fuente_ingreso)}, ${Number(r.ingreso_mensual_cop)}, ` +
       `${esc(r.categoria_gasto_hormiga)}, ${Number(r.gasto_unitario_cop)}, ${Number(r.frecuencia_semanal)}, ${Number(r.fuga_mensual_estimada_cop)}, ${Number(r.fuga_anual_estimada_cop)}, ` +
@@ -1537,7 +1598,9 @@ export class NeurofinanzasDatabase {
       `${Number(r.gatillo_estres)}, ${Number(r.gatillo_ansiedad)}, ${Number(r.gatillo_recompensa)}, ${Number(r.score_factores_emocionales)}, ${esc(r.emocion_detonante)}, ${Number(r.valencia_afectiva)}, ${Number(r.activacion_afectiva)}, ` +
       `${Number(r.bf_estres_financiero)}, ${Number(r.bf_tranquilidad)}, ${Number(r.bf_capacidad_ahorro)}, ${Number(r.bf_planificacion_futura)}, ${Number(r.indice_bienestar_financiero)}, ` +
       `${Number(r.impulso_limbico_score)}, ${Number(r.regulacion_prefrontal_score)}, ${esc(r.estrategia_autocontrol)}, ${esc(r.meta_personal_tipo)}, ${Number(r.meta_personal_monto_cop)}, ${Number(r.meses_retraso_meta)}, ` +
-      `${esc(r.reflexion_posgasto)}, ${esc(r.categoria_tematica)}, ${boolPg(r.candidato_fase_cualitativa)}, ${esc(r.perfil_neurofinanciero)}` +
+      `${esc(r.reflexion_posgasto)}, ${esc(r.categoria_tematica)}, ${boolPg(r.candidato_fase_cualitativa)}, ${esc(r.perfil_neurofinanciero)}, ` +
+      `${boolPg(r.es_estudiante_pregrado)}, ${boolPg(r.cumple_criterios_inclusion)}, ${intOrNull(r.item_atencion_1)}, ${intOrNull(r.item_atencion_2)}, ${boolPg(r.paso_control_atencion)}, ` +
+      `${boolPg(r.incluir_en_analisis)}, ${r.experimento_condicion ? esc(r.experimento_condicion) : 'NULL'}, ${intOrNull(r.experimento_intencion_compra)}, ${boolPg(r.sugerir_orientacion_bienestar)}` +
       `) ON CONFLICT (session_uuid) DO NOTHING;`
     ));
 

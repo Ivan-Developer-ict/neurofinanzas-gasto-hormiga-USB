@@ -253,7 +253,7 @@ export function createServer(customDb = null) {
             return;
           }
           const body = await readJsonBody(req, 32 * 1024);
-          if (body.consentimiento_aceptado === false) {
+          if (body.consentimiento_aceptado !== true) {
             sendJson(res, 400, { ok: false, error: 'Se requiere aceptar el consentimiento informado (Ley 1581 de 2012 / Ley 1090 de 2006).' });
             return;
           }
