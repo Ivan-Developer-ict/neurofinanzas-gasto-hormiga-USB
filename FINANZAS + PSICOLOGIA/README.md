@@ -1,41 +1,29 @@
-# Neurofinanzas del gasto hormiga: cómo las compras impulsivas influyen en el bienestar de las finanzas personales
+# Directorio Técnico y Académico — Neurofinanzas del Gasto Hormiga
 
-Plataforma de investigación mixta explicativa secuencial, captura móvil QR con respaldo en **SQL / PostgreSQL** y prototipo de seguimiento financiero **no punitivo** para estudiantes universitarios de pregrado (**18 a 25 años**) en la **Universidad de San Buenaventura — Sede Bogotá** (*Psicología & Contaduría Pública*).
+> Para la guía general, enlaces en vivo y arquitectura completa del repositorio, consulta el [**README principal de la raíz (`../README.md`)**](../README.md).
 
-> **Ética y alcance:** Herramienta académica y educativa con enfoque neurocognitivo (Ley 1090 de 2006 y Ley 1581 de 2012). No realiza diagnósticos clínicos ni sustituye acompañamiento profesional.
+## Contenido de esta Carpeta
 
-## Ejes del Proyecto Integrador
+| Ruta | Descripción |
+| :--- | :--- |
+| [`preview/`](preview/) | Aplicación web Full-Stack en Node.js nativo (`server.js`, `index.html`, `poster.html`, motor SQLite + conector Supabase PostgreSQL y 152 pruebas automatizadas). |
+| [`entregables_latex/poster_neurofinanzas.pdf`](entregables_latex/poster_neurofinanzas.pdf) | Póster científico divulgativo en alta resolución para pantalla o impresión. |
+| [`entregables_latex/arquitectura_y_flujo_neurofinanzas_usb.pdf`](entregables_latex/arquitectura_y_flujo_neurofinanzas_usb.pdf) | Documento unificado de arquitectura Frontend, Backend, ciberseguridad y flujo SQL. |
+| [`entregables_latex/anteproyecto_neurofinanzas.pdf`](entregables_latex/anteproyecto_neurofinanzas.pdf) | Documento formal del Proyecto Integrador (Expo San Buenaventura 2026). |
+| [`preview/sql/postgresql_supabase_setup.sql`](preview/sql/postgresql_supabase_setup.sql) | Esquema DDL de PostgreSQL (`public.participantes_neurofinanzas`, `public.gastos_app_no_punitiva` y vistas analíticas). |
+| [`GUIA_POSTGRESQL_Y_EXPO.md`](GUIA_POSTGRESQL_Y_EXPO.md) | Guía operativa paso a paso para el día de la Expo y configuración de Supabase. |
+| [`docs/`](docs/) | Marco teórico neurocognitivo, formalización matemática y referencias APA verificadas. |
 
-1. **Fase Cuantitativa ($N = 250\text{ a }300$, captura móvil QR en `/?modo=stand`):**
-   - *Cuestionario de hábitos de gasto hormiga:* café, snacks, transporte, suscripciones y compras online; frecuencia semanal, ticket promedio, proporción del ingreso mensual (becas, apoyo familiar, trabajo parcial) y brecha entre percepción (“leve o moderado”) y realidad acumulativa.
-   - *Escala de sesgos cognitivos financieros y factores emocionales:* gratificación inmediata, sesgo de presente y aprobación social + estrés, ansiedad y recompensa (interacción sistema límbico vs. corteza prefrontal).
-   - *Escala de bienestar financiero percibido:* estrés financiero, tranquilidad, capacidad de ahorro y planificación futura, evaluada mediante análisis descriptivo, correlacional ($r$) y regresión lineal múltiple ($R^2, \beta$).
-2. **Fase Cualitativa ($n = 12\text{ a }15$, muestreo de máxima variación):**
-   - Selección automatizada de perfiles de bajo, medio y alto gasto hormiga y codificación temática preliminar (*función emocional del gasto, “gatillos” percibidos y barreras para el autocontrol*).
-3. **Prototipo de Intervención No Punitiva (`/?modo=app`):**
-   - Interfaz 100% acromática (`0%` saturación por defecto) para reducir hiperestimulación límbica, pausa prefrontal de 10 segundos y organización presupuestal por fuente de ingreso sin lenguaje culpabilizante.
+## Comandos Rápidos desde `preview/`
 
-## Documentación y Entregables
-
-| Archivo | Descripción |
-|---|---|
-| [docs/00-anteproyecto-neurofinanzas.md](docs/00-anteproyecto-neurofinanzas.md) | Documento oficial del Proyecto Integrador (Problema, Justificación, Objetivos y Metodología) |
-| [entregables_latex/anteproyecto_neurofinanzas.tex](entregables_latex/anteproyecto_neurofinanzas.tex) | Versión editorial en **LaTeX** lista para compilar a PDF en Overleaf o Tectonic |
-| [GUIA_POSTGRESQL_Y_EXPO.md](GUIA_POSTGRESQL_Y_EXPO.md) | Guía paso a paso del código QR móvil, conexión a PostgreSQL (Supabase) y consultas SQL |
-| [preview/sql/postgresql_supabase_setup.sql](preview/sql/postgresql_supabase_setup.sql) | Esquema DDL de PostgreSQL (`public.participantes_neurofinanzas` y vistas analíticas) |
-| [preview/sql/consultas_presentacion_expo.sql](preview/sql/consultas_presentacion_expo.sql) | 8 consultas SQL alineadas con los Objetivos Específicos 1, 2 y 3 |
-| [docs/01-factores-psicologicos.md](docs/01-factores-psicologicos.md) | Marco teórico de 15 factores neurocognitivos, afectivos y conductuales |
-| [docs/03-modelo-emocional-financiero.md](docs/03-modelo-emocional-financiero.md) | Formalización matemática de métricas afectivo-financieras |
-| [docs/referencias.md](docs/referencias.md) | Bibliografía académica APA con DOI verificados |
-
-## Ejecución Rápida
-
-```powershell
-cd "preview"
-npm test
-node server.js
+```bash
+cd preview
+npm test        # Ejecuta las 152 pruebas automatizadas (43 suites)
+node server.js  # Levanta el servidor local en http://localhost:3000
 ```
 
-## Licencia
+## Equipo y Créditos Oficiales
 
-Apache License 2.0. Ver [LICENSE](LICENSE).
+- **Construcción Integral de la App / Web (todas las fases excepto investigación contable):** Iván Peña y Prof. José Harvey Sanabria Muñoz.
+- **Investigación y Dirección del Programa (Contaduría Pública):** Prof. Julio César Chamorro.
+- **Investigación y Exposición en el Stand:** Luisa Fernanda Rubiano Maldonado y Andrés Felipe Joya Vargas.
