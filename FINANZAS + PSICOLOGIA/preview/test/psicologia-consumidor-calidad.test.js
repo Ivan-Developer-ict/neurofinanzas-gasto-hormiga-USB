@@ -175,5 +175,28 @@ describe('Psicología del Consumidor — Calidad de datos y microexperimento', (
       assert.equal(json.record.incluir_en_analisis, true);
       assert.equal(json.record.experimento_condicion, 'escasez');
     });
+
+    it('expone métricas de calidad muestral y microexperimento entre sujetos en /api/stand/stats y soporta onlyValid=true', async () => {
+      // Envía un registro que falla el control de atención (incluir_en_analisis = false)
+      await fetch(`${baseUrl}/api/stand/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...BASE_RESPONSE, item_atencion_1: 5, experimento_condicion: 'control', experimento_intencion_compra: 2 })
+      });
+
+      const resAll = await fetch(`${baseUrl}/api/stand/stats?includeSeed=true`);
+      assert.equal(resAll.status, 200);
+      const statsAll = await resAll.json();
+      assert.ok(statsAll.qualityControl, 'debe incluir qualityControl');
+      assert.ok(statsAll.scarcityExperiment, 'debe incluir scarcityExperiment');
+      assert.equal(statsAll.qualityControl.excludedCount, 1);
+      assert.ok(statsAll.scarcityExperiment.escasez.meanIntention > statsAll.scarcityExperiment.control.meanIntention);
+
+      const resValidOnly = await fetch(`${baseUrl}/api/stand/stats?includeSeed=true&onlyValid=true`);
+      assert.equal(resValidOnly.status, 200);
+      const statsValid = await resValidOnly.json();
+      assert.equal(statsValid.counts.onlyValidSample, true);
+      assert.equal(statsValid.counts.activeSampleN, statsAll.qualityControl.validForAnalysisCount);
+    });
   });
 });

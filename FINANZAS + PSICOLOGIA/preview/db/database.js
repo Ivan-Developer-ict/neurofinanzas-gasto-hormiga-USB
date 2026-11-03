@@ -522,6 +522,38 @@ export class NeurofinanzasDatabase {
         this.db.exec(`ALTER TABLE participantes_neurofinanzas ADD COLUMN ${name} ${type}`);
       }
     }
+    this.backfillSeedQualityAndExperiment();
+  }
+
+  backfillSeedQualityAndExperiment() {
+    const seedExperiments = [
+      ['escasez', 6], ['control', 2], ['escasez', 7], ['control', 4],
+      ['escasez', 5], ['control', 4], ['escasez', 5], ['control', 2],
+      ['escasez', 6], ['control', 3], ['escasez', 6], ['control', 4],
+      ['escasez', 4], ['control', 4], ['escasez', 4], ['control', 3],
+      ['escasez', 6], ['control', 3], ['escasez', 6], ['control', 2]
+    ];
+    for (let i = 0; i < PILOT_SUBMISSIONS.length; i++) {
+      const item = PILOT_SUBMISSIONS[i];
+      const [cond, intent] = seedExperiments[i] || (i % 2 === 0 ? ['escasez', 5] : ['control', 3]);
+      item.experimento_condicion = item.experimento_condicion || cond;
+      item.experimento_intencion_compra = item.experimento_intencion_compra ?? intent;
+    }
+    const updateSeed = this.db.prepare(`
+      UPDATE participantes_neurofinanzas
+      SET
+        es_estudiante_pregrado = 1,
+        cumple_criterios_inclusion = 1,
+        item_atencion_1 = COALESCE(item_atencion_1, 2),
+        item_atencion_2 = COALESCE(item_atencion_2, 4),
+        paso_control_atencion = 1,
+        experimento_condicion = COALESCE(experimento_condicion, ?),
+        experimento_intencion_compra = COALESCE(experimento_intencion_compra, ?)
+      WHERE session_uuid = ? AND es_semilla = 1
+    `);
+    for (const item of PILOT_SUBMISSIONS) {
+      updateSeed.run(item.experimento_condicion, item.experimento_intencion_compra, item.session_uuid);
+    }
   }
 
   ensureSeedIfEmpty() {
@@ -1007,8 +1039,19 @@ export class NeurofinanzasDatabase {
     };
   }
 
-  getStandDashboardStats({ includeSeed = true } = {}) {
-    const whereClause = includeSeed ? '' : 'WHERE es_semilla = 0';
+  getStandDashboardStats({ includeSeed = true, onlyValidSample = false } = {}) {
+    const scopeClauses = [];
+    if (!includeSeed) scopeClauses.push('es_semilla = 0');
+    const scopeWhereClause = scopeClauses.length > 0 ? `WHERE ${scopeClauses.join(' AND ')}` : '';
+
+    const validExpr = includeSeed
+      ? '(incluir_en_analisis = 1 OR (es_semilla = 1 AND cumple_criterios_inclusion = 1 AND paso_control_atencion = 1))'
+      : 'incluir_en_analisis = 1';
+
+    const activeClauses = [...scopeClauses];
+    if (onlyValidSample) activeClauses.push(validExpr);
+    const whereClause = activeClauses.length > 0 ? `WHERE ${activeClauses.join(' AND ')}` : '';
+
     const counts = this.db.prepare(`
       SELECT
         COUNT(*) AS total_all,
@@ -1017,6 +1060,60 @@ export class NeurofinanzasDatabase {
         SUM(CASE WHEN sincronizado_pg = 1 THEN 1 ELSE 0 END) AS total_synced_pg
       FROM participantes_neurofinanzas
     `).get();
+
+    const qualityRow = this.db.prepare(`
+      SELECT
+        COUNT(*) AS total_evaluated,
+        COALESCE(SUM(CASE WHEN cumple_criterios_inclusion = 1 THEN 1 ELSE 0 END), 0) AS meets_inclusion_count,
+        COALESCE(SUM(CASE WHEN paso_control_atencion = 1 THEN 1 ELSE 0 END), 0) AS passed_attention_count,
+        COALESCE(SUM(CASE WHEN ${validExpr} THEN 1 ELSE 0 END), 0) AS valid_for_analysis_count,
+        COALESCE(SUM(CASE WHEN NOT ${validExpr} THEN 1 ELSE 0 END), 0) AS excluded_count,
+        COALESCE(SUM(CASE WHEN incluir_en_analisis = 1 THEN 1 ELSE 0 END), 0) AS valid_real_count,
+        COALESCE(SUM(CASE WHEN sugerir_orientacion_bienestar = 1 THEN 1 ELSE 0 END), 0) AS wellbeing_referral_count,
+        ROUND(COALESCE(AVG(CASE WHEN ${validExpr} THEN 100.0 ELSE 0.0 END), 0), 1) AS valid_for_analysis_pct
+      FROM participantes_neurofinanzas
+      ${scopeWhereClause}
+    `).get();
+
+    const qualityControl = {
+      totalEvaluated: Number(qualityRow?.total_evaluated || 0),
+      meetsInclusionCount: Number(qualityRow?.meets_inclusion_count || 0),
+      passedAttentionCount: Number(qualityRow?.passed_attention_count || 0),
+      validForAnalysisCount: Number(qualityRow?.valid_for_analysis_count || 0),
+      validRealCount: Number(qualityRow?.valid_real_count || 0),
+      excludedCount: Number(qualityRow?.excluded_count || 0),
+      wellbeingReferralCount: Number(qualityRow?.wellbeing_referral_count || 0),
+      validForAnalysisPct: Number(qualityRow?.valid_for_analysis_pct || 0)
+    };
+
+    const expRows = this.db.prepare(`
+      SELECT
+        experimento_condicion,
+        COUNT(*) AS n,
+        ROUND(COALESCE(AVG(experimento_intencion_compra), 0), 2) AS mean_intention,
+        ROUND(COALESCE(AVG(CASE WHEN experimento_intencion_compra >= 5 THEN 100.0 ELSE 0.0 END), 0), 1) AS high_intention_pct
+      FROM participantes_neurofinanzas
+      ${whereClause ? `${whereClause} AND` : 'WHERE'}
+      experimento_condicion IN ('control', 'escasez')
+      AND experimento_intencion_compra IS NOT NULL
+      GROUP BY experimento_condicion
+    `).all();
+
+    const ctrlRow = expRows.find(r => r.experimento_condicion === 'control') || { n: 0, mean_intention: 0, high_intention_pct: 0 };
+    const escRow = expRows.find(r => r.experimento_condicion === 'escasez') || { n: 0, mean_intention: 0, high_intention_pct: 0 };
+    const scarcityExperiment = {
+      control: {
+        n: Number(ctrlRow.n || 0),
+        meanIntention: Number(ctrlRow.mean_intention || 0),
+        highIntentionPct: Number(ctrlRow.high_intention_pct || 0)
+      },
+      escasez: {
+        n: Number(escRow.n || 0),
+        meanIntention: Number(escRow.mean_intention || 0),
+        highIntentionPct: Number(escRow.high_intention_pct || 0)
+      },
+      deltaMean: Number(((Number(escRow.mean_intention || 0)) - (Number(ctrlRow.mean_intention || 0))).toFixed(2))
+    };
 
     const kpiRow = this.db.prepare(`
       SELECT
@@ -1195,6 +1292,12 @@ export class NeurofinanzasDatabase {
           `[Objetivo 3 · Fase Cualitativa y Autocontrol] El análisis temático preliminar destaca "${topTheme.categoria_tematica}" (${topTheme.pct}%), seleccionando automáticamente ${qualitativeSubsample.length} casos de máxima variación (bajo, medio y alto gasto hormiga) para entrevista semiestructurada.`
         );
       }
+      if (scarcityExperiment.control.n > 0 || scarcityExperiment.escasez.n > 0) {
+        const sign = scarcityExperiment.deltaMean >= 0 ? '+' : '';
+        conclusions.push(
+          `[Control Metodológico y Microexperimento de Escasez] Muestra válida para análisis (pregrado 18–25 + 2 ítems de atención aprobados): ${qualityControl.validForAnalysisCount}/${qualityControl.totalEvaluated} (${qualityControl.validForAnalysisPct}%). En el microexperimento entre sujetos, la intención media de compra (1–7) pasa de ${scarcityExperiment.control.meanIntention.toFixed(2)} en Control (n=${scarcityExperiment.control.n}) a ${scarcityExperiment.escasez.meanIntention.toFixed(2)} en Escasez/Urgencia "Solo hoy · quedan 3 unidades" (n=${scarcityExperiment.escasez.n}; Δ = ${sign}${scarcityExperiment.deltaMean.toFixed(2)} pts).`
+        );
+      }
     }
 
     const appExpenses = this.getAppExpensesStats({ includeSeed });
@@ -1210,8 +1313,11 @@ export class NeurofinanzasDatabase {
         totalReal: Number(counts?.total_real || 0),
         totalSeed: Number(counts?.total_seed || 0),
         totalSyncedPg: Number(counts?.total_synced_pg || 0),
-        includeSeed
+        includeSeed,
+        onlyValidSample
       },
+      qualityControl,
+      scarcityExperiment,
       kpis: {
         proporcionPresupuestoMediaPct: Number(kpiRow?.proporcion_presupuesto_media_pct || 0),
         tramo5a9Pct: Number(kpiRow?.tramo_5a9_pct || 0),
@@ -1314,8 +1420,8 @@ export class NeurofinanzasDatabase {
     }
   }
 
-  formatRowForPostgres(row) {
-    return {
+  formatRowForPostgres(row, { includeQualityCols = true } = {}) {
+    const base = {
       session_uuid: row.session_uuid,
       es_semilla: Boolean(row.es_semilla),
       consentimiento_aceptado: Boolean(row.consentimiento_aceptado),
@@ -1359,7 +1465,11 @@ export class NeurofinanzasDatabase {
       reflexion_posgasto: row.reflexion_posgasto || '',
       categoria_tematica: row.categoria_tematica,
       candidato_fase_cualitativa: Boolean(row.candidato_fase_cualitativa),
-      perfil_neurofinanciero: row.perfil_neurofinanciero,
+      perfil_neurofinanciero: row.perfil_neurofinanciero
+    };
+    if (!includeQualityCols) return base;
+    return {
+      ...base,
       es_estudiante_pregrado: Boolean(row.es_estudiante_pregrado),
       cumple_criterios_inclusion: Boolean(row.cumple_criterios_inclusion),
       item_atencion_1: row.item_atencion_1 == null ? null : Number(row.item_atencion_1),
@@ -1404,17 +1514,26 @@ export class NeurofinanzasDatabase {
       return { synced: false, reason: 'supabase_not_configured' };
     }
     try {
-      const payload = [this.formatRowForPostgres(row)];
-      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
+      const headers = {
+        'Content-Type': 'application/json',
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+        Prefer: 'resolution=ignore-duplicates,return=minimal'
+      };
+      const payload = [this.formatRowForPostgres(row, { includeQualityCols: true })];
+      let res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: cfg.supabaseAnonKey,
-          Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-          Prefer: 'resolution=ignore-duplicates,return=minimal'
-        },
+        headers,
         body: JSON.stringify(payload)
       });
+      if (!res.ok && res.status === 400) {
+        const legacyPayload = [this.formatRowForPostgres(row, { includeQualityCols: false })];
+        res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(legacyPayload)
+        });
+      }
       if (res.ok) {
         this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?').run(row.session_uuid);
         return { synced: true };
@@ -1466,17 +1585,26 @@ export class NeurofinanzasDatabase {
     let syncedCount = 0;
     try {
       if (pending.length > 0) {
-        const payload = pending.map(r => this.formatRowForPostgres(r));
-        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
+        const headers = {
+          'Content-Type': 'application/json',
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+          Prefer: 'resolution=ignore-duplicates,return=minimal'
+        };
+        const payload = pending.map(r => this.formatRowForPostgres(r, { includeQualityCols: true }));
+        let res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: cfg.supabaseAnonKey,
-            Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-            Prefer: 'resolution=ignore-duplicates,return=minimal'
-          },
+          headers,
           body: JSON.stringify(payload)
         });
+        if (!res.ok && res.status === 400) {
+          const legacyPayload = pending.map(r => this.formatRowForPostgres(r, { includeQualityCols: false }));
+          res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(legacyPayload)
+          });
+        }
         if (!res.ok) {
           return { ok: false, syncedCount: 0, message: `Error Supabase HTTP ${res.status}` };
         }

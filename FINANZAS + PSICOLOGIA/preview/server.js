@@ -233,7 +233,8 @@ export function createServer(customDb = null) {
 
         if (reqPath === '/api/stand/stats' && req.method === 'GET') {
           const includeSeed = parsedUrl.searchParams.get('includeSeed') !== 'false';
-          const stats = mindsDb.getStandDashboardStats({ includeSeed });
+          const onlyValidSample = parsedUrl.searchParams.get('onlyValid') === 'true';
+          const stats = mindsDb.getStandDashboardStats({ includeSeed, onlyValidSample });
           const pgCfg = mindsDb.getSupabaseConfig();
           sendJson(res, 200, {
             ok: true,

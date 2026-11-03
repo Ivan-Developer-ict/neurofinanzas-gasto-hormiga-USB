@@ -184,6 +184,42 @@ ORDER BY monto_total_cop DESC;`
 FROM public.gastos_app_no_punitiva
 ORDER BY creado_en DESC
 LIMIT 20;`
+  },
+  {
+    id: 'q11_experimento_escasez',
+    label: '11. Microexperimento · Control vs. Escasez',
+    sql: `SELECT
+  experimento_condicion AS condicion_experimental,
+  COUNT(*) AS n_muestra,
+  SUM(CASE WHEN incluir_en_analisis = TRUE THEN 1 ELSE 0 END) AS n_reales_validos,
+  ROUND(AVG(experimento_intencion_compra), 2) AS intencion_compra_media_1a7,
+  SUM(CASE WHEN experimento_intencion_compra >= 5 THEN 1 ELSE 0 END) AS intencion_alta_5a7,
+  ROUND(AVG(score_sesgos_cognitivos), 1) AS sesgos_cognitivos_0a100,
+  ROUND(AVG(indice_bienestar_financiero), 1) AS bienestar_financiero_0a100
+FROM public.participantes_neurofinanzas
+WHERE (incluir_en_analisis = TRUE OR es_semilla = TRUE)
+  AND experimento_condicion IN ('control', 'escasez')
+GROUP BY experimento_condicion
+ORDER BY intencion_compra_media_1a7 DESC;`
+  },
+  {
+    id: 'q12_calidad_muestral',
+    label: '12. Calidad Muestral (incluir_en_analisis)',
+    sql: `SELECT
+  incluir_en_analisis,
+  cumple_criterios_inclusion,
+  paso_control_atencion,
+  sugerir_orientacion_bienestar,
+  COUNT(*) AS participantes,
+  ROUND(AVG(proporcion_presupuesto_pct), 1) AS pct_hormiga_medio,
+  ROUND(AVG(indice_bienestar_financiero), 1) AS bienestar_medio_0a100
+FROM public.participantes_neurofinanzas
+GROUP BY
+  incluir_en_analisis,
+  cumple_criterios_inclusion,
+  paso_control_atencion,
+  sugerir_orientacion_bienestar
+ORDER BY incluir_en_analisis DESC, participantes DESC;`
   }
 ];
 
@@ -371,6 +407,7 @@ export const PSYCHOLOGICAL_FACTORS = [
 ];
 
 let standIncludeSeed = true;
+let standOnlyValidSample = false;
 let standAutoRefreshTimer = null;
 let lastConclText = '';
 let expoCallbacks = {};
@@ -480,6 +517,10 @@ function renderExpoShell(container) {
               <input type="checkbox" id="stnd-include-seed-toggle" checked>
               <span>Incluir muestra piloto universitaria (20 casos calibrados) en gráficos y regresión</span>
             </label>
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-primary); cursor: pointer;">
+              <input type="checkbox" id="stnd-only-valid-toggle">
+              <span>Filtrar solo muestra válida (<code>incluir_en_analisis = true</code>: pregrado 18–25 + control de atención)</span>
+            </label>
             <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
               <input type="checkbox" id="stnd-auto-refresh-toggle" checked>
               <span>Modo pantalla en vivo (refrescar cada 5 s)</span>
@@ -533,6 +574,57 @@ function renderExpoShell(container) {
       </div>
 
       <div id="stnd-conclusions-mount" class="stand-conclusions-list"></div>
+    </section>
+
+    <!-- 2B. CONTROL DE CALIDAD MUESTRAL Y MICROEXPERIMENTO DE ESCASEZ -->
+    <section>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">2B. Calidad de Datos (<code>incluir_en_analisis</code>) y Microexperimento Entre Sujetos (Control vs. Escasez)</h2>
+          <p class="section-subtitle">Criterios de inclusión (pregrado 18–25 años), 2 ítems de atención verificados, remisión preventiva a Bienestar Universitario y prueba experimental de urgencia ("Solo hoy · quedan 3 unidades")</p>
+        </div>
+      </div>
+
+      <div class="expo-analytics-grid" style="margin-bottom: 16px;">
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Muestra Válida (<code>incluir_en_analisis</code>)</span>
+          <span id="qc-valid-count" class="expo-stat-value">0 / 0</span>
+          <span id="qc-valid-pct" class="expo-stat-desc">0% cumple criterios + control de atención</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Criterio Inclusión (Pregrado 18–25)</span>
+          <span id="qc-inclusion-count" class="expo-stat-value">0</span>
+          <span id="qc-excluded-sub" class="expo-stat-desc">Excluidos del análisis formal: 0</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Control Atención (2 Ítems Verificados)</span>
+          <span id="qc-attention-count" class="expo-stat-value">0</span>
+          <span class="expo-stat-desc">Ítem 1 = 2 ("Rara vez") · Ítem 2 = 4 ("Con frecuencia")</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Orientación Bienestar Universitario</span>
+          <span id="qc-wellbeing-count" class="expo-stat-value">0</span>
+          <span class="expo-stat-desc">Activada por estrés financiero alto (≥ 4/5 o índice ≤ 35)</span>
+        </div>
+      </div>
+
+      <div class="stand-two-col">
+        <div class="stand-panel-box">
+          <div>
+            <h3 class="stand-panel-title">Microexperimento Entre Sujetos: Condición Control vs. Condición Escasez/Urgencia</h3>
+            <p class="stand-panel-sub">Comparación de intención de compra (escala 1 a 7) ante un mismo producto ($ 12.000 COP) sin aviso vs. con aviso "Solo hoy · quedan 3 unidades"</p>
+          </div>
+          <div id="stnd-experiment-svg-mount"></div>
+        </div>
+
+        <div class="stand-panel-box">
+          <div>
+            <h3 class="stand-panel-title">Desglose Experimental y Auditoría Metodológica</h3>
+            <p class="stand-panel-sub">Efecto de escasez/urgencia sobre la intención de compra y trazabilidad de criterios de calidad</p>
+          </div>
+          <div id="stnd-experiment-summary-mount"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 3. MONITOREO SQL DE LA TABLA 2: GASTOS APP NO PUNITIVA -->
@@ -1006,9 +1098,10 @@ async function initQrAndNetworkUrl(container) {
 
 export async function refreshStandDashboard() {
   try {
-    const res = await fetch(`/api/stand/stats?includeSeed=${standIncludeSeed ? 'true' : 'false'}`, {
-      headers: getAdminHeaders()
-    });
+    const res = await fetch(
+      `/api/stand/stats?includeSeed=${standIncludeSeed ? 'true' : 'false'}&onlyValid=${standOnlyValidSample ? 'true' : 'false'}`,
+      { headers: getAdminHeaders() }
+    );
     if (!res.ok) return;
     const data = await res.json();
     if (!data.ok) return;
@@ -1016,6 +1109,36 @@ export async function refreshStandDashboard() {
   } catch (_) {
     // En pruebas sin backend activo se omite silenciosamente
   }
+}
+
+function renderScarcityExperimentSvgChart(scarcityExperiment = {}) {
+  const ctrl = scarcityExperiment.control || { n: 0, meanIntention: 0, highIntentionPct: 0 };
+  const esc = scarcityExperiment.escasez || { n: 0, meanIntention: 0, highIntentionPct: 0 };
+  if (ctrl.n === 0 && esc.n === 0) {
+    return `<div class="stand-panel-sub">Sin datos del microexperimento aún.</div>`;
+  }
+  const width = 440;
+  const height = 128;
+  const barMaxW = 205;
+  const ctrlW = Math.max(6, Math.round(((ctrl.meanIntention || 0) / 7) * barMaxW));
+  const escW = Math.max(6, Math.round(((esc.meanIntention || 0) / 7) * barMaxW));
+  return `
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Gráfico SVG comparativo del microexperimento entre sujetos Control vs Escasez" style="display: block; background: #0a0a0a; border: 1px solid #262626; border-radius: 4px;">
+      <g transform="translate(0, 20)">
+        <text x="8" y="16" fill="#e5e5e5" font-family="IBM Plex Mono, monospace" font-size="11">Control (sin aviso)</text>
+        <rect x="145" y="3" width="${barMaxW}" height="18" fill="#141414" stroke="#262626" stroke-width="1" rx="2" />
+        <rect x="145" y="3" width="${ctrlW}" height="18" fill="#8c8c8c" rx="2" />
+        <text x="358" y="16" fill="#d4d4d4" font-family="IBM Plex Mono, monospace" font-size="10.5">${ctrl.meanIntention.toFixed(2)} / 7 (n=${ctrl.n})</text>
+      </g>
+      <g transform="translate(0, 64)">
+        <text x="8" y="16" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">Escasez ("Quedan 3")</text>
+        <rect x="145" y="3" width="${barMaxW}" height="18" fill="#141414" stroke="#262626" stroke-width="1" rx="2" />
+        <rect x="145" y="3" width="${escW}" height="18" fill="#e5e5e5" rx="2" />
+        <text x="358" y="16" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700">${esc.meanIntention.toFixed(2)} / 7 (n=${esc.n})</text>
+      </g>
+      <text x="8" y="114" fill="#a3a3a3" font-family="IBM Plex Mono, monospace" font-size="10">Escala Likert 1 (Nada probable) a 7 (Muy probable) · Alta intención (5–7): Control ${ctrl.highIntentionPct}% vs. Escasez ${esc.highIntentionPct}%</text>
+    </svg>
+  `;
 }
 
 function renderAppExpensesSvgChart(byCategory = []) {
@@ -1052,6 +1175,8 @@ function renderAppExpensesSvgChart(byCategory = []) {
 function renderStandStatsIntoDom(data) {
   const {
     counts,
+    qualityControl,
+    scarcityExperiment,
     kpis,
     inferential,
     biasesBreakdown,
@@ -1065,6 +1190,57 @@ function renderStandStatsIntoDom(data) {
     conclusions,
     appExpenses
   } = data;
+
+  if (qualityControl) {
+    const qcValidEl = document.getElementById('qc-valid-count');
+    if (qcValidEl) qcValidEl.textContent = `${qualityControl.validForAnalysisCount} / ${qualityControl.totalEvaluated}`;
+    const qcValidPctEl = document.getElementById('qc-valid-pct');
+    if (qcValidPctEl) qcValidPctEl.textContent = `${qualityControl.validForAnalysisPct}% cumple inclusión + control de atención`;
+    const qcIncEl = document.getElementById('qc-inclusion-count');
+    if (qcIncEl) qcIncEl.textContent = `${qualityControl.meetsInclusionCount} / ${qualityControl.totalEvaluated}`;
+    const qcExclSub = document.getElementById('qc-excluded-sub');
+    if (qcExclSub) qcExclSub.textContent = `Excluidos del análisis formal: ${qualityControl.excludedCount}`;
+    const qcAttEl = document.getElementById('qc-attention-count');
+    if (qcAttEl) qcAttEl.textContent = `${qualityControl.passedAttentionCount} / ${qualityControl.totalEvaluated}`;
+    const qcWbEl = document.getElementById('qc-wellbeing-count');
+    if (qcWbEl) qcWbEl.textContent = `${qualityControl.wellbeingReferralCount}`;
+  }
+
+  if (scarcityExperiment) {
+    const expSvgMount = document.getElementById('stnd-experiment-svg-mount');
+    if (expSvgMount) {
+      expSvgMount.innerHTML = renderScarcityExperimentSvgChart(scarcityExperiment);
+    }
+    const expSumMount = document.getElementById('stnd-experiment-summary-mount');
+    if (expSumMount) {
+      const ctrl = scarcityExperiment.control || { n: 0, meanIntention: 0, highIntentionPct: 0 };
+      const esc = scarcityExperiment.escasez || { n: 0, meanIntention: 0, highIntentionPct: 0 };
+      const delta = Number(scarcityExperiment.deltaMean || 0);
+      const sign = delta >= 0 ? '+' : '';
+      expSumMount.innerHTML = `
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 0.78rem; margin-bottom: 10px;">
+          <div style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs);">
+            <div style="color: var(--text-muted);">Grupo Control (n=${ctrl.n})</div>
+            <div class="mono" style="font-size: 1.1rem; font-weight: 800;">${ctrl.meanIntention.toFixed(2)} / 7</div>
+            <div style="font-size: 0.7rem; color: var(--text-secondary);">Intención alta (≥5): ${ctrl.highIntentionPct}%</div>
+          </div>
+          <div style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs);">
+            <div style="color: var(--text-muted);">Grupo Escasez (n=${esc.n})</div>
+            <div class="mono" style="font-size: 1.1rem; font-weight: 800;">${esc.meanIntention.toFixed(2)} / 7</div>
+            <div style="font-size: 0.7rem; color: var(--text-secondary);">Intención alta (≥5): ${esc.highIntentionPct}%</div>
+          </div>
+          <div style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs);">
+            <div style="color: var(--text-muted);">Efecto Escasez (Δ)</div>
+            <div class="mono" style="font-size: 1.1rem; font-weight: 800;">${sign}${delta.toFixed(2)} pts</div>
+            <div style="font-size: 0.7rem; color: var(--text-secondary);">Escasez − Control</div>
+          </div>
+        </div>
+        <div class="stand-bar-row" style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.45;">
+          <strong>Interpretación metodológica:</strong> Los participantes asignados aleatoriamente al aviso de urgencia/escasez (<em>"Solo hoy · quedan 3 unidades"</em>) reportan una intención de compra promedio de <strong>${esc.meanIntention.toFixed(2)}/7</strong> frente a <strong>${ctrl.meanIntention.toFixed(2)}/7</strong> en la condición control (diferencia <strong>${sign}${delta.toFixed(2)}</strong> puntos en la escala 1–7).
+        </div>
+      `;
+    }
+  }
 
   const pgBadge = document.getElementById('pg-status-badge');
   if (pgBadge) {
@@ -1507,6 +1683,14 @@ function setupExpoInteractivity(container) {
   if (seedToggle) {
     seedToggle.addEventListener('change', () => {
       standIncludeSeed = seedToggle.checked;
+      refreshStandDashboard();
+    });
+  }
+
+  const validToggle = container.querySelector('#stnd-only-valid-toggle');
+  if (validToggle) {
+    validToggle.addEventListener('change', () => {
+      standOnlyValidSample = validToggle.checked;
       refreshStandDashboard();
     });
   }
