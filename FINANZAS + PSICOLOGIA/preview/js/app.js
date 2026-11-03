@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 export function getSavedAdminKey() {
   try {
-    return sessionStorage.getItem(ADMIN_STORAGE_KEY) || '';
+    return sessionStorage.getItem(ADMIN_STORAGE_KEY) || sessionStorage.getItem('usb_neuro_admin_key') || '';
   } catch (_) {
     return '';
   }
@@ -98,6 +98,7 @@ function applyInitialUrlRoute() {
   if (urlAdminKey) {
     try {
       sessionStorage.setItem(ADMIN_STORAGE_KEY, urlAdminKey);
+      sessionStorage.setItem('usb_neuro_admin_key', urlAdminKey);
       updateAdminUiState();
     } catch (_) {}
   }
@@ -245,6 +246,7 @@ function setupAdminAuthModal() {
 
     try {
       sessionStorage.setItem(ADMIN_STORAGE_KEY, rawKey);
+      sessionStorage.setItem('usb_neuro_admin_key', rawKey);
     } catch (_) {}
 
     updateAdminUiState();

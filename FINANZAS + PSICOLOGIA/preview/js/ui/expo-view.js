@@ -21,7 +21,7 @@ import { renderQrSvg } from './qr-generator.js';
 
 function getAdminKey() {
   try {
-    return sessionStorage.getItem('usb_neuro_admin_key') || '';
+    return sessionStorage.getItem('nf_admin_key') || sessionStorage.getItem('usb_neuro_admin_key') || '';
   } catch (_) {
     return '';
   }
@@ -627,35 +627,40 @@ function renderExpoShell(container) {
       </div>
     </section>
 
-    <!-- 3. MONITOREO SQL DE LA TABLA 2: GASTOS APP NO PUNITIVA -->
+    <!-- 3. MONITOREO SQL DE LA TABLA 2: GASTOS APP NO PUNITIVA (5 KPIS CONSOLIDADOS) -->
     <section>
       <div class="section-header">
         <div>
-          <h2 class="section-title">3. Base de Datos en Vivo — Tabla 2: App de Seguimiento No Punitivo (<code>public.gastos_app_no_punitiva</code>)</h2>
-          <p class="section-subtitle">Cada gasto registrado por los usuarios en la App No Punitiva se almacena automáticamente en SQLite y PostgreSQL</p>
+          <h2 class="section-title">3. Monitoreo en Vivo — Tabla 2: App de Seguimiento No Punitivo (<code>public.gastos_app_no_punitiva</code>)</h2>
+          <p class="section-subtitle">Métricas empíricas en tiempo real sincronizadas con SQLite y PostgreSQL: Fricción cognitiva, pausa prefrontal y regulación afectiva</p>
         </div>
       </div>
 
       <div class="expo-analytics-grid" style="margin-bottom: 16px;">
         <div class="expo-stat-card">
-          <span class="expo-stat-title">Transacciones en SQL (Tabla 2)</span>
+          <span class="expo-stat-title">Total Transacciones en SQL</span>
           <span id="sql-app-total-count" class="expo-stat-value">0</span>
           <span id="sql-app-count-sub" class="expo-stat-desc">0 hormiga · 0 planificados</span>
         </div>
         <div class="expo-stat-card">
-          <span class="expo-stat-title">Gasto Hormiga SQL (H)</span>
+          <span class="expo-stat-title">Gasto Hormiga (H)</span>
           <span id="sql-app-ant-cop" class="expo-stat-value">$ 0</span>
-          <span id="sql-app-total-cop-sub" class="expo-stat-desc">Total registrado: $ 0</span>
+          <span id="sql-app-total-cop-sub" class="expo-stat-desc">Suma de compras ≤ $ 20.000 no planificadas</span>
         </div>
         <div class="expo-stat-card">
-          <span class="expo-stat-title">Índice Gasto Emocional SQL (IGE)</span>
+          <span class="expo-stat-title">Índice Gasto Emocional (IGE)</span>
           <span id="sql-app-ige-pct" class="expo-stat-value">0%</span>
-          <span class="expo-stat-desc">Proporción ejecutada bajo valencia negativa</span>
+          <span class="expo-stat-desc">Proporción de H ejecutado bajo malestar afectivo</span>
         </div>
         <div class="expo-stat-card">
-          <span class="expo-stat-title">Costo Arrepentimiento SQL (CA)</span>
+          <span class="expo-stat-title">Costo Arrepentimiento (CA)</span>
           <span id="sql-app-regret-cop" class="expo-stat-value">$ 0</span>
-          <span id="sql-app-regret-sub" class="expo-stat-desc">Arrepentimiento medio a 24h: -- / 5</span>
+          <span id="sql-app-regret-sub" class="expo-stat-desc">Reflexión cognitiva posgasto ≥ 4/5 a las 24h</span>
+        </div>
+        <div class="expo-stat-card">
+          <span class="expo-stat-title">Regulación Emocional (Δ̄)</span>
+          <span id="expo-stat-delta" class="expo-stat-value">--</span>
+          <span class="expo-stat-desc">Cambio afectivo medio (valence_after - valence)</span>
         </div>
       </div>
 
@@ -854,58 +859,25 @@ function renderExpoShell(container) {
 
       <div class="team-credits-grid">
         <div class="hypothesis-card">
-          <span class="hypothesis-id">DIRECCIÓN ACADÉMICA</span>
-          <h4 class="hypothesis-title">Acompañamiento Docente</h4>
+          <span class="hypothesis-id">DIRECCIÓN DEL PROGRAMA E INVESTIGACIÓN</span>
+          <h4 class="hypothesis-title">Dirección Académica</h4>
           <p class="hypothesis-statement">
-            <strong>Prof. Julio César Chamorro</strong> — Programa de Contaduría Pública · Universidad de San Buenaventura, Sede Bogotá
+            <strong>Prof. Julio César Chamorro</strong> — Director del Programa de Contaduría Pública · Universidad de San Buenaventura, Sede Bogotá
           </p>
         </div>
         <div class="hypothesis-card">
-          <span class="hypothesis-id">ARQUITECTURA DE SOFTWARE Y MOTOR SQL</span>
+          <span class="hypothesis-id">CONSTRUCCIÓN DE APP Y PLATAFORMA WEB</span>
           <h4 class="hypothesis-title">Desarrollo Full-Stack &amp; Base de Datos</h4>
           <p class="hypothesis-statement">
-            <strong>Iván Peña</strong> — Contaduría Pública &amp; Desarrollo de Software · USB Bogotá
+            <strong>Iván Peña</strong> y <strong>Prof. José Harvey Sanabria Muñoz</strong> — Arquitectura de software, desarrollo full-stack e ingeniería de datos SQL · Contaduría Pública USB Bogotá
           </p>
         </div>
         <div class="hypothesis-card">
-          <span class="hypothesis-id">INVESTIGACIÓN FINANCIERA Y CONTABLE</span>
-          <h4 class="hypothesis-title">Contaduría Pública · USB Bogotá</h4>
+          <span class="hypothesis-id">EXPOSITORES E INVESTIGACIÓN EN EL STAND</span>
+          <h4 class="hypothesis-title">Investigación en el Stand · Contaduría Pública</h4>
           <p class="hypothesis-statement">
-            Iván Peña · Gabriela Gamboa · María José · María Paula
+            <strong>Luisa Fernanda Rubiano Maldonado</strong> y <strong>Andrés Felipe Joya Vargas</strong> — Expositores e investigación en el stand · USB Bogotá
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. ANALÍTICA EN TIEMPO REAL DEL SIMULADOR DE SEGUIMIENTO NO PUNITIVO -->
-    <section>
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">7. Indicadores en Vivo de la App de Seguimiento No Punitivo y Fricción Cognitiva</h2>
-          <p class="section-subtitle">Métricas calculadas sobre las transacciones activas del diario financiero: pausa prefrontal de 10 s y bolsillos por fuente de ingreso</p>
-        </div>
-      </div>
-
-      <div class="expo-analytics-grid">
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Gasto Hormiga Acumulado (H)</span>
-          <span id="expo-stat-h" class="expo-stat-value">$ 0</span>
-          <span class="expo-stat-desc">Suma de compras ≤ $ 20.000 no planificadas</span>
-        </div>
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Índice Gasto Emocional (IGE)</span>
-          <span id="expo-stat-ige" class="expo-stat-value">0%</span>
-          <span class="expo-stat-desc">Proporción de H ejecutado bajo malestar (v ≤ -1)</span>
-        </div>
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Coste de Arrepentimiento (CA)</span>
-          <span id="expo-stat-ca" class="expo-stat-value">$ 0</span>
-          <span class="expo-stat-desc">Reflexión cognitiva posgasto ≥ 4/5 a las 24h</span>
-        </div>
-        <div class="expo-stat-card">
-          <span class="expo-stat-title">Regulación Emocional (Δ̄)</span>
-          <span id="expo-stat-delta" class="expo-stat-value">--</span>
-          <span class="expo-stat-desc">Cambio afectivo medio (valence_after - valence)</span>
         </div>
       </div>
     </section>
@@ -952,40 +924,54 @@ function renderExpoShell(container) {
 
     <!-- 10. 15 NEUROFINANCE FACTORS EXPLORER -->
     <section>
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">10. Catálogo Teórico: 15 Factores Neurocognitivos, Afectivos y Conductuales</h2>
-          <p class="section-subtitle">Articulación entre neurociencia de la decisión, sesgos cognitivos y economía del comportamiento</p>
+      <details class="dashboard-accordion">
+        <summary style="cursor: pointer; padding: 14px 18px; background-color: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-md); font-weight: 700; font-size: 1.05rem; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between;">
+          <span>10. Catálogo Teórico: 15 Factores Neurocognitivos, Afectivos y Conductuales</span>
+          <span style="font-size: 0.78rem; font-weight: 500; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: var(--radius-sm);">Desplegar catálogo</span>
+        </summary>
+        <div style="margin-top: 16px;">
+          <div class="section-header">
+            <div>
+              <p class="section-subtitle">Articulación entre neurociencia de la decisión, sesgos cognitivos y economía del comportamiento</p>
+            </div>
+          </div>
+
+          <div class="factors-controls">
+            <input type="text" id="factors-search" class="factors-search-input" placeholder="Buscar por factor, autor (ej. Thaler, Loewenstein, Gross), sesgo o mecanismo...">
+            <select id="factors-category-select" class="factors-category-filter">
+              <option value="all">Todas las categorías</option>
+              <option value="Afecto">Afecto</option>
+              <option value="Tiempo">Tiempo / Sesgo de presente</option>
+              <option value="Cognición">Cognición / Contabilidad mental</option>
+              <option value="Rasgo">Rasgo / Impulsividad</option>
+              <option value="Conducta">Conducta / Fricciones</option>
+              <option value="Social">Social / Aprobación</option>
+              <option value="Entorno">Entorno digital / Contexto</option>
+            </select>
+          </div>
+
+          <div id="factors-grid-mount" class="factors-grid"></div>
         </div>
-      </div>
-
-      <div class="factors-controls">
-        <input type="text" id="factors-search" class="factors-search-input" placeholder="Buscar por factor, autor (ej. Thaler, Loewenstein, Gross), sesgo o mecanismo...">
-        <select id="factors-category-select" class="factors-category-filter">
-          <option value="all">Todas las categorías</option>
-          <option value="Afecto">Afecto</option>
-          <option value="Tiempo">Tiempo / Sesgo de presente</option>
-          <option value="Cognición">Cognición / Contabilidad mental</option>
-          <option value="Rasgo">Rasgo / Impulsividad</option>
-          <option value="Conducta">Conducta / Fricciones</option>
-          <option value="Social">Social / Aprobación</option>
-          <option value="Entorno">Entorno digital / Contexto</option>
-        </select>
-      </div>
-
-      <div id="factors-grid-mount" class="factors-grid"></div>
+      </details>
     </section>
 
     <!-- 11. 6 HYPOTHESES LIVE EVALUATOR -->
     <section>
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">11. Evaluador de 6 Hipótesis Exploratorias (H1–H6)</h2>
-          <p class="section-subtitle">Contraste descriptivo en tiempo real sobre las transacciones registradas</p>
-        </div>
-      </div>
+      <details class="dashboard-accordion">
+        <summary style="cursor: pointer; padding: 14px 18px; background-color: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-md); font-weight: 700; font-size: 1.05rem; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between;">
+          <span>11. Evaluador de 6 Hipótesis Exploratorias (H1–H6)</span>
+          <span style="font-size: 0.78rem; font-weight: 500; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: var(--radius-sm);">Desplegar hipótesis</span>
+        </summary>
+        <div style="margin-top: 16px;">
+          <div class="section-header">
+            <div>
+              <p class="section-subtitle">Contraste descriptivo en tiempo real sobre las transacciones registradas</p>
+            </div>
+          </div>
 
-      <div id="hypotheses-grid-mount" class="hypotheses-grid"></div>
+          <div id="hypotheses-grid-mount" class="hypotheses-grid"></div>
+        </div>
+      </details>
     </section>
 
     <!-- 12. ETHICAL GUARDRAILS & COLOMBIAN HELPLINES -->
@@ -2012,13 +1998,13 @@ function updateExpoContent(expenses = []) {
   const metrics = calculateFullMetrics(expenses, threshold, accounts);
   const budget = metrics.budget;
 
-  const statH = document.getElementById('expo-stat-h');
+  const statH = document.getElementById('expo-stat-h') || document.getElementById('sql-app-ant-cop');
   if (statH) statH.textContent = formatCOP(metrics.H);
 
-  const statIGE = document.getElementById('expo-stat-ige');
+  const statIGE = document.getElementById('expo-stat-ige') || document.getElementById('sql-app-ige-pct');
   if (statIGE) statIGE.textContent = `${Math.round(metrics.IGE * 100)}%`;
 
-  const statCA = document.getElementById('expo-stat-ca');
+  const statCA = document.getElementById('expo-stat-ca') || document.getElementById('sql-app-regret-cop');
   if (statCA) statCA.textContent = formatCOP(metrics.CA);
 
   const statDelta = document.getElementById('expo-stat-delta');

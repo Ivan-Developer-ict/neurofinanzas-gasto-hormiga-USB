@@ -23,6 +23,7 @@ const MIME_TYPES = {
   '.gif': 'image/gif',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.pdf': 'application/pdf',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm'
 };
@@ -82,9 +83,11 @@ function isAllowedPublicStaticPath(reqPath) {
     return false;
   }
   if (normalized === '/index.html') return true;
+  if (normalized === '/poster.html') return true;
   if (normalized === '/favicon.svg' || normalized === '/favicon.ico') return true;
   if (/^\/css\/[a-zA-Z0-9._/-]+\.css$/.test(normalized)) return true;
   if (/^\/js\/[a-zA-Z0-9._/-]+\.js$/.test(normalized)) return true;
+  if (/^\/assets\/[a-zA-Z0-9._/-]+\.(png|jpg|jpeg|svg|pdf)$/i.test(normalized)) return true;
   if (normalized === '/sql/postgresql_supabase_setup.sql') return true;
   return false;
 }

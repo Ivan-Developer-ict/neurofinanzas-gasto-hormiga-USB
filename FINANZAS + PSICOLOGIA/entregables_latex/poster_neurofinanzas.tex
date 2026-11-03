@@ -1,0 +1,464 @@
+% ============================================================================
+% PÓSTER CIENTÍFICO DIVULGATIVO — EXPO SAN BUENAVENTURA 2026
+% Sinergia Tech: Monitoreo Financiero y Emocional
+% Universidad de San Buenaventura - Sede Bogotá
+% Programa de Contaduría Pública · Plan Integrador 2026
+% ============================================================================
+\documentclass[10pt]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Arial}
+\fi
+
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[a3paper,margin=1.1cm,portrait]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,raster}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% Paleta de colores oficial del póster (fidelidad con imagen de referencia)
+\definecolor{usbNavy}{HTML}{0C2340}
+\definecolor{usbNavyDark}{HTML}{071629}
+\definecolor{usbOrange}{HTML}{EA580C}
+\definecolor{usbOrangeLight}{HTML}{FFF7ED}
+\definecolor{usbCream}{HTML}{FFFBF5}
+\definecolor{usbCreamBorder}{HTML}{FDBA74}
+\definecolor{usbAlertBg}{HTML}{FEF2F2}
+\definecolor{usbAlertBorder}{HTML}{FCA5A5}
+\definecolor{usbAlertRed}{HTML}{DC2626}
+\definecolor{usbGreenMint}{HTML}{F0FDF4}
+\definecolor{usbGreenBorder}{HTML}{86EFAC}
+\definecolor{usbGreenDark}{HTML}{15803D}
+\definecolor{usbGold}{HTML}{FDE047}
+\definecolor{usbSlateDark}{HTML}{0F172A}
+\definecolor{usbSlateMuted}{HTML}{475569}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% 1. CABECERA INSTITUCIONAL
+% ----------------------------------------------------------------------------
+\begin{tcolorbox}[
+  enhanced,
+  colback=usbNavy,
+  colframe=usbNavyDark,
+  arc=5mm,
+  boxrule=1.5pt,
+  left=14pt, right=14pt, top=14pt, bottom=14pt,
+  shadow={2pt}{-2pt}{0pt}{black!20}
+]
+  \begin{minipage}[c]{0.56\textwidth}
+    \begin{minipage}[c]{1.6cm}
+      \includegraphics[height=1.5cm,keepaspectratio]{assets/escudo_usb.png}
+    \end{minipage}%
+    \hspace{0.3cm}%
+    \begin{minipage}[c]{\dimexpr\textwidth-2.0cm\relax}
+      {\color{white}\fontsize{11pt}{13pt}\selectfont\textbf{UNIVERSIDAD DE SAN BUENAVENTURA}}\\[2pt]
+      {\color{white!80}\fontsize{8.5pt}{10.5pt}\selectfont Sede Bogotá $\cdot$ Plan Integrador 2026 $\cdot$ Contaduría Pública}
+    \end{minipage}
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[c]{0.42\textwidth}
+    \flushright
+    \begin{tcolorbox}[
+      enhanced,
+      colback=white,
+      colframe=white,
+      arc=3mm,
+      boxrule=0pt,
+      boxsep=0pt,
+      left=8pt, right=8pt, top=5pt, bottom=5pt,
+      width=0.92\textwidth
+    ]
+      \centering
+      {\color{usbOrange}\fontsize{7.5pt}{9pt}\selectfont\textbf{ALTA CALIDAD MULTICAMPUS}}\\[1pt]
+      {\color{usbNavy}\fontsize{8pt}{10pt}\selectfont\textbf{Acreditación Institucional MEN}}
+    \end{tcolorbox}
+  \end{minipage}
+
+  \vspace{0.35cm}
+  \tcbox[
+    colback=usbOrange,
+    colframe=usbOrange,
+    arc=3mm,
+    boxrule=0pt,
+    boxsep=0pt,
+    left=10pt, right=10pt, top=3pt, bottom=3pt
+  ]{{\color{white}\fontsize{8.5pt}{10pt}\selectfont\textbf{INVESTIGACIÓN EN FINANZAS CONDUCTUALES}}}
+
+  \vspace{0.15cm}
+  {\color{white}\fontsize{24pt}{28pt}\selectfont\textbf{Sinergia Tech: Monitoreo Financiero y Emocional}}\par
+  \vspace{0.25cm}
+
+  % Grilla de Créditos
+  \begin{minipage}[t]{0.35\textwidth}
+    {\color{usbGold}\fontsize{7.5pt}{9pt}\selectfont\textbf{EXPOSITORES E INVESTIGACIÓN EN STAND:}}\\[2pt]
+    {\color{white}\fontsize{9pt}{11pt}\selectfont Luisa F. Rubiano M. $\cdot$ Andrés F. Joya V.}
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[t]{0.37\textwidth}
+    {\color{usbGold}\fontsize{7.5pt}{9pt}\selectfont\textbf{CONSTRUCCIÓN DE APP/WEB Y ARQUITECTURA:}}\\[2pt]
+    {\color{white}\fontsize{9pt}{11pt}\selectfont Iván Peña $\cdot$ Prof. José Harvey Sanabria M.}
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[t]{0.26\textwidth}
+    {\color{usbGold}\fontsize{7.5pt}{9pt}\selectfont\textbf{DIRECCIÓN E INVESTIGACIÓN:}}\\[2pt]
+    {\color{white}\fontsize{9pt}{11pt}\selectfont Prof. Julio César Chamorro}
+  \end{minipage}
+\end{tcolorbox}
+
+\vspace{0.25cm}
+
+% ----------------------------------------------------------------------------
+% 2. OBJETIVO GENERAL
+% ----------------------------------------------------------------------------
+\begin{tcolorbox}[
+  enhanced,
+  colback=usbCream,
+  colframe=usbOrange,
+  arc=4mm,
+  boxrule=2pt,
+  left=12pt, right=12pt, top=10pt, bottom=10pt,
+  shadow={1pt}{-1pt}{0pt}{black!10}
+]
+  \begin{minipage}[c]{1.2cm}
+    \centering
+    \begin{tikzpicture}
+      \draw[usbOrange, fill=usbOrange!15, line width=2pt] (0,0) circle (0.52cm);
+      \draw[usbOrange, line width=1.5pt] (0,0) circle (0.34cm);
+      \draw[usbOrange, fill=usbOrange] (0,0) circle (0.15cm);
+    \end{tikzpicture}
+  \end{minipage}%
+  \hspace{0.3cm}%
+  \begin{minipage}[c]{\dimexpr\textwidth-1.7cm\relax}
+    {\color{usbOrange}\fontsize{9pt}{11pt}\selectfont\textbf{OBJETIVO GENERAL}}\\[3pt]
+    {\color{usbSlateDark}\fontsize{11.5pt}{15.5pt}\selectfont\textbf{Analizar cómo articular una app financiera y una de seguimiento emocional para detectar la relación directa entre emociones y microgastos, construyendo un diagnóstico integral que mejore la salud financiera y mental en Latinoamérica.}}
+  \end{minipage}
+\end{tcolorbox}
+
+\vspace{0.25cm}
+
+% ----------------------------------------------------------------------------
+% 3. DOS COLUMNAS PRINCIPALES: EL PROBLEMA vs METODOLOGÍA
+% ----------------------------------------------------------------------------
+\begin{minipage}[t]{0.488\textwidth}
+  % Columna 1: El Problema
+  \begin{tcolorbox}[
+    colback=usbNavy,
+    colframe=usbNavy,
+    arc=3mm,
+    boxrule=0pt,
+    left=8pt, right=8pt, top=4pt, bottom=4pt,
+    width=\textwidth
+  ]
+    {\color{white}\fontsize{10.5pt}{12pt}\selectfont\textbf{1 \hspace{2pt} El Problema: Brecha Emocional-Financiera}}
+  \end{tcolorbox}
+
+  \vspace{0.18cm}
+
+  % Item 1
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{usbOrange},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Compras a un clic}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont La banca móvil acelerada reduce los tiempos de deliberación y facilita microgastos automáticos e impulsivos.}
+  \end{tcolorbox}
+
+  \vspace{0.14cm}
+
+  % Item 2
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{red!70!black},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Consumo compensatorio}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont El estrés, aburrimiento o ansiedad buscan alivio en compras que dan dopamina temporal, seguidas de culpa financiera.}
+  \end{tcolorbox}
+
+  \vspace{0.14cm}
+
+  % Item 3
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{usbGreenDark},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Apps desconectadas}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont Las apps de dinero solo registran números sin psicología; las de ánimo anotan estados sin ver las compras.}
+  \end{tcolorbox}
+
+  \vspace{0.14cm}
+
+  % Callout 60%
+  \begin{tcolorbox}[
+    colback=usbAlertBg,
+    colframe=usbAlertBorder,
+    arc=3mm,
+    boxrule=1.5pt,
+    left=10pt, right=10pt, top=10pt, bottom=10pt
+  ]
+    \begin{minipage}[c]{2.3cm}
+      {\color{usbAlertRed}\fontsize{26pt}{26pt}\selectfont\textbf{60\%}}
+    \end{minipage}%
+    \hfill%
+    \begin{minipage}[c]{\dimexpr\textwidth-2.5cm\relax}
+      {\color{red!70!black}\fontsize{9pt}{12.5pt}\selectfont\textbf{de las apps populares de presupuesto comparten tus datos con terceros, creando riesgos serios de privacidad digital.}}
+    \end{minipage}
+  \end{tcolorbox}
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.488\textwidth}
+  % Columna 2: Metodología
+  \begin{tcolorbox}[
+    colback=usbNavy,
+    colframe=usbNavy,
+    arc=3mm,
+    boxrule=0pt,
+    left=8pt, right=8pt, top=4pt, bottom=4pt,
+    width=\textwidth
+  ]
+    {\color{white}\fontsize{10.5pt}{12pt}\selectfont\textbf{2 \hspace{2pt} Metodología de Investigación}}
+  \end{tcolorbox}
+
+  \vspace{0.18cm}
+
+  % Item 1
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{usbGreenDark},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Enfoque y Diseño}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont Mixto con predominio cuantitativo, diseño cuasiexperimental y seguimiento longitudinal continuo.}
+  \end{tcolorbox}
+
+  \vspace{0.14cm}
+
+  % Item 2
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{cyan!70!black},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Telemetría + EMA}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont Monitoreo pasivo de microtransacciones vía API junto con Evaluación Ecológica Momentánea en el celular.}
+  \end{tcolorbox}
+
+  \vspace{0.14cm}
+
+  % Item 3
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{violet!70!black},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Test Psicométricos}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont IBT (impulso de compra), GAD-7 (ansiedad), PHQ-9 (depresión), CFI (flexibilidad) e IUS-12 (incertidumbre).}
+  \end{tcolorbox}
+
+  \vspace{0.14cm}
+
+  % Item 4
+  \begin{tcolorbox}[
+    colback=white,
+    colframe=gray!30,
+    arc=3mm,
+    boxrule=1pt,
+    borderline west={4pt}{0pt}{usbOrange},
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    {\color{usbSlateDark}\fontsize{9.5pt}{12pt}\selectfont\textbf{Análisis Avanzado}}\\[2pt]
+    {\color{usbSlateMuted}\fontsize{8.5pt}{11.5pt}\selectfont Modelos de Ecuaciones Estructurales (SEM) y aprendizaje automático para calibrar las alertas.}
+  \end{tcolorbox}
+\end{minipage}
+
+\vspace{0.25cm}
+
+% ----------------------------------------------------------------------------
+% 4. MARCO TEÓRICO Y PROPUESTA DE VALOR CON FLUJO CONDUCTUAL
+% ----------------------------------------------------------------------------
+\begin{tcolorbox}[
+  enhanced,
+  colback=gray!5,
+  colframe=gray!30,
+  arc=4mm,
+  boxrule=1pt,
+  left=12pt, right=12pt, top=10pt, bottom=10pt
+]
+  \tcbox[
+    colback=usbNavy,
+    colframe=usbNavy,
+    arc=3mm,
+    boxrule=0pt,
+    left=8pt, right=8pt, top=4pt, bottom=4pt
+  ]{{\color{white}\fontsize{10.5pt}{12pt}\selectfont\textbf{3 \hspace{2pt} Marco Teórico y Propuesta de Valor}}}
+
+  \vspace{0.2cm}
+
+  \begin{minipage}[t]{0.485\textwidth}
+    \begin{tcolorbox}[
+      colback=white,
+      colframe=usbOrange!40,
+      arc=3mm,
+      boxrule=1pt,
+      left=10pt, right=10pt, top=8pt, bottom=8pt
+    ]
+      {\color{usbOrange}\fontsize{9pt}{11pt}\selectfont\textbf{TEORÍAS DE BASE}}\\[4pt]
+      \begin{itemize}[leftmargin=12pt, itemsep=3pt, topsep=1pt]
+        \item {\color{usbSlateDark}\fontsize{8.5pt}{11.5pt}\selectfont\textbf{Regulación Emocional (Gross):} Comprar para atenuar estados afectivos incómodos o displacenteros.}
+        \item {\color{usbSlateDark}\fontsize{8.5pt}{11.5pt}\selectfont\textbf{Consumo Compensatorio (Fu):} Búsqueda de sensación de control o premio frente a la frustración.}
+        \item {\color{usbSlateDark}\fontsize{8.5pt}{11.5pt}\selectfont\textbf{Agotamiento del Ego (Baumeister):} El cansancio mental debilita el autocontrol y dispara compras.}
+      \end{itemize}
+    \end{tcolorbox}
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[t]{0.485\textwidth}
+    \begin{tcolorbox}[
+      colback=white,
+      colframe=usbOrange!40,
+      arc=3mm,
+      boxrule=1pt,
+      left=10pt, right=10pt, top=8pt, bottom=8pt
+    ]
+      {\color{usbOrange}\fontsize{9pt}{11pt}\selectfont\textbf{SOLUCIÓN E INTERVENCIÓN}}\\[4pt]
+      \begin{itemize}[leftmargin=12pt, itemsep=3pt, topsep=1pt]
+        \item {\color{usbSlateDark}\fontsize{8.5pt}{11.5pt}\selectfont\textbf{Smart Nudges:} Recordatorios amigables en el momento exacto en que surge la tentación de gasto.}
+        \item {\color{usbSlateDark}\fontsize{8.5pt}{11.5pt}\selectfont\textbf{Fricción Positiva (Regla 24h):} Pausas deliberadas antes de pagar para reflexionar con calma.}
+        \item {\color{usbSlateDark}\fontsize{8.5pt}{11.5pt}\selectfont\textbf{Privacidad Ética:} Soberanía total de datos personales entre las plataformas fintech y de salud.}
+      \end{itemize}
+    \end{tcolorbox}
+  \end{minipage}
+
+  \vspace{0.25cm}
+
+  % Diagrama de Flujo Conductual Verde Menta
+  \begin{tcolorbox}[
+    enhanced,
+    colback=usbGreenMint,
+    colframe=usbGreenBorder,
+    arc=3mm,
+    boxrule=1.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt
+  ]
+    \centering
+    {\color{usbGreenDark}\fontsize{8.5pt}{10.5pt}\selectfont\textbf{FLUJO CONDUCTUAL: DE LA REACCIÓN AUTOMÁTICA A LA DECISIÓN CONSCIENTE}}\\[6pt]
+
+    \begin{tikzpicture}[
+      node distance = 0.5cm,
+      card/.style = {
+        rectangle,
+        rounded corners=3mm,
+        draw=usbGreenBorder,
+        fill=white,
+        line width=1.2pt,
+        align=center,
+        inner sep=6pt,
+        text width=3.4cm,
+        minimum height=1.5cm
+      },
+      arrow/.style = {
+        -{Stealth[length=3mm, width=2.5mm]},
+        usbGreenDark,
+        line width=2pt
+      }
+    ]
+      \node[card] (n1) {
+        {\color{usbSlateDark}\fontsize{9pt}{11pt}\selectfont\textbf{Emoción}}\\[2pt]
+        {\color{usbGreenDark}\fontsize{7.8pt}{9.5pt}\selectfont Estrés / Ansiedad}
+      };
+      \node[card, right=0.6cm of n1] (n2) {
+        {\color{usbSlateDark}\fontsize{9pt}{11pt}\selectfont\textbf{App Financiera}}\\[2pt]
+        {\color{usbGreenDark}\fontsize{7.8pt}{9.5pt}\selectfont Detecta gasto}
+      };
+      \node[card, right=0.6cm of n2] (n3) {
+        {\color{usbSlateDark}\fontsize{9pt}{11pt}\selectfont\textbf{Alerta / Nudge}}\\[2pt]
+        {\color{usbGreenDark}\fontsize{7.8pt}{9.5pt}\selectfont Espera 24h}
+      };
+      \node[card, right=0.6cm of n3] (n4) {
+        {\color{usbSlateDark}\fontsize{9pt}{11pt}\selectfont\textbf{Decisión Consciente}}\\[2pt]
+        {\color{usbGreenDark}\fontsize{7.8pt}{9.5pt}\selectfont Bienestar y ahorro}
+      };
+
+      \draw[arrow] (n1) -- (n2);
+      \draw[arrow] (n2) -- (n3);
+      \draw[arrow] (n3) -- (n4);
+    \end{tikzpicture}
+  \end{tcolorbox}
+\end{tcolorbox}
+
+\vspace{0.25cm}
+
+% ----------------------------------------------------------------------------
+% 5. CONCLUSIÓN CLAVE
+% ----------------------------------------------------------------------------
+\begin{tcolorbox}[
+  enhanced,
+  colback=usbNavy,
+  colframe=usbNavyDark,
+  arc=4mm,
+  boxrule=1.5pt,
+  left=14pt, right=14pt, top=12pt, bottom=12pt
+]
+  \begin{minipage}[c]{1.2cm}
+    \centering
+    \begin{tikzpicture}
+      \draw[usbGreenBorder, fill=usbGreenMint!30, line width=1.5pt] (0,0) circle (0.50cm);
+      \draw[usbGreenDark, line width=2pt] (-0.15,-0.2) to[out=60,in=200] (0.2,0.25);
+      \draw[usbGreenDark, line width=1.5pt] (0.05,0.05) to[out=130,in=310] (-0.2,0.2);
+    \end{tikzpicture}
+  \end{minipage}%
+  \hspace{0.3cm}%
+  \begin{minipage}[c]{\dimexpr\textwidth-1.7cm\relax}
+    {\color{usbGold}\fontsize{9.5pt}{11.5pt}\selectfont\textbf{CONCLUSIÓN CLAVE}}\\[3pt]
+    {\color{white}\fontsize{11pt}{15pt}\selectfont\textbf{Los microgastos impulsivos no son fallas de voluntad, sino respuestas a estados de vulnerabilidad afectiva. La integración tecnológica ética y con soberanía de datos permite transformar la billetera emocional en una plataforma preventiva de resiliencia y salud integral.}}
+  \end{minipage}
+\end{tcolorbox}
+
+\vfill
+
+% ----------------------------------------------------------------------------
+% 6. FOOTER INSTITUCIONAL
+% ----------------------------------------------------------------------------
+\begin{center}
+  \color{gray!80}\rule{\textwidth}{0.8pt}\\[4pt]
+  {\color{usbSlateMuted}\fontsize{8pt}{10pt}\selectfont Universidad de San Buenaventura $\cdot$ Sede Bogotá $\quad|\quad$ Plan Integrador 2026 $\quad|\quad$ Programa de Contaduría Pública $\cdot$ Póster Científico Divulgativo}
+\end{center}
+
+\end{document}
