@@ -118,9 +118,8 @@ Para crear o actualizar las tablas en Supabase, ejecuta en el **SQL Editor** el 
 
 ## Equipo del Proyecto y Autorías
 
-- **Dirección de Proyecto:**
+- **Dirección de Proyecto, Programa e Investigación:**
   - **Prof. José Harvey Sanabria Muñoz**
-- **Dirección del Programa e Investigación:**
   - **Prof. Julio César Chamorro**
 - **Construcción de App/Web y Desarrollo de Software:**
   - **Iván Peña**

@@ -859,17 +859,10 @@ function renderExpoShell(container) {
 
       <div class="team-credits-grid">
         <div class="hypothesis-card">
-          <span class="hypothesis-id">DIRECCIÓN DE PROYECTO</span>
-          <h4 class="hypothesis-title">Dirección de Proyecto</h4>
+          <span class="hypothesis-id">DIRECCIÓN DE PROYECTO, PROGRAMA E INVESTIGACIÓN</span>
+          <h4 class="hypothesis-title">Dirección Académica y de Proyecto</h4>
           <p class="hypothesis-statement">
-            <strong>Prof. José Harvey Sanabria Muñoz</strong> — Dirección de proyecto y articulación con Psicología del Consumidor · Contaduría Pública USB Bogotá
-          </p>
-        </div>
-        <div class="hypothesis-card">
-          <span class="hypothesis-id">DIRECCIÓN DEL PROGRAMA E INVESTIGACIÓN</span>
-          <h4 class="hypothesis-title">Dirección Académica</h4>
-          <p class="hypothesis-statement">
-            <strong>Prof. Julio César Chamorro</strong> — Director del Programa de Contaduría Pública · Universidad de San Buenaventura, Sede Bogotá
+            <strong>Prof. José Harvey Sanabria Muñoz</strong> (Dirección de Proyecto) y <strong>Prof. Julio César Chamorro</strong> (Dirección del Programa de Contaduría Pública) · Universidad de San Buenaventura, Sede Bogotá
           </p>
         </div>
         <div class="hypothesis-card">
