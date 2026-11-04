@@ -128,6 +128,7 @@ Para crear o actualizar las tablas en Supabase, ejecuta en el **SQL Editor** el 
 - **Investigación y Dirección del Programa (Contaduría Pública):**
   - **Prof. Julio César Chamorro**
 - **Investigación y Exposición en el Stand:**
+  - **Iván Peña**
   - **Luisa Fernanda Rubiano Maldonado**
   - **Andrés Felipe Joya Vargas**
 

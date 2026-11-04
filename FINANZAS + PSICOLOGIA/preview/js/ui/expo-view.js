@@ -881,7 +881,7 @@ function renderExpoShell(container) {
           <span class="hypothesis-id">EXPOSITORES E INVESTIGACIÓN EN EL STAND</span>
           <h4 class="hypothesis-title">Investigación en el Stand · Contaduría Pública</h4>
           <p class="hypothesis-statement">
-            <strong>Luisa Fernanda Rubiano Maldonado</strong> y <strong>Andrés Felipe Joya Vargas</strong> — Expositores e investigación en el stand · USB Bogotá
+            <strong>Iván Peña</strong>, <strong>Iván Peña</strong>, <strong>Luisa Fernanda Rubiano Maldonado</strong> y <strong>Andrés Felipe Joya Vargas</strong> — Expositores e investigación en el stand · USB Bogotá
           </p>
         </div>
       </div>

@@ -699,19 +699,36 @@
     }
 
     /* Print Optimization for High-Res Plotter */
+    @page {
+      size: 700mm 1000mm;
+      margin: 0;
+    }
+    @page {
+      size: 700mm 1000mm;
+      margin: 0;
+    }
     @media print {
-      body {
-        padding: 0;
-        background: #FFFFFF;
+      html, body {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        width: 100% !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .stand-toolbar {
         display: none !important;
       }
       .poster-container {
-        box-shadow: none;
-        border: none;
-        max-width: 100%;
-        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
       }
     }
   </style>
@@ -727,6 +744,22 @@
       </div>
     </div>
     <div class="toolbar-right">
+      <a href="poster_cientifico_sinergia_tech_usb.pdf" download="poster_cientifico_sinergia_tech_usb.pdf" class="btn-action" style="background: #0284C7; color: #FFFFFF; text-decoration: none;" title="Descargar archivo PDF listo para imprimir (Pliego 70x100 cm)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Descargar PDF</span>
+      </a>
+      <button class="btn-action btn-print-poster" onclick="window.print()" title="Imprimir o Guardar como PDF" style="background: #1D4ED8; color: #FFFFFF;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>Imprimir / PDF</span>
+      </button>
       <button class="btn-action btn-fullscreen" id="btn-toggle-fullscreen" title="Activar pantalla completa para el monitor (Tecla F)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
@@ -759,7 +792,7 @@
     <section class="poster-header">
       <div class="header-top-row">
         <div class="usb-branding">
-          <img src="/assets/escudo_usb.png" alt="Escudo Universidad de San Buenaventura" class="usb-logo-img" onerror="this.style.display='none'; document.getElementById('usb-logo-svg').style.display='block';">
+          <img src="assets/escudo_usb.png" alt="Escudo Universidad de San Buenaventura" class="usb-logo-img" onerror="this.style.display='none'; document.getElementById('usb-logo-svg').style.display='block';">
           <!-- Fallback inline SVG shield if image file not loaded -->
           <svg id="usb-logo-svg" style="display:none;" width="42" height="48" viewBox="0 0 42 48" fill="none">
             <path d="M21 2L4 9V22C4 32.5 11.2 42.2 21 45C30.8 42.2 38 32.5 38 22V9L21 2Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
@@ -789,7 +822,7 @@
       <div class="poster-credits-grid">
         <div class="credit-box">
           <span class="credit-label">Expositores e Investigación en el Stand</span>
-          <span class="credit-names">Luisa Fernanda Rubiano Maldonado · Andrés Felipe Joya Vargas</span>
+          <span class="credit-names">Iván Peña · Luisa Fernanda Rubiano Maldonado · Andrés Felipe Joya Vargas</span>
         </div>
         <div class="credit-box">
           <span class="credit-label">Construcción de App/Web y Desarrollo de Software</span>
