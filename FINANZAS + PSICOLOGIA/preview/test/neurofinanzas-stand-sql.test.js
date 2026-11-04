@@ -506,9 +506,10 @@ describe('Neurofinanzas del Gasto Hormiga — Instrumento QR, Regresión Múltip
       assert.ok(!indexHtml.includes('input-hero-video'), 'No debe existir #input-hero-video en index.html');
       assert.ok(!indexHtml.includes('btn-toggle-ambient'), 'No debe existir #btn-toggle-ambient en index.html');
       assert.ok(!indexHtml.includes('btn-toggle-mute'), 'No debe existir #btn-toggle-mute en index.html');
-      assert.ok(!indexHtml.includes('Psicología'), 'index.html debe estar enfocado exclusivamente en Contaduría Pública');
+      assert.ok(!indexHtml.replace(/Psicología del Consumidor/g, '').includes('Psicología'), 'index.html debe estar enfocado en Contaduría Pública (solo se permite la asignatura Psicología del Consumidor)');
+      assert.ok(indexHtml.includes('Psicología del Consumidor') && indexHtml.includes('Pensamiento Contable') && indexHtml.includes('Contabilidad para Pymes'), 'Debe listar las asignaturas asociadas a Desarrollo de Software');
       assert.ok(indexHtml.includes('Contaduría Pública'), 'index.html debe destacar Contaduría Pública');
-      assert.ok(indexHtml.includes('https://www.linkedin.com/in/iv%C3%A1n-pe%C3%B1a/'), 'Debe incluir el LinkedIn de Iván Peña');
+      assert.ok(!/linkedin\.com|github\.com\/Ivan-Developer-ict/i.test(indexHtml), 'index.html no debe incluir enlaces personales de LinkedIn ni GitHub');
       assert.ok(!indexHtml.includes('USB2026'), 'index.html no debe mostrar la contraseña de administrador en el código ni en placeholders');
       assert.ok(indexHtml.includes('favicon.svg'), 'index.html debe vincular el favicon SVG para el navegador');
       assert.ok(fs.existsSync(path.resolve(PREVIEW_ROOT, 'favicon.svg')), 'favicon.svg debe existir en la raíz del frontend');

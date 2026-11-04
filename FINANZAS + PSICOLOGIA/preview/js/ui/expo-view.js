@@ -867,10 +867,15 @@ function renderExpoShell(container) {
         </div>
         <div class="hypothesis-card">
           <span class="hypothesis-id">CONSTRUCCIÓN DE APP Y PLATAFORMA WEB</span>
-          <h4 class="hypothesis-title">Desarrollo Full-Stack &amp; Base de Datos</h4>
+          <h4 class="hypothesis-title">Desarrollo de Software &amp; Base de Datos</h4>
           <p class="hypothesis-statement">
             <strong>Iván Peña</strong> y <strong>Prof. José Harvey Sanabria Muñoz</strong> — Arquitectura de software, desarrollo full-stack e ingeniería de datos SQL · Contaduría Pública USB Bogotá
           </p>
+          <ul style="list-style: none; margin: 8px 0 0 4px; padding-left: 10px; border-left: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--text-secondary); line-height: 1.55;">
+            <li>├─ Psicología del Consumidor — <strong>Prof. José Harvey Sanabria Muñoz</strong></li>
+            <li>├─ Pensamiento Contable</li>
+            <li>└─ Contabilidad para Pymes</li>
+          </ul>
         </div>
         <div class="hypothesis-card">
           <span class="hypothesis-id">EXPOSITORES E INVESTIGACIÓN EN EL STAND</span>
