@@ -118,15 +118,16 @@ Para crear o actualizar las tablas en Supabase, ejecuta en el **SQL Editor** el 
 
 ## Equipo del Proyecto y Autorías
 
-- **Desarrollo Integral de la App / Web y Psicología del Consumidor (todas las fases excepto investigación contable):**
-  - **Iván Peña**
+- **Dirección de Proyecto:**
   - **Prof. José Harvey Sanabria Muñoz**
-  - Asignaturas articuladas al Desarrollo de Software:
-    - Psicología del Consumidor — Prof. José Harvey Sanabria Muñoz
+- **Dirección del Programa e Investigación:**
+  - **Prof. Julio César Chamorro**
+- **Construcción de App/Web y Desarrollo de Software:**
+  - **Iván Peña**
+  - Asignaturas articuladas:
+    - Psicología del Consumidor
     - Pensamiento Contable
     - Contabilidad para Pymes
-- **Investigación y Dirección del Programa (Contaduría Pública):**
-  - **Prof. Julio César Chamorro**
 - **Investigación y Exposición en el Stand:**
   - **Iván Peña**
   - **Luisa Fernanda Rubiano Maldonado**
