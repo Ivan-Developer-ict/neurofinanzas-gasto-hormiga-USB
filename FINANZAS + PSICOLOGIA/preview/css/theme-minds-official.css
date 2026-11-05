@@ -86,3 +86,17 @@ body.theme-minds-official .plan-ratio-badge {
   color: #F7F4F0;
   background-color: #13294B;
 }
+
+body.theme-minds-official .expo-hero-ant .ant-coin circle {
+  fill: #C46D4E;
+  stroke: #8E4A33;
+}
+
+body.theme-minds-official .expo-hero-ant .ant-coin text {
+  fill: #F7F4F0;
+}
+
+body.theme-minds-official .expo-demo-badge {
+  border-color: #C46D4E;
+  color: #F7F4F0;
+}
