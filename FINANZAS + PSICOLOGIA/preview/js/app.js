@@ -4,6 +4,7 @@ import { initHeroView } from './ui/hero-view.js';
 import { initMobileView, syncExpenseRecordToSql } from './ui/mobile-view.js';
 import { initExpoView, refreshStandDashboard } from './ui/expo-view.js';
 import { initStandMobileView } from './ui/stand-mobile-view.js';
+import { initPitchVideo } from './ui/pitch-video.js';
 
 /**
  * Orquestador Principal — "Neurofinanzas del gasto hormiga: cómo las compras
@@ -49,6 +50,7 @@ function updateAdminUiState() {
 
 export function initApp() {
   initHeroView();
+  initPitchVideo();
   setupViewModeSwitcher();
   setupAdminAuthModal();
   setupMindsThemeToggle();
