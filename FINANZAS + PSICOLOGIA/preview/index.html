@@ -115,6 +115,10 @@
               <button id="btn-hero-jump-expo" class="btn-wire" type="button">
                 Acceso Docente / SQL
               </button>
+              <button id="btn-hero-pitch-video" class="btn-wire" type="button" aria-haspopup="dialog">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+                Video del proyecto (50 s)
+              </button>
             </div>
 
             <div class="control-cluster interactive-element">
@@ -497,6 +501,15 @@
   </div>
 
   <!-- Pure Vanilla ES Modules Bootstrap -->
+  <!-- VIDEO DEL PROYECTO (YouTube, se carga solo al abrir) -->
+  <dialog id="pitch-video-dialog" class="pitch-video-dialog" aria-labelledby="pitch-video-title">
+    <div class="pitch-video-head">
+      <span id="pitch-video-title">Video del proyecto · 50 s</span>
+      <button id="btn-close-pitch-video" class="btn-wire" type="button">Cerrar</button>
+    </div>
+    <div id="pitch-video-frame" class="pitch-video-frame"></div>
+  </dialog>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
