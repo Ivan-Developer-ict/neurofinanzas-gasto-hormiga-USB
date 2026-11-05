@@ -429,37 +429,59 @@ export function initExpoView(options = {}) {
   });
 }
 
+/** Muestra la etiqueta de "datos de demostración" mientras el panel incluya la muestra piloto. */
+function updateDemoBadge(container) {
+  const badge = container.querySelector('#expo-demo-badge');
+  if (badge) badge.hidden = !standIncludeSeed;
+}
+
 function renderExpoShell(container) {
   const adminKeyParam = encodeURIComponent(getAdminKey());
   container.innerHTML = `
     <!-- HERO INSTITUCIONAL DEL DASHBOARD ADMINISTRATIVO -->
     <div class="expo-hero">
       <div class="hero-content">
-        <span class="hero-tag">Panel Docente &amp; Laboratorio SQL · Contaduría Pública · Pregrado (18–25 años)</span>
-        <h1 class="hero-title">Neurofinanzas del gasto hormiga: monitoreo en tiempo real y analítica SQL</h1>
+        <span class="hero-tag">Panel docente y laboratorio SQL · Contaduría Pública + Psicología del Consumidor</span>
+        <h1 class="expo-hero-title">Neurofinanzas del gasto hormiga</h1>
         <p class="hero-desc">
-          Panel centralizado para evaluar la recolección del <strong>Cuestionario QR</strong> (<code>public.participantes_neurofinanzas</code>) y las transacciones de la <strong>App de Seguimiento No Punitivo</strong> (<code>public.gastos_app_no_punitiva</code>), con regresión múltiple en vivo y conexión directa a PostgreSQL.
+          Monitoreo en tiempo real del <strong>Cuestionario QR</strong> (<code>public.participantes_neurofinanzas</code>) y de la <strong>App de Seguimiento No Punitivo</strong> (<code>public.gastos_app_no_punitiva</code>), con regresión múltiple y conexión a PostgreSQL. Estudiantes de pregrado de 18 a 25 años.
         </p>
         <div class="minds-equation-pill">
-          <span>SISTEMA LÍMBICO (Impulso / Emoción)</span>
-          <span>⇄</span>
-          <span>CORTEZA PREFRONTAL (Autocontrol)</span>
+          <span>SESGOS COGNITIVOS + EMOCIONES</span>
+          <span>→</span>
+          <span>COMPRA IMPULSIVA (GASTO HORMIGA)</span>
           <span>→</span>
           <span>BIENESTAR FINANCIERO PERCIBIDO</span>
         </div>
       </div>
       <div class="hero-meta">
         <span class="badge-institution">Universidad de San Buenaventura</span>
-        <span class="badge-faculty">Contaduría Pública · Sede Bogotá 2026</span>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
-          <button id="stnd-btn-open-wizard" class="btn btn-primary btn-sm" type="button">
-            Abrir Cuestionario QR
-          </button>
-          <button id="btn-expo-reset-seed" class="btn btn-secondary btn-sm" type="button">
-            Restablecer Simulador Local
-          </button>
-        </div>
+        <span class="badge-faculty">Contaduría Pública · Psicología del Consumidor · Sede Bogotá 2026</span>
+        <span id="expo-demo-badge" class="expo-demo-badge">Incluye datos de demostración (muestra piloto)</span>
+        <button id="stnd-btn-open-wizard" class="btn btn-primary btn-sm" type="button" style="margin-top: 6px;">
+          Abrir Cuestionario QR
+        </button>
+        <button id="btn-expo-reset-seed" class="expo-reset-link" type="button" title="Solo afecta los datos del simulador guardados en este navegador">
+          Restablecer simulador (solo este navegador)
+        </button>
       </div>
+      <svg class="expo-hero-ant" viewBox="0 -26 200 156" width="96" height="75" aria-hidden="true">
+        <g class="ant-legs ant-legs-a">
+          <line x1="48" y1="62" x2="36" y2="96"/><line x1="92" y1="62" x2="104" y2="96"/><line x1="70" y1="62" x2="70" y2="98"/>
+        </g>
+        <g class="ant-legs ant-legs-b">
+          <line x1="48" y1="62" x2="60" y2="96"/><line x1="92" y1="62" x2="80" y2="96"/><line x1="70" y1="62" x2="58" y2="98"/>
+        </g>
+        <ellipse class="ant-body" cx="42" cy="58" rx="30" ry="22"/>
+        <ellipse class="ant-body" cx="92" cy="58" rx="20" ry="16"/>
+        <circle class="ant-body" cx="132" cy="52" r="18"/>
+        <path class="ant-antenna" d="M140 38 Q 156 14 170 18"/>
+        <path class="ant-antenna" d="M134 36 Q 146 8 158 6"/>
+        <g class="ant-coin" transform="translate(70 6)">
+          <circle r="28"/>
+          <text text-anchor="middle" dy="12">$</text>
+        </g>
+      </svg>
     </div>
 
     <!-- 1. ESTACIÓN DE CAPTURA EN VIVO: CÓDIGO QR + AVANCE MUESTRAL -->
@@ -1674,9 +1696,11 @@ function setupExpoInteractivity(container) {
   if (seedToggle) {
     seedToggle.addEventListener('change', () => {
       standIncludeSeed = seedToggle.checked;
+      updateDemoBadge(container);
       refreshStandDashboard();
     });
   }
+  updateDemoBadge(container);
 
   const validToggle = container.querySelector('#stnd-only-valid-toggle');
   if (validToggle) {
@@ -1779,6 +1803,7 @@ function setupExpoInteractivity(container) {
       if (seedToggle) {
         seedToggle.checked = true;
         standIncludeSeed = true;
+        updateDemoBadge(container);
       }
       alert(data.message || 'Muestra piloto restaurada.');
       refreshStandDashboard();

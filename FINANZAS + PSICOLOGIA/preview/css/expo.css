@@ -15,14 +15,128 @@
 
 /* Expo Hero Banner */
 .expo-hero {
+  position: relative;
+  overflow: hidden;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: 32px 36px;
+  padding: 28px 36px 84px; /* carril inferior para la hormiga */
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 24px;
+}
+
+/* Título propio del panel: no hereda el h1.hero-title gigante de la portada */
+.expo-hero-title {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+
+.expo-demo-badge {
+  display: inline-flex;
+  padding: 4px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.expo-demo-badge[hidden] {
+  display: none;
+}
+
+.expo-reset-link {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.expo-reset-link:hover,
+.expo-reset-link:focus-visible {
+  color: var(--text-primary);
+}
+
+/* Hormiga con moneda que cruza el borde inferior del panel: el gasto hormiga */
+.expo-hero-ant {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  pointer-events: none;
+  animation: expo-ant-walk 22s linear infinite;
+}
+
+.expo-hero-ant .ant-body {
+  fill: var(--text-secondary);
+}
+
+.expo-hero-ant .ant-legs line,
+.expo-hero-ant .ant-antenna {
+  stroke: var(--text-secondary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.expo-hero-ant .ant-coin circle {
+  fill: var(--gray-300);
+  stroke: var(--gray-500);
+  stroke-width: 5;
+}
+
+.expo-hero-ant .ant-coin text {
+  font-family: var(--font-sans, sans-serif);
+  font-weight: 800;
+  font-size: 34px;
+  fill: var(--gray-800);
+}
+
+.expo-hero-ant .ant-legs-b {
+  opacity: 0;
+}
+
+.expo-hero-ant .ant-legs-a {
+  animation: expo-ant-step 0.36s steps(1) infinite;
+}
+
+.expo-hero-ant .ant-legs-b {
+  animation: expo-ant-step 0.36s steps(1) infinite reverse;
+}
+
+@keyframes expo-ant-walk {
+  from { transform: translateX(-110px); }
+  to { transform: translateX(calc(100vw + 40px)); }
+}
+
+@keyframes expo-ant-step {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expo-hero-ant,
+  .expo-hero-ant .ant-legs-a,
+  .expo-hero-ant .ant-legs-b {
+    animation: none;
+  }
+  .expo-hero-ant {
+    left: auto;
+    right: 24px;
+  }
 }
 
 .hero-content {
