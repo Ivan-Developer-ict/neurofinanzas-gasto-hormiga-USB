@@ -24,6 +24,6 @@ node server.js  # Levanta el servidor local en http://localhost:3000
 
 ## Equipo y Créditos Oficiales
 
-- **Construcción Integral de la App / Web (todas las fases excepto investigación contable):** Iván Peña y Prof. José Harvey Sanabria Muñoz.
-- **Investigación y Dirección del Programa (Contaduría Pública):** Prof. Julio César Chamorro.
-- **Investigación y Exposición en el Stand:** Luisa Fernanda Rubiano Maldonado y Andrés Felipe Joya Vargas.
+- **Expositores e Investigación en el Stand:** Iván Peña · Luisa Fernanda Rubiano Maldonado · Andrés Felipe Joya Vargas.
+- **Construcción App/Web y Software:** Psicología del Consumidor · Pensamiento Contable · Contabilidad para Pymes.
+- **Dirección de Proyecto, Programa e Investigación:** Prof. José Harvey Sanabria Muñoz · Prof. Julio César Chamorro.

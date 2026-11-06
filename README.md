@@ -122,12 +122,9 @@ Para crear o actualizar las tablas en Supabase, ejecuta en el **SQL Editor** el 
   - **Prof. José Harvey Sanabria Muñoz**
   - **Prof. Julio César Chamorro**
 - **Construcción de App/Web y Desarrollo de Software:**
-  - **Iván Peña**
-  - **Prof. José Harvey Sanabria Muñoz**
-  - Asignaturas articuladas:
-    - Psicología del Consumidor
-    - Pensamiento Contable
-    - Contabilidad para Pymes
+  - Psicología del Consumidor
+  - Pensamiento Contable
+  - Contabilidad para Pymes
 - **Investigación y Exposición en el Stand:**
   - **Iván Peña**
   - **Luisa Fernanda Rubiano Maldonado**
