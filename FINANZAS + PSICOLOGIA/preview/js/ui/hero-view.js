@@ -118,7 +118,9 @@ export function initHeroView() {
     btnToggleMode.addEventListener('click', () => {
       isMobileSim = !isMobileSim;
       heroWrapper.classList.toggle('view-mobile-sim', isMobileSim);
-      btnToggleMode.textContent = isMobileSim ? 'Marco Hero: Móvil' : 'Marco Hero: Pantalla Completa';
+      // En el menú "Más" el botón lleva ícono y descripción: solo se cambia su etiqueta.
+      const modeLabel = btnToggleMode.querySelector('[data-label]') || btnToggleMode;
+      modeLabel.textContent = isMobileSim ? 'Marco Hero: Móvil' : 'Marco Hero: Pantalla Completa';
       btnToggleMode.classList.toggle('active', isMobileSim);
       setTimeout(resizeCanvas, 50);
     });
