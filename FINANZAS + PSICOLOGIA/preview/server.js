@@ -18,6 +18,7 @@ const MIME_TYPES = {
   '.sql': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
@@ -87,7 +88,7 @@ function isAllowedPublicStaticPath(reqPath) {
   if (normalized === '/favicon.svg' || normalized === '/favicon.ico') return true;
   if (/^\/css\/[a-zA-Z0-9._/-]+\.css$/.test(normalized)) return true;
   if (/^\/js\/[a-zA-Z0-9._/-]+\.js$/.test(normalized)) return true;
-  if (/^\/assets\/[a-zA-Z0-9._/-]+\.(png|jpg|jpeg|svg|pdf)$/i.test(normalized)) return true;
+  if (/^\/assets\/[a-zA-Z0-9._/-]+\.(png|jpg|jpeg|webp|svg|pdf)$/i.test(normalized)) return true;
   if (normalized === '/sql/postgresql_supabase_setup.sql') return true;
   return false;
 }
