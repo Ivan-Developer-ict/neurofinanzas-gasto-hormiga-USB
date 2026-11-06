@@ -34,6 +34,12 @@ describe('Identidad institucional USB', () => {
     assert.match(theme, /\.usb-mascot\s*{\s*filter:\s*none/);
   });
 
+  it('la página abre con la paleta institucional y ofrece el modo blanco y negro', () => {
+    const html = fs.readFileSync(path.join(PREVIEW_ROOT, 'index.html'), 'utf8');
+    assert.match(html, /<body class="theme-minds-official">/);
+    assert.ok(html.includes('Ver en blanco y negro (0% color)'));
+  });
+
   describe('Servidor', () => {
     let server;
     let baseUrl;

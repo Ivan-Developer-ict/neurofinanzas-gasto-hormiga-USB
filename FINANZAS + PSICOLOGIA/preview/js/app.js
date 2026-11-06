@@ -262,15 +262,34 @@ function setupAdminAuthModal() {
 }
 
 /**
- * Alternador Opt-In de Paleta Institucional Académica vs. 0% Saturación Acromática
+ * Paleta institucional USB (por defecto) vs. modo 100% acromático (0% saturación).
+ * La elección de cada visitante se recuerda en este navegador.
  */
+const THEME_STORAGE_KEY = 'nf_tema';
+
 function setupMindsThemeToggle() {
   const themeBtn = document.getElementById('btn-toggle-minds-theme');
-  if (!themeBtn) return;
 
+  const apply = (institutional) => {
+    document.body.classList.toggle('theme-minds-official', institutional);
+    if (themeBtn) {
+      themeBtn.textContent = institutional ? 'Ver en blanco y negro (0% color)' : 'Volver a la paleta institucional';
+    }
+  };
+
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch (_) {}
+  apply(saved !== 'gris');
+
+  if (!themeBtn) return;
   themeBtn.addEventListener('click', () => {
-    const enabled = document.body.classList.toggle('theme-minds-official');
-    themeBtn.textContent = enabled ? 'Volver a 0% Color' : 'Paleta Institucional';
+    const institutional = !document.body.classList.contains('theme-minds-official');
+    apply(institutional);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, institutional ? 'usb' : 'gris');
+    } catch (_) {}
   });
 }
 
