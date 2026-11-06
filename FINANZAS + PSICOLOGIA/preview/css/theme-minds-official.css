@@ -100,3 +100,40 @@ body.theme-minds-official .expo-demo-badge {
   border-color: #C46D4E;
   color: #F7F4F0;
 }
+
+/* Cuestionario QR (versión 2) en paleta institucional */
+body.theme-minds-official .nfq-progress-fill,
+body.theme-minds-official .nfq-bar > div {
+  background: #C46D4E;
+}
+
+body.theme-minds-official .nfq-scale-btn.selected,
+body.theme-minds-official .nfq-choice.selected {
+  background: #C46D4E;
+  border-color: #C46D4E;
+  color: #F7F4F0;
+}
+
+body.theme-minds-official .nfq-choice.selected small {
+  color: #F7F4F0;
+}
+
+body.theme-minds-official .nfq-scarcity {
+  background: #C46D4E;
+  color: #F7F4F0;
+}
+
+body.theme-minds-official .nfq-scarcity-dot {
+  background: #F7F4F0;
+}
+
+body.theme-minds-official .nfq-btn-primary {
+  background: #C46D4E;
+  border-color: #C46D4E;
+  color: #F7F4F0;
+}
+
+body.theme-minds-official .nfq-ant .ant-coin circle {
+  fill: #C46D4E;
+  stroke: #8E4A33;
+}

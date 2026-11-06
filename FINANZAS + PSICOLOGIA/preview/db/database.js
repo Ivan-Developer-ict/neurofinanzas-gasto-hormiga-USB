@@ -414,7 +414,14 @@ export class NeurofinanzasDatabase {
         incluir_en_analisis INTEGER NOT NULL DEFAULT 0,
         experimento_condicion TEXT DEFAULT NULL,
         experimento_intencion_compra INTEGER DEFAULT NULL,
-        sugerir_orientacion_bienestar INTEGER NOT NULL DEFAULT 0
+        sugerir_orientacion_bienestar INTEGER NOT NULL DEFAULT 0,
+
+        -- Versión 2 del instrumento (gasto total, ítems reescritos, chequeo del experimento)
+        version_instrumento INTEGER NOT NULL DEFAULT 1,
+        rango_ingreso TEXT DEFAULT NULL,
+        experimento_chequeo TEXT DEFAULT NULL,
+        experimento_chequeo_correcto INTEGER DEFAULT NULL,
+        veces_meta_anual REAL DEFAULT NULL
       );
 
       CREATE INDEX IF NOT EXISTS idx_local_nf_cat ON participantes_neurofinanzas (categoria_gasto_hormiga);
@@ -515,7 +522,12 @@ export class NeurofinanzasDatabase {
       ['incluir_en_analisis', 'INTEGER NOT NULL DEFAULT 0'],
       ['experimento_condicion', 'TEXT DEFAULT NULL'],
       ['experimento_intencion_compra', 'INTEGER DEFAULT NULL'],
-      ['sugerir_orientacion_bienestar', 'INTEGER NOT NULL DEFAULT 0']
+      ['sugerir_orientacion_bienestar', 'INTEGER NOT NULL DEFAULT 0'],
+      ['version_instrumento', 'INTEGER NOT NULL DEFAULT 1'],
+      ['rango_ingreso', 'TEXT DEFAULT NULL'],
+      ['experimento_chequeo', 'TEXT DEFAULT NULL'],
+      ['experimento_chequeo_correcto', 'INTEGER DEFAULT NULL'],
+      ['veces_meta_anual', 'REAL DEFAULT NULL']
     ];
     for (const [name, type] of newColumns) {
       if (!existing.has(name)) {
@@ -901,7 +913,8 @@ export class NeurofinanzasDatabase {
         impulso_limbico_score, regulacion_prefrontal_score,
         estrategia_autocontrol, meta_personal_tipo, meta_personal_monto_cop, meses_retraso_meta,
         reflexion_posgasto, categoria_tematica, candidato_fase_cualitativa, perfil_neurofinanciero,
-        es_estudiante_pregrado, cumple_criterios_inclusion, item_atencion_1, item_atencion_2, paso_control_atencion, incluir_en_analisis, experimento_condicion, experimento_intencion_compra, sugerir_orientacion_bienestar
+        es_estudiante_pregrado, cumple_criterios_inclusion, item_atencion_1, item_atencion_2, paso_control_atencion, incluir_en_analisis, experimento_condicion, experimento_intencion_compra, sugerir_orientacion_bienestar,
+        version_instrumento, rango_ingreso, experimento_chequeo, experimento_chequeo_correcto, veces_meta_anual
       ) VALUES (
         ?, ?, 0, ?,
         ?, ?, ?, ?, ?,
@@ -915,7 +928,8 @@ export class NeurofinanzasDatabase {
         ?, ?,
         ?, ?, ?, ?,
         ?, ?, ?, ?,
-        ?, ?, ?, ?, ?, ?, ?, ?, ?
+        ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?
       )
       ON CONFLICT(session_uuid) DO NOTHING
     `);
@@ -973,7 +987,12 @@ export class NeurofinanzasDatabase {
       ev.incluir_en_analisis ? 1 : 0,
       ev.experimento_condicion,
       ev.experimento_intencion_compra,
-      ev.sugerir_orientacion_bienestar ? 1 : 0
+      ev.sugerir_orientacion_bienestar ? 1 : 0,
+      ev.version_instrumento,
+      ev.rango_ingreso,
+      ev.experimento_chequeo,
+      ev.experimento_chequeo_correcto === null || ev.experimento_chequeo_correcto === undefined ? null : (ev.experimento_chequeo_correcto ? 1 : 0),
+      ev.veces_meta_anual
     );
 
     let pgSyncResult = { synced: false, reason: 'local_only' };
@@ -1420,7 +1439,7 @@ export class NeurofinanzasDatabase {
     }
   }
 
-  formatRowForPostgres(row, { includeQualityCols = true } = {}) {
+  formatRowForPostgres(row, { includeQualityCols = true, includeV2Cols = true } = {}) {
     const base = {
       session_uuid: row.session_uuid,
       es_semilla: Boolean(row.es_semilla),
@@ -1478,8 +1497,38 @@ export class NeurofinanzasDatabase {
       incluir_en_analisis: Boolean(row.incluir_en_analisis),
       experimento_condicion: row.experimento_condicion || null,
       experimento_intencion_compra: row.experimento_intencion_compra == null ? null : Number(row.experimento_intencion_compra),
-      sugerir_orientacion_bienestar: Boolean(row.sugerir_orientacion_bienestar)
+      sugerir_orientacion_bienestar: Boolean(row.sugerir_orientacion_bienestar),
+      ...(includeV2Cols ? {
+        version_instrumento: Number(row.version_instrumento || 1),
+        rango_ingreso: row.rango_ingreso || null,
+        experimento_chequeo: row.experimento_chequeo || null,
+        experimento_chequeo_correcto: row.experimento_chequeo_correcto == null ? null : Boolean(row.experimento_chequeo_correcto),
+        veces_meta_anual: row.veces_meta_anual == null ? null : Number(row.veces_meta_anual)
+      } : {})
     };
+  }
+
+  /**
+   * Envía filas a Supabase probando primero el esquema completo; si la tabla remota aún no tiene
+   * las columnas de la versión 2 (o de calidad), reintenta con menos columnas en vez de fallar.
+   */
+  async postParticipantsWithFallback(cfg, headers, rows) {
+    const url = `${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`;
+    const tiers = [
+      { includeQualityCols: true, includeV2Cols: true },
+      { includeQualityCols: true, includeV2Cols: false },
+      { includeQualityCols: false, includeV2Cols: false }
+    ];
+    let res = null;
+    for (const tier of tiers) {
+      res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(rows.map(r => this.formatRowForPostgres(r, tier)))
+      });
+      if (res.ok || res.status !== 400) break;
+    }
+    return res;
   }
 
   formatExpenseForPostgres(row) {
@@ -1520,20 +1569,7 @@ export class NeurofinanzasDatabase {
         Authorization: `Bearer ${cfg.supabaseAnonKey}`,
         Prefer: 'resolution=ignore-duplicates,return=minimal'
       };
-      const payload = [this.formatRowForPostgres(row, { includeQualityCols: true })];
-      let res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok && res.status === 400) {
-        const legacyPayload = [this.formatRowForPostgres(row, { includeQualityCols: false })];
-        res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(legacyPayload)
-        });
-      }
+      const res = await this.postParticipantsWithFallback(cfg, headers, [row]);
       if (res.ok) {
         this.db.prepare('UPDATE participantes_neurofinanzas SET sincronizado_pg = 1 WHERE session_uuid = ?').run(row.session_uuid);
         return { synced: true };
@@ -1591,20 +1627,7 @@ export class NeurofinanzasDatabase {
           Authorization: `Bearer ${cfg.supabaseAnonKey}`,
           Prefer: 'resolution=ignore-duplicates,return=minimal'
         };
-        const payload = pending.map(r => this.formatRowForPostgres(r, { includeQualityCols: true }));
-        let res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok && res.status === 400) {
-          const legacyPayload = pending.map(r => this.formatRowForPostgres(r, { includeQualityCols: false }));
-          res = await fetch(`${cfg.supabaseUrl}/rest/v1/participantes_neurofinanzas?on_conflict=session_uuid`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(legacyPayload)
-          });
-        }
+        const res = await this.postParticipantsWithFallback(cfg, headers, pending);
         if (!res.ok) {
           return { ok: false, syncedCount: 0, message: `Error Supabase HTTP ${res.status}` };
         }
@@ -1717,7 +1740,8 @@ export class NeurofinanzasDatabase {
       `impulso_limbico_score, regulacion_prefrontal_score, estrategia_autocontrol, meta_personal_tipo, meta_personal_monto_cop, meses_retraso_meta, ` +
       `reflexion_posgasto, categoria_tematica, candidato_fase_cualitativa, perfil_neurofinanciero, ` +
       `es_estudiante_pregrado, cumple_criterios_inclusion, item_atencion_1, item_atencion_2, paso_control_atencion, ` +
-      `incluir_en_analisis, experimento_condicion, experimento_intencion_compra, sugerir_orientacion_bienestar` +
+      `incluir_en_analisis, experimento_condicion, experimento_intencion_compra, sugerir_orientacion_bienestar, ` +
+      `version_instrumento, rango_ingreso, experimento_chequeo, experimento_chequeo_correcto, veces_meta_anual` +
       `) VALUES (` +
       `${esc(r.session_uuid)}, ${boolPg(r.es_semilla)}, ${boolPg(r.consentimiento_aceptado)}, ${esc(r.facultad)}, ${esc(r.semestre)}, ${esc(r.rango_edad)}, ${esc(r.fuente_ingreso)}, ${Number(r.ingreso_mensual_cop)}, ` +
       `${esc(r.categoria_gasto_hormiga)}, ${Number(r.gasto_unitario_cop)}, ${Number(r.frecuencia_semanal)}, ${Number(r.fuga_mensual_estimada_cop)}, ${Number(r.fuga_anual_estimada_cop)}, ` +
@@ -1728,7 +1752,9 @@ export class NeurofinanzasDatabase {
       `${Number(r.impulso_limbico_score)}, ${Number(r.regulacion_prefrontal_score)}, ${esc(r.estrategia_autocontrol)}, ${esc(r.meta_personal_tipo)}, ${Number(r.meta_personal_monto_cop)}, ${Number(r.meses_retraso_meta)}, ` +
       `${esc(r.reflexion_posgasto)}, ${esc(r.categoria_tematica)}, ${boolPg(r.candidato_fase_cualitativa)}, ${esc(r.perfil_neurofinanciero)}, ` +
       `${boolPg(r.es_estudiante_pregrado)}, ${boolPg(r.cumple_criterios_inclusion)}, ${intOrNull(r.item_atencion_1)}, ${intOrNull(r.item_atencion_2)}, ${boolPg(r.paso_control_atencion)}, ` +
-      `${boolPg(r.incluir_en_analisis)}, ${r.experimento_condicion ? esc(r.experimento_condicion) : 'NULL'}, ${intOrNull(r.experimento_intencion_compra)}, ${boolPg(r.sugerir_orientacion_bienestar)}` +
+      `${boolPg(r.incluir_en_analisis)}, ${r.experimento_condicion ? esc(r.experimento_condicion) : 'NULL'}, ${intOrNull(r.experimento_intencion_compra)}, ${boolPg(r.sugerir_orientacion_bienestar)}, ` +
+      `${Number(r.version_instrumento || 1)}, ${r.rango_ingreso ? esc(r.rango_ingreso) : 'NULL'}, ${r.experimento_chequeo ? esc(r.experimento_chequeo) : 'NULL'}, ` +
+      `${r.experimento_chequeo_correcto == null ? 'NULL' : boolPg(r.experimento_chequeo_correcto)}, ${r.veces_meta_anual == null ? 'NULL' : Number(r.veces_meta_anual)}` +
       `) ON CONFLICT (session_uuid) DO NOTHING;`
     ));
 

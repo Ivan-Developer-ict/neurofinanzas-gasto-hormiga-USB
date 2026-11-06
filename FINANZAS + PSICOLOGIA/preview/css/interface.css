@@ -321,3 +321,13 @@ footer.hero-dock {
     right: 0;
   }
 }
+
+/* Subtítulo de la barra: versión corta en pantallas angostas */
+.brand-subtitle-short {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .brand-subtitle-long { display: none; }
+  .brand-subtitle-short { display: inline; }
+}

@@ -261,6 +261,11 @@ export function createServer(customDb = null) {
             sendJson(res, 400, { ok: false, error: 'Se requiere aceptar el consentimiento informado (Ley 1581 de 2012 / Ley 1090 de 2006).' });
             return;
           }
+          // Los datos de menores de edad requieren autorización de sus representantes (Ley 1581 de 2012, art. 7): no se almacenan.
+          if (body.rango_edad === 'Menos de 18') {
+            sendJson(res, 400, { ok: false, error: 'Este cuestionario es para personas de 18 años o más. No se guardaron datos.' });
+            return;
+          }
           const result = await mindsDb.insertSubmission(body);
           sendJson(res, 201, {
             ok: true,

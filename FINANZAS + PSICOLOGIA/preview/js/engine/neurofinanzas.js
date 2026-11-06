@@ -123,7 +123,11 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
     80
   );
   const gastoUnitario = Math.min(2000000, Math.max(500, parseInt(raw.gasto_unitario_cop, 10) || 7500));
-  const frecuenciaSemanal = clampInt(raw.frecuencia_semanal, 1, 25, 4);
+  // Versión del instrumento: 1 = expo original; 2 = gasto total semanal, ítems reescritos y chequeo del experimento
+  const versionInstrumento = clampInt(raw.version_instrumento, 1, 9, 1);
+  // En la versión 2 la frecuencia es el total de compras pequeñas de la semana (todas las categorías)
+  const frecuenciaSemanal = clampInt(raw.frecuencia_semanal, 1, versionInstrumento >= 2 ? 60 : 25, 4);
+  const rangoIngreso = sanitizeText(raw.rango_ingreso, '', 40) || null;
 
   const fugaMensual = Math.round(gastoUnitario * frecuenciaSemanal * 4.33);
   const fugaAnual = Math.round(gastoUnitario * frecuenciaSemanal * 52);
@@ -156,7 +160,12 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
     proporcionPresupuestoPct >= 10;
 
   // --- Objetivo 2A: Escala de Sesgos Cognitivos Financieros (Likert 1..5) ---
-  const sesgoGratificacion = clampInt(raw.sesgo_gratificacion_inmediata, 1, 5, 3);
+  // En la versión 2 este ítem está redactado en sentido inverso ("prefiero guardar...") y se recodifica 6 - x,
+  // para que en todas las columnas de sesgo un valor alto signifique más sesgo.
+  const itemGratificacionInverso = clampInt(raw.item_gratificacion_inverso, 1, 5, null);
+  const sesgoGratificacion = versionInstrumento >= 2 && itemGratificacionInverso !== null
+    ? 6 - itemGratificacionInverso
+    : clampInt(raw.sesgo_gratificacion_inmediata, 1, 5, 3);
   const sesgoPresente = clampInt(raw.sesgo_presente, 1, 5, 3);
   const sesgoSocial = clampInt(raw.sesgo_aprobacion_social, 1, 5, 3);
   const mediaSesgos = (sesgoGratificacion + sesgoPresente + sesgoSocial) / 3;
@@ -197,6 +206,8 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
   const metaTipo = sanitizeText(raw.meta_personal_tipo, 'Fondo de tranquilidad / Ahorro', 80);
   const metaMonto = Math.min(100000000, Math.max(100000, parseInt(raw.meta_personal_monto_cop, 10) || 1200000));
   const mesesRetrasoMeta = Number((fugaAnual / Math.max(1, metaMonto / 12)).toFixed(1));
+  // Lectura más clara para el participante: cuántas veces cabe la meta en el gasto hormiga de un año
+  const vecesMetaAnual = Number((fugaAnual / Math.max(1, metaMonto)).toFixed(2));
   const reflexionPosgasto = sanitizeText(raw.reflexion_posgasto, '', 500);
   const categoriaTematica = inferQualitativeTheme(reflexionPosgasto, emocionDetonante);
 
@@ -236,6 +247,14 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
   const experimentoIntencionCompra = experimentoCondicion
     ? clampInt(raw.experimento_intencion_compra, 1, 7, null)
     : null;
+  // Chequeo de manipulación (al final del cuestionario): ¿la persona notó el mensaje de escasez?
+  const experimentoChequeo = ['vio_mensaje', 'sin_mensaje', 'no_recuerda'].includes(raw.experimento_chequeo)
+    ? raw.experimento_chequeo
+    : null;
+  const experimentoChequeoCorrecto = experimentoCondicion && experimentoChequeo
+    ? (experimentoCondicion === 'escasez' && experimentoChequeo === 'vio_mensaje') ||
+      (experimentoCondicion === 'control' && experimentoChequeo === 'sin_mensaje')
+    : null;
 
   // Orientación (no diagnóstico): alto estrés financiero junto con ansiedad o estrés al comprar.
   const sugerirOrientacionBienestar =
@@ -255,6 +274,12 @@ export function evaluateNeurofinanzasSubmission(raw = {}) {
     experimento_condicion: experimentoCondicion,
     experimento_intencion_compra: experimentoIntencionCompra,
     sugerir_orientacion_bienestar: sugerirOrientacionBienestar,
+    version_instrumento: versionInstrumento,
+    rango_ingreso: rangoIngreso,
+    experimento_chequeo: experimentoChequeo,
+    experimento_chequeo_correcto: experimentoChequeoCorrecto,
+    veces_meta_anual: vecesMetaAnual,
+    es_menor_de_edad: rangoEdad === 'Menos de 18',
 
     facultad,
     semestre,
