@@ -634,7 +634,7 @@ function renderExpoShell(container) {
         <div class="stand-panel-box">
           <div>
             <h3 class="stand-panel-title">Microexperimento Entre Sujetos: Condición Control vs. Condición Escasez/Urgencia</h3>
-            <p class="stand-panel-sub">Comparación de intención de compra (escala 1 a 7) ante un mismo producto ($ 12.000 COP) sin aviso vs. con aviso "Solo hoy · quedan 3 unidades"</p>
+            <p class="stand-panel-sub">Comparación de intención de compra (escala 1 a 7) ante un mismo producto (café + croissant, $ 9.500 COP) sin aviso vs. con aviso "Solo hoy · quedan 3 unidades"</p>
           </div>
           <div id="stnd-experiment-svg-mount"></div>
         </div>

@@ -92,6 +92,17 @@ ALTER TABLE public.participantes_neurofinanzas
 
 CREATE INDEX IF NOT EXISTS idx_nf_incluir ON public.participantes_neurofinanzas (incluir_en_analisis);
 
+-- Versión 2 del instrumento: gasto total semanal, ítems reescritos sin nombre de constructo,
+-- rango de ingreso y chequeo de manipulación del microexperimento.
+ALTER TABLE public.participantes_neurofinanzas
+  ADD COLUMN IF NOT EXISTS version_instrumento SMALLINT NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS rango_ingreso TEXT,
+  ADD COLUMN IF NOT EXISTS experimento_chequeo TEXT CHECK (experimento_chequeo IN ('vio_mensaje', 'sin_mensaje', 'no_recuerda')),
+  ADD COLUMN IF NOT EXISTS experimento_chequeo_correcto BOOLEAN,
+  ADD COLUMN IF NOT EXISTS veces_meta_anual NUMERIC(6,2);
+
+CREATE INDEX IF NOT EXISTS idx_nf_version ON public.participantes_neurofinanzas (version_instrumento);
+
 -- ----------------------------------------------------------------------------
 -- TABLA 2: REGISTROS DE LA APP NO PUNITIVA (public.gastos_app_no_punitiva)
 -- ----------------------------------------------------------------------------

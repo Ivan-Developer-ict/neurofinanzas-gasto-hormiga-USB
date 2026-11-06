@@ -2,124 +2,127 @@ import { evaluateNeurofinanzasSubmission } from '../engine/neurofinanzas.js';
 import { escapeHtml, formatCOP } from './charts.js';
 
 /**
- * Controlador Móvil QR — "Neurofinanzas del gasto hormiga: cómo las compras
- * impulsivas influyen en el bienestar de las finanzas personales"
- * Programa de Contaduría Pública — Universidad de San Buenaventura Bogotá
+ * Cuestionario QR del stand — versión 2 del instrumento
+ * "Neurofinanzas del gasto hormiga" · Contaduría Pública + Psicología del Consumidor · USB Bogotá
  *
- * Aplica desde el celular (~2 min) los 3 instrumentos de la Metodología Mixta
- * Explicativa Secuencial + exploración cualitativa, guarda en SQL / PostgreSQL
- * y entrega retroalimentación neurofinanciera no punitiva.
+ * Cambios de medición respecto a la versión 1 (se guarda version_instrumento = 2):
+ * - Gasto hormiga TOTAL de la semana (todas las categorías), no solo la categoría principal.
+ * - Ítems con una sola idea, sin el nombre del constructo a la vista y con escala de acuerdo
+ *   de 5 puntos rotulada (ítem de gratificación en sentido inverso, recodificado en el motor).
+ * - Ingreso por rangos, meta con monto editable, chequeo de manipulación del microexperimento.
+ * - Menores de 18 años: se agradece y no se guarda ningún dato (Ley 1581 de 2012).
  */
 
-const HORMIGA_CATEGORIES = [
-  'Snacks / Comida rápida',
-  'Café / Bebidas',
-  'Transporte / Apps movilidad',
-  'Suscripciones digitales',
-  'Compras online / Microcompras',
-  'Papelería / Campus'
+const INSTRUMENT_VERSION = 2;
+
+const AGREE_LABELS = [
+  'Totalmente en desacuerdo',
+  'En desacuerdo',
+  'Ni de acuerdo ni en desacuerdo',
+  'De acuerdo',
+  'Totalmente de acuerdo'
 ];
 
+const ICONS = {
+  snacks: '<path d="M6 10h12l-1.5 9a2 2 0 0 1-2 1.7H9.5a2 2 0 0 1-2-1.7z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/>',
+  transporte: '<rect x="4" y="4" width="16" height="12" rx="3"/><path d="M4 11h16M8 20l-1-4M16 20l1-4"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/>',
+  suscripciones: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/>',
+  online: '<path d="M4 5h2l2.2 10h9.6L20 8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  papeleria: '<path d="M14 3l7 7-11 11H3v-7z"/><path d="M12 5l7 7"/>'
+};
+
+const HORMIGA_CATEGORIES = [
+  { v: 'Snacks / Comida rápida', label: 'Snacks y comida rápida', icon: 'snacks' },
+  { v: 'Café / Bebidas', label: 'Café y bebidas', icon: 'cafe' },
+  { v: 'Transporte / Apps movilidad', label: 'Transporte y apps de movilidad', icon: 'transporte' },
+  { v: 'Suscripciones digitales', label: 'Suscripciones digitales', icon: 'suscripciones' },
+  { v: 'Compras online / Microcompras', label: 'Compras online pequeñas', icon: 'online' },
+  { v: 'Papelería / Campus', label: 'Papelería y campus', icon: 'papeleria' }
+];
+
+// Los valores (id) se mantienen iguales a la versión 1 para no romper el mapeo afectivo ni el panel
 const EMOTION_TRIGGERS = [
-  { id: 'Recompensa / Disfrute', label: 'Recompensa / Válvula de disfrute' },
-  { id: 'Estrés / Cortisol académico', label: 'Estrés / Carga académica' },
-  { id: 'Ansiedad / Preocupación', label: 'Ansiedad / Preocupación' },
-  { id: 'Tristeza / Bajón', label: 'Tristeza / Bajón anímico' },
-  { id: 'Aburrimiento / Rutina', label: 'Aburrimiento / Huecos de clase' },
-  { id: 'Presión / Parche social', label: 'Aprobación / Parche social' }
+  { v: 'Recompensa / Disfrute', label: 'Ganas de darme un gusto' },
+  { v: 'Estrés / Cortisol académico', label: 'Estrés por la carga académica' },
+  { v: 'Ansiedad / Preocupación', label: 'Ansiedad o preocupación' },
+  { v: 'Tristeza / Bajón', label: 'Tristeza o bajón' },
+  { v: 'Aburrimiento / Rutina', label: 'Aburrimiento entre clases' },
+  { v: 'Presión / Parche social', label: 'Estar con amigos o en un plan' }
+];
+
+// Rangos de ingreso: se muestran todos por igual (sin anclas) y el cálculo usa el punto medio
+const INCOME_RANGES = [
+  { v: 'menos_400k', label: 'Menos de $400.000', mid: 300000 },
+  { v: '400k_700k', label: '$400.000 a $700.000', mid: 550000 },
+  { v: '700k_1m', label: '$700.000 a $1.000.000', mid: 850000 },
+  { v: '1m_1_5m', label: '$1.000.000 a $1.500.000', mid: 1250000 },
+  { v: 'mas_1_5m', label: 'Más de $1.500.000', mid: 1800000 }
 ];
 
 const PERSONAL_GOALS = [
-  { id: 'Fondo de tranquilidad / Ahorro', label: 'Fondo de tranquilidad / Ahorro', defaultAmount: 1400000 },
-  { id: 'Viaje académico / Vacaciones', label: 'Viaje académico / Vacaciones', defaultAmount: 1500000 },
-  { id: 'Tecnología / Laptop', label: 'Laptop / Equipo de estudio', defaultAmount: 2200000 },
-  { id: 'Matrícula / Semestre', label: 'Matrícula / Semestre', defaultAmount: 2500000 },
-  { id: 'Ropa / Bienestar personal', label: 'Ropa / Bienestar personal', defaultAmount: 800000 }
+  { v: 'Fondo de tranquilidad / Ahorro', label: 'Ahorro para imprevistos', suggested: 1400000 },
+  { v: 'Viaje académico / Vacaciones', label: 'Viaje o vacaciones', suggested: 1500000 },
+  { v: 'Tecnología / Laptop', label: 'Computador o equipo de estudio', suggested: 2200000 },
+  { v: 'Matrícula / Semestre', label: 'Matrícula o semestre', suggested: 2500000 },
+  { v: 'Ropa / Bienestar personal', label: 'Ropa o bienestar personal', suggested: 800000 }
 ];
 
 const AUTOCONTROL_STRATEGIES = [
-  'Ninguna / Evito mirar el saldo',
-  'Presupuesto mental aproximado',
-  'Bolsillos separados por ingreso',
-  'Fricción / Pausa antes de comprar',
-  'Efectivo / Tope semanal fijo'
+  { v: 'Ninguna / Evito mirar el saldo', label: 'Ninguna, prefiero no mirar el saldo' },
+  { v: 'Presupuesto mental aproximado', label: 'Llevo la cuenta más o menos en la cabeza' },
+  { v: 'Bolsillos separados por ingreso', label: 'Separo el dinero en bolsillos o cuentas' },
+  { v: 'Fricción / Pausa antes de comprar', label: 'Me doy una pausa antes de comprar' },
+  { v: 'Efectivo / Tope semanal fijo', label: 'Uso efectivo o un tope fijo por semana' }
 ];
 
-const BRAND_LOGO_SVG = `
-  <svg class="brand-logo-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <rect x="2" y="2" width="20" height="20" rx="3"/>
-    <path d="M6 16V10M10 16V8M14 16V12M18 16V7"/>
-    <circle cx="18" cy="7" r="1.5" fill="currentColor"/>
-  </svg>
-`;
+const STEPS = ['Perfil', 'Hábitos', 'Hábitos y emociones', 'Bienestar'];
 
-/**
- * Todas las respuestas arrancan vacías (null / ''): un valor marcado de antemano
- * ancla la respuesta y contamina la medición. El consentimiento también debe ser
- * una acción activa del participante.
- */
 function createInitialDraft() {
   return {
     step: 0,
+    version_instrumento: INSTRUMENT_VERSION,
     consentimiento_aceptado: false,
     es_estudiante_pregrado: null,
     facultad: '',
     semestre: '',
     rango_edad: '',
     fuente_ingreso: '',
+    rango_ingreso: null,
     ingreso_mensual_cop: null,
 
     // Microexperimento entre sujetos: asignación aleatoria 50/50 al crear cada participante
     experimento_condicion: Math.random() < 0.5 ? 'control' : 'escasez',
     experimento_intencion_compra: null,
+    experimento_chequeo: null,
 
-    // Instrumento 1: Hábitos de Gasto Hormiga
     categoria_gasto_hormiga: null,
-    gasto_unitario_cop: null,
-    frecuencia_semanal: null,
     percepcion_impacto: null,
+    frecuencia_semanal: null,
+    gasto_unitario_cop: null,
 
-    // Instrumento 2: Sesgos Cognitivos + Factores Emocionales (Likert 1..5)
-    sesgo_gratificacion_inmediata: null,
+    item_gratificacion_inverso: null,
     sesgo_presente: null,
     sesgo_aprobacion_social: null,
     item_atencion_1: null,
+    emocion_detonante: null,
     gatillo_estres: null,
     gatillo_ansiedad: null,
     gatillo_recompensa: null,
-    emocion_detonante: null,
 
-    // Instrumento 3: Bienestar Financiero Percibido (Likert 1..5) + Cualitativo
     bf_estres_financiero: null,
     bf_tranquilidad: null,
     bf_capacidad_ahorro: null,
     bf_planificacion_futura: null,
     item_atencion_2: null,
-    estrategia_autocontrol: '',
-    meta_personal_tipo: '',
+    estrategia_autocontrol: null,
+    meta_personal_tipo: null,
     meta_personal_monto_cop: null,
     reflexion_posgasto: '',
 
     lastResult: null,
     dbStatusText: ''
   };
-}
-
-function isAnswered(val) {
-  return val !== null && val !== undefined && val !== '';
-}
-
-/** Devuelve true si todo está respondido; si no, avisa qué falta. */
-function requireAnswers(checks) {
-  const missing = checks.filter(([val]) => !isAnswered(val)).map(([, label]) => label);
-  if (missing.length === 0) return true;
-  alert(`Para continuar, responde: \n\n- ${missing.join('\n- ')}`);
-  return false;
-}
-
-function selectOptions(values, current, placeholder = 'Selecciona…') {
-  return `<option value="" ${isAnswered(current) ? '' : 'selected'} disabled>${placeholder}</option>` +
-    values.map(v => `<option value="${escapeHtml(v)}" ${current === v ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('');
 }
 
 let draft = createInitialDraft();
@@ -130,732 +133,587 @@ export function initStandMobileView(options = {}) {
   renderStandStep(mount, options);
 }
 
-function renderStepper(currentStep) {
-  const labels = ['Perfil', 'Hábitos', 'Sesgos', 'Bienestar'];
+// ─────────────────────────────────────────────────────────── Piezas de interfaz
+
+const isAnswered = (val) => val !== null && val !== undefined && val !== '';
+
+const icon = (name, size = 20) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+const ANT_SVG = `
+  <svg class="nfq-ant" viewBox="0 -26 200 156" width="58" height="45" aria-hidden="true">
+    <g class="ant-legs ant-legs-a"><line x1="48" y1="62" x2="36" y2="96"/><line x1="92" y1="62" x2="104" y2="96"/><line x1="70" y1="62" x2="70" y2="98"/></g>
+    <g class="ant-legs ant-legs-b"><line x1="48" y1="62" x2="60" y2="96"/><line x1="92" y1="62" x2="80" y2="96"/><line x1="70" y1="62" x2="58" y2="98"/></g>
+    <ellipse class="ant-body" cx="42" cy="58" rx="30" ry="22"/>
+    <ellipse class="ant-body" cx="92" cy="58" rx="20" ry="16"/>
+    <circle class="ant-body" cx="132" cy="52" r="18"/>
+    <path class="ant-antenna" d="M140 38 Q 156 14 170 18"/>
+    <path class="ant-antenna" d="M134 36 Q 146 8 158 6"/>
+    <g class="ant-coin" transform="translate(70 6)"><circle r="28"/><text text-anchor="middle" dy="12">$</text></g>
+  </svg>`;
+
+function shell(stepIndex, heading, lead, body, nav) {
+  const pct = Math.round(((stepIndex + 1) / STEPS.length) * 100);
   return `
-    <div class="stand-stepper">
-      ${labels.map((lbl, idx) => {
-        const cls = idx < currentStep ? 'done' : (idx === currentStep ? 'active' : '');
-        return `<div class="stand-step-pill ${cls}">${idx + 1}. ${lbl}</div>`;
-      }).join('')}
-    </div>
-  `;
+    <div class="nfq-card nfq-enter">
+      <header class="nfq-head">
+        <div class="nfq-brand">
+          <span class="nfq-brand-name">Neurofinanzas · Gasto hormiga</span>
+          <span class="nfq-brand-sub">Contaduría Pública + Psicología del Consumidor · USB</span>
+        </div>
+        <span class="nfq-time">≈ 4 min</span>
+      </header>
+
+      <div class="nfq-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS.length}" aria-valuenow="${stepIndex + 1}" aria-label="Paso ${stepIndex + 1} de ${STEPS.length}">
+        <div class="nfq-progress-track"><div class="nfq-progress-fill" style="width: ${pct}%"></div></div>
+        <div class="nfq-progress-labels">
+          ${STEPS.map((s, i) => `<span class="${i < stepIndex ? 'done' : i === stepIndex ? 'active' : ''}">${i + 1}. ${s}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="nfq-intro">
+        <h2 class="nfq-title">${heading}</h2>
+        ${lead ? `<p class="nfq-lead">${lead}</p>` : ''}
+      </div>
+
+      <div class="nfq-body">${body}</div>
+
+      <div class="nfq-error" role="alert" hidden></div>
+      <div class="nfq-nav">${nav}</div>
+    </div>`;
 }
 
-function renderLikertRow(field, title, subtitle, currentVal, points = 5, minLabel = 'Nada / Nunca', maxLabel = 'Totalmente / Siempre') {
-  const values = Array.from({ length: points }, (_, i) => i + 1);
+function question(field, num, text, inner, hint = '') {
   return `
-    <div class="stand-q-block" style="padding: 11px 12px;">
-      <div class="stand-q-title" style="margin-bottom: 2px;">${escapeHtml(title)}</div>
-      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">${escapeHtml(subtitle)}</div>
-      <div style="display: grid; grid-template-columns: repeat(${points}, 1fr); gap: 6px;" data-likert-field="${escapeHtml(field)}">
-        ${values.map(num => `
-          <button type="button" class="stand-choice-btn ${Number(currentVal) === num ? 'selected' : ''}" data-likert-val="${num}" style="text-align: center; padding: 8px 4px; font-family: var(--font-mono); font-weight: 700;">
-            ${num}
-          </button>
-        `).join('')}
+    <section class="nfq-q" data-q="${field}">
+      <div class="nfq-q-head">
+        ${num ? `<span class="nfq-q-num">${String(num).padStart(2, '0')}</span>` : ''}
+        <div>
+          <h3 class="nfq-q-text">${text}</h3>
+          ${hint ? `<p class="nfq-q-hint">${hint}</p>` : ''}
+        </div>
       </div>
-      <div style="display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--text-muted); margin-top: 4px;">
-        <span>1 · ${escapeHtml(minLabel)}</span>
-        <span>${points} · ${escapeHtml(maxLabel)}</span>
-      </div>
-    </div>
-  `;
+      ${inner}
+    </section>`;
 }
 
-/** Escenario de compra del microexperimento: idéntico salvo el mensaje de escasez/urgencia. */
-function renderExperimentScenario(condition) {
-  const scarcityBadge = condition === 'escasez'
-    ? `<div class="badge mono" style="display: inline-block; margin-top: 8px;">SOLO HOY · QUEDAN 3 UNIDADES</div>`
-    : '';
+function agreeScale(field, value, labels = AGREE_LABELS) {
+  const selected = isAnswered(value) ? labels[value - 1] : '';
   return `
-    <div class="stand-q-block">
-      <div class="stand-q-title">Imagina que estás entre clases y pasas por la cafetería. Ves esto:</div>
-      <div style="border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; text-align: center; margin-top: 6px;">
-        <div style="font-size: 0.95rem; font-weight: 700;">Café + croissant</div>
-        <div class="mono" style="font-size: 1.1rem; font-weight: 800; margin-top: 4px;">${formatCOP(9500)}</div>
-        ${scarcityBadge}
-      </div>
+    <div class="nfq-scale" role="radiogroup" data-likert-field="${field}" aria-label="Escala de acuerdo de 1 a 5">
+      ${labels.map((lbl, i) => `
+        <button type="button" class="nfq-scale-btn ${Number(value) === i + 1 ? 'selected' : ''}" data-likert-val="${i + 1}" role="radio" aria-checked="${Number(value) === i + 1}" aria-label="${i + 1}: ${lbl}">
+          <span class="nfq-scale-num">${i + 1}</span>
+        </button>`).join('')}
     </div>
-  `;
+    <div class="nfq-scale-ends"><span>${labels[0]}</span><span>${labels[labels.length - 1]}</span></div>
+    <div class="nfq-scale-picked" data-likert-label="${field}" aria-live="polite">${selected ? `Elegiste: <b>${escapeHtml(selected)}</b>` : ''}</div>`;
 }
 
-function bindLikertControls(mount) {
+function numberScale(field, value, points, minLabel, maxLabel) {
+  return `
+    <div class="nfq-scale nfq-scale-${points}" role="radiogroup" data-likert-field="${field}" aria-label="Escala de 1 a ${points}">
+      ${Array.from({ length: points }, (_, i) => `
+        <button type="button" class="nfq-scale-btn ${Number(value) === i + 1 ? 'selected' : ''}" data-likert-val="${i + 1}" role="radio" aria-checked="${Number(value) === i + 1}" aria-label="${i + 1} de ${points}">
+          <span class="nfq-scale-num">${i + 1}</span>
+        </button>`).join('')}
+    </div>
+    <div class="nfq-scale-ends"><span>${minLabel}</span><span>${maxLabel}</span></div>`;
+}
+
+function choices(field, opts, value, { cols = 1, withIcons = false } = {}) {
+  return `
+    <div class="nfq-choices nfq-cols-${cols}" role="radiogroup" data-choice-field="${field}">
+      ${opts.map(o => `
+        <button type="button" class="nfq-choice ${value === o.v ? 'selected' : ''}" data-choice-val="${escapeHtml(o.v)}" role="radio" aria-checked="${value === o.v}">
+          ${withIcons && o.icon ? `<span class="nfq-choice-icon">${icon(o.icon)}</span>` : '<span class="nfq-choice-dot" aria-hidden="true"></span>'}
+          <span class="nfq-choice-label">${escapeHtml(o.label)}${o.sub ? `<small>${escapeHtml(o.sub)}</small>` : ''}</span>
+        </button>`).join('')}
+    </div>`;
+}
+
+function selectField(id, field, opts, value, placeholder = 'Selecciona una opción') {
+  return `
+    <div class="nfq-select-wrap">
+      <select id="${id}" class="nfq-select" data-select-field="${field}">
+        <option value="" ${isAnswered(value) ? '' : 'selected'} disabled>${placeholder}</option>
+        ${opts.map(o => {
+          const v = typeof o === 'string' ? o : o.v;
+          const l = typeof o === 'string' ? o : o.label;
+          return `<option value="${escapeHtml(v)}" ${value === v ? 'selected' : ''}>${escapeHtml(l)}</option>`;
+        }).join('')}
+      </select>
+    </div>`;
+}
+
+function navButtons(prevLabel, nextLabel, nextId = 'nfq-next') {
+  return `
+    ${prevLabel ? `<button type="button" id="nfq-prev" class="nfq-btn nfq-btn-ghost">${prevLabel}</button>` : '<span></span>'}
+    <button type="button" id="${nextId}" class="nfq-btn nfq-btn-primary">
+      ${nextLabel}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>`;
+}
+
+/** Escenario del microexperimento: idéntico salvo el mensaje de escasez/urgencia. */
+function experimentCard(condition) {
+  return `
+    <figure class="nfq-product">
+      <div class="nfq-product-art" aria-hidden="true">
+        <svg viewBox="0 0 160 110" width="160" height="110">
+          <ellipse cx="80" cy="96" rx="70" ry="9" class="nfq-art-shadow"/>
+          <path d="M18 70 q30 -34 64 -8 q-8 22 -32 24 q-26 2 -32 -16z" class="nfq-art-croissant"/>
+          <path d="M34 64 l10 16 M50 58 l6 22 M66 60 l2 20" class="nfq-art-line"/>
+          <path d="M92 40 h46 v26 a20 20 0 0 1 -20 20 h-6 a20 20 0 0 1 -20 -20z" class="nfq-art-cup"/>
+          <path d="M138 48 h6 a9 9 0 0 1 0 18 h-6" class="nfq-art-line"/>
+          <path d="M104 30 q-4 -8 2 -14 M118 30 q-4 -8 2 -14" class="nfq-art-steam"/>
+        </svg>
+      </div>
+      <figcaption>
+        <span class="nfq-product-name">Café + croissant</span>
+        <span class="nfq-product-price">${formatCOP(9500)}</span>
+      </figcaption>
+      ${condition === 'escasez' ? `
+        <div class="nfq-scarcity" role="note">
+          <span class="nfq-scarcity-dot" aria-hidden="true"></span>
+          <span><b>SOLO HOY</b> · quedan 3 unidades</span>
+        </div>` : ''}
+    </figure>`;
+}
+
+// ─────────────────────────────────────────────────────────── Comportamiento común
+
+function bindControls(mount) {
+  mount.querySelectorAll('[data-choice-field]').forEach(group => {
+    const field = group.getAttribute('data-choice-field');
+    group.querySelectorAll('[data-choice-val]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('[data-choice-val]').forEach(b => {
+          b.classList.remove('selected');
+          b.setAttribute('aria-checked', 'false');
+        });
+        btn.classList.add('selected');
+        btn.setAttribute('aria-checked', 'true');
+        draft[field] = btn.getAttribute('data-choice-val');
+        clearMissing(mount, field);
+        group.dispatchEvent(new CustomEvent('nfq-change', { bubbles: true }));
+      });
+    });
+  });
+
   mount.querySelectorAll('[data-likert-field]').forEach(group => {
     const field = group.getAttribute('data-likert-field');
     group.querySelectorAll('[data-likert-val]').forEach(btn => {
       btn.addEventListener('click', () => {
-        group.querySelectorAll('[data-likert-val]').forEach(b => b.classList.remove('selected'));
+        group.querySelectorAll('[data-likert-val]').forEach(b => {
+          b.classList.remove('selected');
+          b.setAttribute('aria-checked', 'false');
+        });
         btn.classList.add('selected');
-        draft[field] = parseInt(btn.getAttribute('data-likert-val'), 10) || null;
+        btn.setAttribute('aria-checked', 'true');
+        const val = parseInt(btn.getAttribute('data-likert-val'), 10) || null;
+        draft[field] = val;
+        const out = mount.querySelector(`[data-likert-label="${field}"]`);
+        if (out && val) out.innerHTML = `Elegiste: <b>${escapeHtml(AGREE_LABELS[val - 1])}</b>`;
+        clearMissing(mount, field);
       });
+    });
+  });
+
+  mount.querySelectorAll('[data-select-field]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      draft[sel.getAttribute('data-select-field')] = sel.value;
+      clearMissing(mount, sel.getAttribute('data-select-field'));
     });
   });
 }
 
+function clearMissing(mount, field) {
+  const block = mount.querySelector(`[data-q="${field}"]`);
+  if (block) block.classList.remove('is-missing');
+  if (!mount.querySelector('.nfq-q.is-missing')) {
+    const err = mount.querySelector('.nfq-error');
+    if (err) err.hidden = true;
+  }
+}
+
+/** Marca en pantalla lo que falta y lleva a la primera pregunta sin responder. */
+function requireAnswers(mount, fields) {
+  const missing = fields.filter(f => !isAnswered(draft[f]));
+  mount.querySelectorAll('.nfq-q.is-missing').forEach(el => el.classList.remove('is-missing'));
+  if (missing.length === 0) return true;
+  missing.forEach(f => mount.querySelector(`[data-q="${f}"]`)?.classList.add('is-missing'));
+  const err = mount.querySelector('.nfq-error');
+  if (err) {
+    err.textContent = missing.length === 1
+      ? 'Falta responder 1 pregunta (está marcada).'
+      : `Faltan ${missing.length} preguntas por responder (están marcadas).`;
+    err.hidden = false;
+  }
+  mount.querySelector(`[data-q="${missing[0]}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+}
+
+function goTo(mount, options, step) {
+  draft.step = step;
+  renderStandStep(mount, options);
+  mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─────────────────────────────────────────────────────────── Pasos
+
 function renderStandStep(mount, options = {}) {
-  // =========================================================================
-  // PASO 0: CONSENTIMIENTO Y PERFIL UNIVERSITARIO (18 A 25 AÑOS)
-  // =========================================================================
-  if (draft.step === 0) {
-    mount.innerHTML = `
-      <div class="stand-shell-card">
-        <div class="stand-brand-bar">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            ${BRAND_LOGO_SVG}
-            <div>
-              <span class="stand-logo-title">Neurofinanzas · Gasto Hormiga</span>
-              <span class="stand-logo-sub">Contaduría Pública · Universidad de San Buenaventura Bogotá</span>
-            </div>
-          </div>
-          <span class="badge mono">QR · 4 MIN</span>
-        </div>
+  if (draft.step === 'menor') return renderMinor(mount, options);
+  if (draft.step === 0) return renderProfile(mount, options);
+  if (draft.step === 1) return renderHabits(mount, options);
+  if (draft.step === 2) return renderBiases(mount, options);
+  if (draft.step === 3) return renderWellbeing(mount, options);
+  return renderResult(mount, options);
+}
 
-        ${renderStepper(0)}
+function renderProfile(mount, options) {
+  const body = `
+    <div class="nfq-note">
+      ${ANT_SVG}
+      <p>Responde según tu experiencia real: no hay respuestas buenas ni malas. Al final verás una <b>retroalimentación educativa</b> sobre tus hábitos de gasto. No es un diagnóstico psicológico.</p>
+    </div>
 
-        <div class="stand-q-block">
-          <div class="stand-q-title">Autoevaluación de hábitos de gasto hormiga</div>
-          <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45;">
-            Responde según tu experiencia real: no hay respuestas buenas ni malas. Al final recibirás una <strong>retroalimentación educativa</strong> sobre tus hábitos de gasto (no es un diagnóstico psicológico).
-          </p>
-        </div>
+    ${question('es_estudiante_pregrado', 1, '¿Eres estudiante de pregrado actualmente?',
+      choices('es_estudiante_pregrado', [{ v: 'si', label: 'Sí' }, { v: 'no', label: 'No' }], draft.es_estudiante_pregrado, { cols: 2 }))}
 
-        <div class="stand-q-block">
-          <div class="stand-q-title">¿Eres estudiante de pregrado actualmente?</div>
-          <div class="stand-choices" data-choice-field="es_estudiante_pregrado" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-            <button type="button" class="stand-choice-btn ${draft.es_estudiante_pregrado === 'si' ? 'selected' : ''}" data-choice-val="si">Sí</button>
-            <button type="button" class="stand-choice-btn ${draft.es_estudiante_pregrado === 'no' ? 'selected' : ''}" data-choice-val="no">No</button>
-          </div>
-        </div>
+    ${question('rango_edad', 2, '¿Cuántos años tienes?',
+      choices('rango_edad', ['Menos de 18', '18-19', '20-21', '22-23', '24-25', 'Más de 25'].map(v => ({ v, label: `${v} años` })), draft.rango_edad, { cols: 3 }))}
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div class="form-group">
-            <label class="form-label" for="stnd-facultad">Facultad / Programa</label>
-            <select id="stnd-facultad" class="form-select">
-              ${selectOptions([
-                'Contaduría Pública',
-                'Administración / Economía',
-                'Ingeniería',
-                'Derecho / Ciencias Políticas',
-                'Arquitectura / Diseño',
-                'Ciencias Humanas y Sociales',
-                'Externo / Visitante Expo'
-              ], draft.facultad)}
-            </select>
-          </div>
+    <div class="nfq-row">
+      ${question('facultad', 3, 'Facultad o programa', selectField('nfq-facultad', 'facultad', [
+        'Contaduría Pública', 'Psicología', 'Administración / Economía', 'Ingeniería',
+        'Derecho / Ciencias Políticas', 'Arquitectura / Diseño', 'Ciencias Humanas y Sociales', 'Externo / Visitante Expo'
+      ], draft.facultad))}
+      ${question('semestre', 4, 'Semestre', selectField('nfq-semestre', 'semestre', ['1-2', '3-4', '5-6', '7-8', '9-10', 'Egresado / Docente'], draft.semestre))}
+    </div>
 
-          <div class="form-group">
-            <label class="form-label" for="stnd-semestre">Semestre actual</label>
-            <select id="stnd-semestre" class="form-select">
-              ${selectOptions(['1-2', '3-4', '5-6', '7-8', '9-10', 'Egresado / Docente'], draft.semestre)}
-            </select>
-          </div>
-        </div>
+    ${question('fuente_ingreso', 5, '¿De dónde sale principalmente tu dinero del mes?',
+      choices('fuente_ingreso', [
+        { v: 'Apoyo familiar', label: 'Apoyo familiar' },
+        { v: 'Beca / Subsidio', label: 'Beca o subsidio' },
+        { v: 'Trabajo parcial', label: 'Trabajo de medio tiempo' },
+        { v: 'Mixto (Familia + Trabajo/Beca)', label: 'Una mezcla de varias' }
+      ], draft.fuente_ingreso, { cols: 2 }))}
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div class="form-group">
-            <label class="form-label" for="stnd-edad">Edad</label>
-            <select id="stnd-edad" class="form-select">
-              <option value="" ${draft.rango_edad ? '' : 'selected'} disabled>Selecciona…</option>
-              ${['Menos de 18', '18-19', '20-21', '22-23', '24-25', 'Más de 25'].map(r => `<option value="${r}" ${draft.rango_edad === r ? 'selected' : ''}>${r} años</option>`).join('')}
-            </select>
-          </div>
+    ${question('rango_ingreso', 6, '¿Cuánto dinero tienes disponible al mes, más o menos?',
+      choices('rango_ingreso', INCOME_RANGES, draft.rango_ingreso, { cols: 1 }), 'Incluye todo lo que recibes para tus gastos del mes.')}
 
-          <div class="form-group">
-            <label class="form-label" for="stnd-fuente">Fuente principal de ingreso</label>
-            <select id="stnd-fuente" class="form-select">
-              ${selectOptions([
-                'Apoyo familiar',
-                'Beca / Subsidio',
-                'Trabajo parcial',
-                'Mixto (Familia + Trabajo/Beca)'
-              ], draft.fuente_ingreso)}
-            </select>
-          </div>
-        </div>
+    <label class="nfq-consent" data-q="consentimiento_aceptado">
+      <input type="checkbox" id="nfq-consent" ${draft.consentimiento_aceptado ? 'checked' : ''}>
+      <span><b>Consentimiento informado.</b> Participo de forma voluntaria y anónima (sin nombre ni documento). Autorizo el uso exclusivamente académico y estadístico de mis respuestas (Ley 1581 de 2012 y Ley 1090 de 2006).</span>
+    </label>`;
 
-        <div class="form-group">
-          <label class="form-label" for="stnd-ingreso">Presupuesto / Ingreso mensual disponible (COP)</label>
-          <input type="number" id="stnd-ingreso" class="form-input mono" min="50000" step="50000" placeholder="Ej: 600000" value="${draft.ingreso_mensual_cop ?? ''}">
-          <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
-            ${[350000, 500000, 800000, 1200000].map(v => `<button type="button" class="btn btn-outline btn-sm stnd-inc-btn" data-val="${v}">$${(v / 1000)}k</button>`).join('')}
-          </div>
-        </div>
+  mount.innerHTML = shell(0, 'Empecemos por ti', 'Seis preguntas cortas sobre tu perfil.', body, navButtons(null, 'Continuar'));
+  bindControls(mount);
 
-        <div class="stand-q-block" style="margin-top: 10px;">
-          <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4;">
-            <input type="checkbox" id="stnd-consent" ${draft.consentimiento_aceptado ? 'checked' : ''} style="margin-top: 3px;">
-            <span>
-              <strong>Consentimiento Informado Académico:</strong> Participo de forma voluntaria y confidencial (sin nombre ni documento). Autorizo el uso exclusivamente académico y estadístico de mis respuestas (Ley 1581 de 2012 y Ley 1090 de 2006).
-            </span>
-          </label>
-        </div>
+  mount.querySelector('#nfq-consent').addEventListener('change', (e) => {
+    draft.consentimiento_aceptado = e.target.checked;
+    clearMissing(mount, 'consentimiento_aceptado');
+  });
 
-        <button type="button" id="stnd-next-0" class="btn btn-primary btn-block" style="padding: 13px; font-size: 0.95rem; margin-top: 8px;">
-          Continuar a Instrumento 1: Hábitos
-        </button>
+  mount.querySelector('#nfq-next').addEventListener('click', () => {
+    if (!requireAnswers(mount, ['es_estudiante_pregrado', 'rango_edad', 'facultad', 'semestre', 'fuente_ingreso', 'rango_ingreso'])) return;
+    if (!draft.consentimiento_aceptado) {
+      requireAnswers(mount, ['consentimiento_aceptado']);
+      draft.consentimiento_aceptado = false;
+      return;
+    }
+    if (draft.rango_edad === 'Menos de 18') {
+      goTo(mount, options, 'menor');
+      return;
+    }
+    draft.ingreso_mensual_cop = INCOME_RANGES.find(r => r.v === draft.rango_ingreso)?.mid ?? null;
+    goTo(mount, options, 1);
+  });
+}
+
+function renderMinor(mount, options) {
+  mount.innerHTML = `
+    <div class="nfq-card nfq-enter nfq-center">
+      ${ANT_SVG}
+      <h2 class="nfq-title">¡Gracias por tu interés!</h2>
+      <p class="nfq-lead">Este cuestionario es para personas de 18 años o más. Por eso <b>no guardamos ninguna de tus respuestas</b>.</p>
+      <p class="nfq-lead">Puedes ver el video del proyecto o pasar por el stand para conocer cómo funciona.</p>
+      <div class="nfq-nav nfq-nav-center">
+        <button type="button" id="nfq-restart" class="nfq-btn nfq-btn-ghost">Volver al inicio</button>
       </div>
-    `;
+    </div>`;
+  mount.querySelector('#nfq-restart').addEventListener('click', () => {
+    draft = createInitialDraft();
+    renderStandStep(mount, options);
+  });
+}
 
-    bindChoiceGroups(mount);
+function renderHabits(mount, options) {
+  const preview = () => {
+    if (!draft.gasto_unitario_cop || !draft.frecuencia_semanal) return null;
+    const mensual = Math.round(draft.gasto_unitario_cop * draft.frecuencia_semanal * 4.33);
+    const anual = Math.round(draft.gasto_unitario_cop * draft.frecuencia_semanal * 52);
+    const pct = ((mensual / Math.max(1, draft.ingreso_mensual_cop)) * 100).toFixed(1);
+    return { mensual, anual, pct };
+  };
+  const p = preview();
 
-    mount.querySelectorAll('.stnd-inc-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const val = parseInt(btn.getAttribute('data-val'), 10);
-        mount.querySelector('#stnd-ingreso').value = val;
+  const body = `
+    ${question('experimento_intencion_compra', 1, 'Imagina que estás entre clases y pasas por la cafetería. Ves esto:',
+      `${experimentCard(draft.experimento_condicion)}
+       <p class="nfq-sub-q">¿Qué tan probable es que lo compraras en este momento?</p>
+       ${numberScale('experimento_intencion_compra', draft.experimento_intencion_compra, 7, 'Nada probable', 'Muy probable')}`,
+      'Responde con lo primero que sientas.')}
+
+    ${question('categoria_gasto_hormiga', 2, '¿En qué haces compras pequeñas con más frecuencia?',
+      choices('categoria_gasto_hormiga', HORMIGA_CATEGORIES, draft.categoria_gasto_hormiga, { cols: 2, withIcons: true }))}
+
+    ${question('percepcion_impacto', 3, '¿Cómo crees que afectan tus compras pequeñas a tu ahorro?',
+      choices('percepcion_impacto', [
+        { v: 'nulo', label: 'Casi nada', sub: 'Son montos bajos, no afectan mi mes.' },
+        { v: 'leve_moderado', label: 'Un poco', sub: 'Sé que suman algo, pero no mucho.' },
+        { v: 'alto', label: 'Bastante', sub: 'Se llevan una buena parte de mi dinero.' }
+      ], draft.percepcion_impacto), 'Responde antes de ver el cálculo de abajo.')}
+
+    ${question('frecuencia_semanal', 4, 'En una semana normal, ¿cuántas compras pequeñas haces en total?',
+      `<div class="nfq-input-row">
+         <input type="number" inputmode="numeric" id="nfq-frecuencia" class="nfq-input" min="1" max="60" step="1" value="${draft.frecuencia_semanal ?? ''}" aria-label="Compras pequeñas por semana">
+         <span class="nfq-input-unit">compras por semana</span>
+       </div>`,
+      'Cuenta todas: café, snacks, transporte, apps, suscripciones, antojos…')}
+
+    ${question('gasto_unitario_cop', 5, '¿Cuánto cuesta en promedio cada una?',
+      `<div class="nfq-input-row">
+         <span class="nfq-input-unit">$</span>
+         <input type="number" inputmode="numeric" id="nfq-unitario" class="nfq-input" min="500" step="500" value="${draft.gasto_unitario_cop ?? ''}" aria-label="Valor promedio por compra en pesos">
+         <span class="nfq-input-unit">COP</span>
+       </div>`)}
+
+    <div class="nfq-leak" aria-live="polite">
+      <div><span class="nfq-leak-k">Al mes</span><span class="nfq-leak-v" id="nfq-leak-mes">${p ? formatCOP(p.mensual) : '—'}</span><span class="nfq-leak-pct" id="nfq-leak-pct">${p ? `${p.pct}% de tu dinero del mes` : 'Escribe tus dos respuestas'}</span></div>
+      <div><span class="nfq-leak-k">Al año</span><span class="nfq-leak-v nfq-leak-big" id="nfq-leak-anio">${p ? formatCOP(p.anual) : '—'}</span></div>
+    </div>`;
+
+  mount.innerHTML = shell(1, 'Tus compras pequeñas', 'El café, el snack, el pasaje, la app: lo que pagas casi sin pensar.', body, navButtons('Atrás', 'Continuar'));
+  bindControls(mount);
+
+  const inFreq = mount.querySelector('#nfq-frecuencia');
+  const inUnit = mount.querySelector('#nfq-unitario');
+  const refresh = () => {
+    const f = parseInt(inFreq.value, 10);
+    const u = parseInt(inUnit.value, 10);
+    draft.frecuencia_semanal = f > 0 ? Math.min(60, f) : null;
+    draft.gasto_unitario_cop = u > 0 ? Math.max(500, u) : null;
+    if (draft.frecuencia_semanal) clearMissing(mount, 'frecuencia_semanal');
+    if (draft.gasto_unitario_cop) clearMissing(mount, 'gasto_unitario_cop');
+    const q = preview();
+    mount.querySelector('#nfq-leak-mes').textContent = q ? formatCOP(q.mensual) : '—';
+    mount.querySelector('#nfq-leak-anio').textContent = q ? formatCOP(q.anual) : '—';
+    mount.querySelector('#nfq-leak-pct').textContent = q ? `${q.pct}% de tu dinero del mes` : 'Escribe tus dos respuestas';
+  };
+  inFreq.addEventListener('input', refresh);
+  inUnit.addEventListener('input', refresh);
+
+  mount.querySelector('#nfq-prev').addEventListener('click', () => goTo(mount, options, 0));
+  mount.querySelector('#nfq-next').addEventListener('click', () => {
+    refresh();
+    if (!requireAnswers(mount, ['experimento_intencion_compra', 'categoria_gasto_hormiga', 'percepcion_impacto', 'frecuencia_semanal', 'gasto_unitario_cop'])) return;
+    goTo(mount, options, 2);
+  });
+}
+
+function renderBiases(mount, options) {
+  const body = `
+    <p class="nfq-scale-help">Indica qué tan de acuerdo estás con cada frase.</p>
+    ${question('item_gratificacion_inverso', 1, 'Prefiero guardar el dinero para después que darme un gusto hoy.', agreeScale('item_gratificacion_inverso', draft.item_gratificacion_inverso))}
+    ${question('sesgo_presente', 2, 'Tiendo a dejar para más adelante el control de mis gastos.', agreeScale('sesgo_presente', draft.sesgo_presente))}
+    ${question('sesgo_aprobacion_social', 3, 'Hago gastos que no tenía planeados para no quedarme por fuera de los planes con mis amigos.', agreeScale('sesgo_aprobacion_social', draft.sesgo_aprobacion_social))}
+    ${question('item_atencion_1', 4, 'Para confirmar que estás leyendo, elige la opción 2 («En desacuerdo»).', agreeScale('item_atencion_1', draft.item_atencion_1))}
+    ${question('emocion_detonante', 5, 'Cuando haces estas compras, ¿qué sueles sentir justo antes?',
+      choices('emocion_detonante', EMOTION_TRIGGERS, draft.emocion_detonante, { cols: 2 }), 'Elige la más común.')}
+    ${question('gatillo_estres', 6, 'En semanas de parciales o entregas hago más compras pequeñas.', agreeScale('gatillo_estres', draft.gatillo_estres))}
+    ${question('gatillo_ansiedad', 7, 'Cuando me siento inquieto o tenso, compro algo pequeño para calmarme.', agreeScale('gatillo_ansiedad', draft.gatillo_ansiedad))}
+    ${question('gatillo_recompensa', 8, 'Siento que estos pequeños gastos son una recompensa que me merezco.', agreeScale('gatillo_recompensa', draft.gatillo_recompensa))}`;
+
+  mount.innerHTML = shell(2, 'Cómo decides', 'Ocho frases sobre cómo y por qué compras.', body, navButtons('Atrás', 'Continuar'));
+  bindControls(mount);
+
+  mount.querySelector('#nfq-prev').addEventListener('click', () => goTo(mount, options, 1));
+  mount.querySelector('#nfq-next').addEventListener('click', () => {
+    if (!requireAnswers(mount, ['item_gratificacion_inverso', 'sesgo_presente', 'sesgo_aprobacion_social', 'item_atencion_1', 'emocion_detonante', 'gatillo_estres', 'gatillo_ansiedad', 'gatillo_recompensa'])) return;
+    goTo(mount, options, 3);
+  });
+}
+
+function renderWellbeing(mount, options) {
+  const goal = PERSONAL_GOALS.find(g => g.v === draft.meta_personal_tipo);
+  const body = `
+    <p class="nfq-scale-help">Indica qué tan de acuerdo estás con cada frase.</p>
+    ${question('bf_estres_financiero', 1, 'Me preocupa el dinero cuando se acerca el fin de mes.', agreeScale('bf_estres_financiero', draft.bf_estres_financiero))}
+    ${question('bf_tranquilidad', 2, 'Me siento tranquilo con la forma en que manejo mi dinero este semestre.', agreeScale('bf_tranquilidad', draft.bf_tranquilidad))}
+    ${question('bf_capacidad_ahorro', 3, 'Logro guardar algo de dinero cada mes para imprevistos o metas.', agreeScale('bf_capacidad_ahorro', draft.bf_capacidad_ahorro))}
+    ${question('item_atencion_2', 4, 'Para confirmar que sigues leyendo, elige la opción 4 («De acuerdo»).', agreeScale('item_atencion_2', draft.item_atencion_2))}
+    ${question('bf_planificacion_futura', 5, 'Planeo con anticipación cómo usar mi dinero pensando en metas a futuro.', agreeScale('bf_planificacion_futura', draft.bf_planificacion_futura))}
+
+    ${question('estrategia_autocontrol', 6, '¿Qué haces hoy para controlar tus gastos pequeños?',
+      choices('estrategia_autocontrol', AUTOCONTROL_STRATEGIES, draft.estrategia_autocontrol))}
+
+    ${question('meta_personal_tipo', 7, '¿Cuál es tu meta de dinero más importante ahora?',
+      `${choices('meta_personal_tipo', PERSONAL_GOALS, draft.meta_personal_tipo, { cols: 2 })}
+       <div class="nfq-input-row nfq-goal-amount">
+         <span class="nfq-input-unit">¿Cuánto cuesta?</span>
+         <span class="nfq-input-unit">$</span>
+         <input type="number" inputmode="numeric" id="nfq-meta-monto" class="nfq-input" min="100000" step="50000" value="${draft.meta_personal_monto_cop ?? ''}" placeholder="${goal ? goal.suggested : ''}" aria-label="Valor de tu meta en pesos (opcional)">
+       </div>
+       <p class="nfq-q-hint">Opcional. Si lo dejas vacío usamos un valor de referencia.</p>`)}
+
+    ${question('experimento_chequeo', 8, 'Al inicio viste un café con croissant. ¿Tenía algún mensaje junto al precio?',
+      choices('experimento_chequeo', [
+        { v: 'vio_mensaje', label: 'Sí, decía que era solo por hoy o que quedaban pocas' },
+        { v: 'sin_mensaje', label: 'No, solo el producto y el precio' },
+        { v: 'no_recuerda', label: 'No lo recuerdo' }
+      ], draft.experimento_chequeo))}
+
+    ${question('reflexion_posgasto', 9, '¿Qué significa para ti darte esos gustos frente a controlar tu dinero?',
+      `<textarea id="nfq-reflexion" class="nfq-input nfq-textarea" rows="3" maxlength="500">${escapeHtml(draft.reflexion_posgasto)}</textarea>`,
+      'Opcional. Tu respuesta nos ayuda a entender mejor el tema.')}`;
+
+  mount.innerHTML = shell(3, 'Tu dinero y tus metas', 'Lo último: cómo te sientes con tus finanzas.', body, navButtons('Atrás', 'Ver mi resultado', 'nfq-submit'));
+  bindControls(mount);
+
+  const montoInput = mount.querySelector('#nfq-meta-monto');
+  mount.querySelector('[data-choice-field="meta_personal_tipo"]').addEventListener('nfq-change', () => {
+    const g = PERSONAL_GOALS.find(x => x.v === draft.meta_personal_tipo);
+    montoInput.placeholder = g ? String(g.suggested) : '';
+  });
+
+  mount.querySelector('#nfq-prev').addEventListener('click', () => goTo(mount, options, 2));
+  mount.querySelector('#nfq-submit').addEventListener('click', async (e) => {
+    draft.reflexion_posgasto = mount.querySelector('#nfq-reflexion').value.trim();
+    const monto = parseInt(montoInput.value, 10);
+    const g = PERSONAL_GOALS.find(x => x.v === draft.meta_personal_tipo);
+    draft.meta_personal_monto_cop = monto >= 100000 ? monto : (g ? g.suggested : null);
+
+    if (!requireAnswers(mount, ['bf_estres_financiero', 'bf_tranquilidad', 'bf_capacidad_ahorro', 'item_atencion_2', 'bf_planificacion_futura', 'estrategia_autocontrol', 'meta_personal_tipo', 'experimento_chequeo'])) return;
+
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Guardando tus respuestas…';
+
+    try {
+      const res = await fetch('/api/stand/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draft)
       });
-    });
-
-    mount.querySelector('#stnd-next-0').addEventListener('click', () => {
-      draft.facultad = mount.querySelector('#stnd-facultad').value;
-      draft.semestre = mount.querySelector('#stnd-semestre').value;
-      draft.rango_edad = mount.querySelector('#stnd-edad').value;
-      draft.fuente_ingreso = mount.querySelector('#stnd-fuente').value;
-      const ingreso = parseInt(mount.querySelector('#stnd-ingreso').value, 10);
-      draft.ingreso_mensual_cop = ingreso > 0 ? Math.max(50000, ingreso) : null;
-
-      const consent = mount.querySelector('#stnd-consent').checked;
-      if (!consent) {
-        alert('Para participar debes leer y marcar el consentimiento informado.');
-        return;
-      }
-      draft.consentimiento_aceptado = true;
-      if (!requireAnswers([
-        [draft.es_estudiante_pregrado, '¿Eres estudiante de pregrado?'],
-        [draft.facultad, 'Facultad / Programa'],
-        [draft.semestre, 'Semestre actual'],
-        [draft.rango_edad, 'Edad'],
-        [draft.fuente_ingreso, 'Fuente principal de ingreso'],
-        [draft.ingreso_mensual_cop, 'Ingreso mensual disponible']
-      ])) {
-        return;
-      }
-      draft.step = 1;
-      renderStandStep(mount, options);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    return;
-  }
-
-  // =========================================================================
-  // PASO 1: CUESTIONARIO DE HÁBITOS DE GASTO HORMIGA (OBJETIVO ESPECÍFICO 1)
-  // =========================================================================
-  if (draft.step === 1) {
-    const calcPreview = () => {
-      if (!draft.gasto_unitario_cop || !draft.frecuencia_semanal) return null;
-      const mensual = Math.round(draft.gasto_unitario_cop * draft.frecuencia_semanal * 4.33);
-      const anual = Math.round(draft.gasto_unitario_cop * draft.frecuencia_semanal * 52);
-      const pct = ((mensual / Math.max(1, draft.ingreso_mensual_cop)) * 100).toFixed(1);
-      return { mensual, anual, pct };
-    };
-    const prev = calcPreview();
-
-    mount.innerHTML = `
-      <div class="stand-shell-card">
-        <div class="stand-brand-bar">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            ${BRAND_LOGO_SVG}
-            <div>
-              <span class="stand-logo-title">1. Hábitos de Gasto Hormiga</span>
-              <span class="stand-logo-sub">Objetivo 1 · Frecuencia, monto y proporción del presupuesto</span>
-            </div>
-          </div>
-          <span class="badge mono">1 / 3</span>
-        </div>
-
-        ${renderStepper(1)}
-
-        ${renderExperimentScenario(draft.experimento_condicion)}
-
-        ${renderLikertRow(
-          'experimento_intencion_compra',
-          '1. ¿Qué tan probable es que lo compraras en este momento?',
-          'Responde con lo primero que sientas.',
-          draft.experimento_intencion_compra,
-          7,
-          'Nada probable',
-          'Muy probable'
-        )}
-
-        <div class="stand-q-block">
-          <div class="stand-q-title">2. ¿En qué categoría realizas más compras pequeñas o impulsivas?</div>
-          <div class="stand-choices" data-choice-field="categoria_gasto_hormiga">
-            ${HORMIGA_CATEGORIES.map(cat => `
-              <button type="button" class="stand-choice-btn ${draft.categoria_gasto_hormiga === cat ? 'selected' : ''}" data-choice-val="${escapeHtml(cat)}">
-                ${escapeHtml(cat)}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- La percepción se pregunta ANTES de mostrar el cálculo, para no sesgarla -->
-        <div class="stand-q-block">
-          <div class="stand-q-title">3. ¿Cómo percibes el impacto de estos gastos pequeños en tu ahorro?</div>
-          <div class="stand-choices" data-choice-field="percepcion_impacto">
-            <button type="button" class="stand-choice-btn ${draft.percepcion_impacto === 'nulo' ? 'selected' : ''}" data-choice-val="nulo">
-              <strong>Nulo o casi imperceptible:</strong> por ser montos bajos no afectan mi mes.
-            </button>
-            <button type="button" class="stand-choice-btn ${draft.percepcion_impacto === 'leve_moderado' ? 'selected' : ''}" data-choice-val="leve_moderado">
-              <strong>Leve o moderado:</strong> sé que suman algo, pero no mucho.
-            </button>
-            <button type="button" class="stand-choice-btn ${draft.percepcion_impacto === 'alto' ? 'selected' : ''}" data-choice-val="alto">
-              <strong>Alto o preocupante:</strong> noto que se llevan buena parte de mi presupuesto.
-            </button>
-          </div>
-        </div>
-
-        <div class="stand-q-block">
-          <div class="stand-q-title">4. Monto promedio por compra y frecuencia semanal</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div>
-              <label class="form-label" for="stnd-unitario">Valor promedio (COP)</label>
-              <input type="number" id="stnd-unitario" class="form-input mono" min="1000" step="500" placeholder="Ej: 6000" value="${draft.gasto_unitario_cop ?? ''}">
-            </div>
-            <div>
-              <label class="form-label" for="stnd-frecuencia">Veces por semana</label>
-              <input type="number" id="stnd-frecuencia" class="form-input mono" min="1" max="25" step="1" placeholder="Ej: 3" value="${draft.frecuencia_semanal ?? ''}">
-            </div>
-          </div>
-
-          <div class="stand-wallet-strip" style="margin-top: 12px; margin-bottom: 0;">
-            <div>
-              <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Acumulado Mensual / % Ingreso</span>
-              <div id="stnd-fuga-mes" class="stand-wallet-amount" style="font-size: 1rem;">${prev ? `${formatCOP(prev.mensual)} (${prev.pct}%)` : '—'}</div>
-            </div>
-            <div style="text-align: right;">
-              <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Proyección Anual</span>
-              <div id="stnd-fuga-anio" class="mono" style="font-size: 0.95rem; font-weight: 800; color: var(--gray-0);">${prev ? formatCOP(prev.anual) : '—'}</div>
-            </div>
-          </div>
-        </div>
-
-        <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="button" id="stnd-prev-1" class="btn btn-outline" style="flex: 1;">Atrás</button>
-          <button type="button" id="stnd-next-1" class="btn btn-primary" style="flex: 2;">2. Sesgos y Emociones</button>
-        </div>
-      </div>
-    `;
-
-    bindChoiceGroups(mount);
-    bindLikertControls(mount);
-
-    const inUnit = mount.querySelector('#stnd-unitario');
-    const inFreq = mount.querySelector('#stnd-frecuencia');
-    const refreshLiveLeak = () => {
-      const unit = parseInt(inUnit.value, 10);
-      const freq = parseInt(inFreq.value, 10);
-      draft.gasto_unitario_cop = unit > 0 ? Math.max(500, unit) : null;
-      draft.frecuencia_semanal = freq > 0 ? Math.min(25, freq) : null;
-      const p = calcPreview();
-      mount.querySelector('#stnd-fuga-mes').textContent = p ? `${formatCOP(p.mensual)} (${p.pct}%)` : '—';
-      mount.querySelector('#stnd-fuga-anio').textContent = p ? formatCOP(p.anual) : '—';
-    };
-    inUnit.addEventListener('input', refreshLiveLeak);
-    inFreq.addEventListener('input', refreshLiveLeak);
-
-    mount.querySelector('#stnd-prev-1').addEventListener('click', () => {
-      draft.step = 0;
-      renderStandStep(mount, options);
-    });
-    mount.querySelector('#stnd-next-1').addEventListener('click', () => {
-      refreshLiveLeak();
-      if (!requireAnswers([
-        [draft.experimento_intencion_compra, 'Pregunta 1 (probabilidad de compra)'],
-        [draft.categoria_gasto_hormiga, 'Pregunta 2 (categoría)'],
-        [draft.percepcion_impacto, 'Pregunta 3 (percepción del impacto)'],
-        [draft.gasto_unitario_cop, 'Valor promedio por compra'],
-        [draft.frecuencia_semanal, 'Veces por semana']
-      ])) {
-        return;
-      }
-      draft.step = 2;
-      renderStandStep(mount, options);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    return;
-  }
-
-  // =========================================================================
-  // PASO 2: SESGOS COGNITIVOS Y GATILLOS EMOCIONALES (OBJETIVO ESPECÍFICO 2)
-  // =========================================================================
-  if (draft.step === 2) {
-    mount.innerHTML = `
-      <div class="stand-shell-card">
-        <div class="stand-brand-bar">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            ${BRAND_LOGO_SVG}
-            <div>
-              <span class="stand-logo-title">2. Sesgos y Gatillos Emocionales</span>
-              <span class="stand-logo-sub">Objetivo 2 · Sesgos cognitivos y factores emocionales</span>
-            </div>
-          </div>
-          <span class="badge mono">2 / 3</span>
-        </div>
-
-        ${renderStepper(2)}
-
-        ${renderLikertRow(
-          'sesgo_gratificacion_inmediata',
-          'Sesgo 1 · Gratificación inmediata',
-          'Prefiero darme un gusto o aprovechar un descuento hoy aunque reduzca mi ahorro del mes.',
-          draft.sesgo_gratificacion_inmediata
-        )}
-
-        ${renderLikertRow(
-          'sesgo_presente',
-          'Sesgo 2 · Sesgo de presente',
-          'Suelo postergar el control de mis gastos pensando "la próxima semana o el otro mes sí empiezo a ahorrar".',
-          draft.sesgo_presente
-        )}
-
-        ${renderLikertRow(
-          'sesgo_aprobacion_social',
-          'Sesgo 3 · Aprobación e influencia social',
-          'Hago gastos no planeados para compartir con mi grupo de amigos o no quedarme por fuera de planes.',
-          draft.sesgo_aprobacion_social
-        )}
-
-        ${renderLikertRow(
-          'item_atencion_1',
-          'Verificación de lectura',
-          'Para confirmar que estás leyendo las preguntas, marca la opción 2 en esta fila.',
-          draft.item_atencion_1
-        )}
-
-        <div class="stand-q-block">
-          <div class="stand-q-title">¿Cuál es el principal gatillo emocional cuando haces estas compras?</div>
-          <div class="stand-choices" data-choice-field="emocion_detonante" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-            ${EMOTION_TRIGGERS.map(em => `
-              <button type="button" class="stand-choice-btn ${draft.emocion_detonante === em.id ? 'selected' : ''}" data-choice-val="${escapeHtml(em.id)}" style="padding: 9px 10px; font-size: 0.76rem;">
-                ${escapeHtml(em.label)}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        ${renderLikertRow(
-          'gatillo_estres',
-          'Factor Emocional · Estrés académico',
-          'En semanas de parciales o entregas aumenta mi frecuencia de compras pequeñas o impulsivas.',
-          draft.gatillo_estres
-        )}
-
-        ${renderLikertRow(
-          'gatillo_ansiedad',
-          'Factor Emocional · Ansiedad',
-          'Compro pequeños antojos o navego tiendas online para calmar estados de inquietud o tensión.',
-          draft.gatillo_ansiedad
-        )}
-
-        ${renderLikertRow(
-          'gatillo_recompensa',
-          'Factor Emocional · Válvula de recompensa ("Me lo merezco")',
-          'Siento que estos pequeños gastos son mi premio necesario para sobrellevar la rutina universitaria.',
-          draft.gatillo_recompensa
-        )}
-
-        <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="button" id="stnd-prev-2" class="btn btn-outline" style="flex: 1;">Atrás</button>
-          <button type="button" id="stnd-next-2" class="btn btn-primary" style="flex: 2;">3. Bienestar y Autocontrol</button>
-        </div>
-      </div>
-    `;
-
-    bindChoiceGroups(mount);
-    bindLikertControls(mount);
-
-    mount.querySelector('#stnd-prev-2').addEventListener('click', () => {
-      draft.step = 1;
-      renderStandStep(mount, options);
-    });
-    mount.querySelector('#stnd-next-2').addEventListener('click', () => {
-      if (!requireAnswers([
-        [draft.sesgo_gratificacion_inmediata, 'Sesgo 1 · Gratificación inmediata'],
-        [draft.sesgo_presente, 'Sesgo 2 · Sesgo de presente'],
-        [draft.sesgo_aprobacion_social, 'Sesgo 3 · Aprobación social'],
-        [draft.item_atencion_1, 'Verificación de lectura'],
-        [draft.emocion_detonante, 'Gatillo emocional principal'],
-        [draft.gatillo_estres, 'Factor Emocional · Estrés académico'],
-        [draft.gatillo_ansiedad, 'Factor Emocional · Ansiedad'],
-        [draft.gatillo_recompensa, 'Factor Emocional · Recompensa']
-      ])) {
-        return;
-      }
-      draft.step = 3;
-      renderStandStep(mount, options);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    return;
-  }
-
-  // =========================================================================
-  // PASO 3: BIENESTAR FINANCIERO PERCIBIDO Y SIGNIFICADOS CUALITATIVOS
-  // =========================================================================
-  if (draft.step === 3) {
-    mount.innerHTML = `
-      <div class="stand-shell-card">
-        <div class="stand-brand-bar">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            ${BRAND_LOGO_SVG}
-            <div>
-              <span class="stand-logo-title">3. Bienestar y Autocontrol</span>
-              <span class="stand-logo-sub">Objetivos 2 y 3 · Escala de Bienestar + Fase Cualitativa</span>
-            </div>
-          </div>
-          <span class="badge mono">3 / 3</span>
-        </div>
-
-        ${renderStepper(3)}
-
-        ${renderLikertRow(
-          'bf_estres_financiero',
-          'Bienestar 1 · Estrés financiero y culpa',
-          'Siento tensión, culpa o evito mirar mis cuentas bancarias al acercarse el fin de mes.',
-          draft.bf_estres_financiero
-        )}
-
-        ${renderLikertRow(
-          'bf_tranquilidad',
-          'Bienestar 2 · Tranquilidad financiera',
-          'Me siento tranquilo/a con la forma en que administro mis recursos durante el semestre.',
-          draft.bf_tranquilidad
-        )}
-
-        ${renderLikertRow(
-          'bf_capacidad_ahorro',
-          'Bienestar 3 · Capacidad de ahorro',
-          'Logro conservar un margen de ahorro mensual para imprevistos o metas personales.',
-          draft.bf_capacidad_ahorro
-        )}
-
-        ${renderLikertRow(
-          'bf_planificacion_futura',
-          'Bienestar 4 · Planificación futura',
-          'Organizo anticipadamente mis ingresos pensando en metas de mediano y largo plazo.',
-          draft.bf_planificacion_futura
-        )}
-
-        ${renderLikertRow(
-          'item_atencion_2',
-          'Verificación de lectura',
-          'Para confirmar que sigues leyendo, marca la opción 4 en esta fila.',
-          draft.item_atencion_2
-        )}
-
-        <div class="stand-q-block">
-          <div class="stand-q-title">¿Qué estrategia de autocontrol utilizas actualmente?</div>
-          <select id="stnd-estrategia" class="form-select">
-            ${selectOptions(AUTOCONTROL_STRATEGIES, draft.estrategia_autocontrol)}
-          </select>
-
-          <div style="margin-top: 10px;">
-            <label class="form-label" for="stnd-meta">Meta financiera principal hoy</label>
-            <select id="stnd-meta" class="form-select">
-              <option value="" ${draft.meta_personal_tipo ? '' : 'selected'} disabled>Selecciona…</option>
-              ${PERSONAL_GOALS.map(g => `<option value="${escapeHtml(g.id)}" data-def="${g.defaultAmount}" ${draft.meta_personal_tipo === g.id ? 'selected' : ''}>${escapeHtml(g.label)}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-
-        <div class="stand-q-block">
-          <div class="stand-q-title">Voz Cualitativa (Opcional · Fase Explicativa): ¿Qué significa para ti darte esos gustos vs. controlar tu dinero?</div>
-          <textarea id="stnd-reflexion" class="form-input" rows="2" placeholder="Ej: Siento que un café o snack me ayuda a llevar el estrés de parciales, pero a fin de mes me preocupa...">${escapeHtml(draft.reflexion_posgasto)}</textarea>
-        </div>
-
-        <div style="display: flex; gap: 10px; margin-top: 14px;">
-          <button type="button" id="stnd-prev-3" class="btn btn-outline" style="flex: 1;">Atrás</button>
-          <button type="button" id="stnd-submit-all" class="btn btn-primary" style="flex: 2; padding: 12px;">
-            Ver mi retroalimentación
-          </button>
-        </div>
-      </div>
-    `;
-
-    bindLikertControls(mount);
-
-    const selMeta = mount.querySelector('#stnd-meta');
-    selMeta.addEventListener('change', () => {
-      const opt = selMeta.options[selMeta.selectedIndex];
-      draft.meta_personal_tipo = selMeta.value;
-      draft.meta_personal_monto_cop = parseInt(opt.getAttribute('data-def'), 10) || 1400000;
-    });
-
-    mount.querySelector('#stnd-prev-3').addEventListener('click', () => {
-      draft.step = 2;
-      renderStandStep(mount, options);
-    });
-
-    mount.querySelector('#stnd-submit-all').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-
-      draft.estrategia_autocontrol = mount.querySelector('#stnd-estrategia').value;
-      draft.meta_personal_tipo = selMeta.value;
-      draft.reflexion_posgasto = mount.querySelector('#stnd-reflexion').value.trim();
-      if (!requireAnswers([
-        [draft.bf_estres_financiero, 'Bienestar 1 · Estrés financiero'],
-        [draft.bf_tranquilidad, 'Bienestar 2 · Tranquilidad financiera'],
-        [draft.bf_capacidad_ahorro, 'Bienestar 3 · Capacidad de ahorro'],
-        [draft.bf_planificacion_futura, 'Bienestar 4 · Planificación futura'],
-        [draft.item_atencion_2, 'Verificación de lectura'],
-        [draft.estrategia_autocontrol, 'Estrategia de autocontrol'],
-        [draft.meta_personal_tipo, 'Meta financiera principal']
-      ])) {
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Guardando tus respuestas...';
-
-      try {
-        const res = await fetch('/api/stand/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(draft)
-        });
-        const json = await res.json();
-        if (json.ok && json.record) {
-          draft.lastResult = json.record;
-          draft.dbStatusText = json.postgresSync && json.postgresSync.synced
-            ? 'Sincronizado en SQL Local + PostgreSQL (Supabase)'
-            : 'Registrado en Base de Datos SQL del Estudio';
-        } else {
-          draft.lastResult = evaluateNeurofinanzasSubmission(draft);
-          draft.dbStatusText = 'Calculado localmente';
-        }
-      } catch (_) {
+      const json = await res.json();
+      if (json.ok && json.record) {
+        draft.lastResult = json.record;
+        draft.dbStatusText = json.postgresSync && json.postgresSync.synced
+          ? 'Respuestas guardadas'
+          : 'Respuestas guardadas en el estudio';
+      } else {
         draft.lastResult = evaluateNeurofinanzasSubmission(draft);
-        draft.dbStatusText = 'Calculado en modo autónomo offline';
+        draft.dbStatusText = 'Calculado en este dispositivo';
       }
+    } catch (_) {
+      draft.lastResult = evaluateNeurofinanzasSubmission(draft);
+      draft.dbStatusText = 'Calculado sin conexión';
+    }
 
-      if (typeof options.onSubmissionSaved === 'function') {
-        options.onSubmissionSaved(draft.lastResult);
-      }
+    if (typeof options.onSubmissionSaved === 'function') options.onSubmissionSaved(draft.lastResult);
+    goTo(mount, options, 4);
+  });
+}
 
-      draft.step = 4;
-      renderStandStep(mount, options);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    return;
+function goalSentence(r) {
+  const meta = PERSONAL_GOALS.find(g => g.v === r.meta_personal_tipo)?.label?.toLowerCase() || 'tu meta';
+  const veces = Number(r.veces_meta_anual);
+  if (!Number.isFinite(veces) || veces <= 0) return '';
+  if (veces >= 1) {
+    const txt = veces.toFixed(1).replace('.', ',');
+    return `Con lo que suman en un año podrías pagar <b>${txt} ${txt === '1,0' ? 'vez' : 'veces'}</b> tu meta (${escapeHtml(meta)}).`;
   }
+  return `Lo que suman en un año cubre el <b>${Math.round(veces * 100)}%</b> de tu meta (${escapeHtml(meta)}).`;
+}
 
-  // =========================================================================
-  // PASO 4: RETROALIMENTACIÓN NEUROFINANCIERA PERSONALIZADA (NO PUNITIVA)
-  // =========================================================================
+function renderResult(mount, options) {
   const r = draft.lastResult || evaluateNeurofinanzasSubmission(draft);
   const perfil = r.perfil_detalle;
 
   mount.innerHTML = `
-    <div class="stand-shell-card">
-      <div class="stand-brand-bar">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          ${BRAND_LOGO_SVG}
-          <div>
-            <span class="stand-logo-title">Tu retroalimentación</span>
-            <span class="stand-logo-sub">${escapeHtml(draft.dbStatusText)}</span>
-          </div>
+    <div class="nfq-card nfq-enter">
+      <header class="nfq-head">
+        <div class="nfq-brand">
+          <span class="nfq-brand-name">Tu retroalimentación</span>
+          <span class="nfq-brand-sub">${escapeHtml(draft.dbStatusText)}</span>
         </div>
-        <span class="badge mono" style="font-size: 0.82rem;">BIENESTAR: ${r.indice_bienestar_financiero}/100</span>
-      </div>
+        <span class="nfq-time">Listo</span>
+      </header>
 
-      <div class="stand-result-hero">
-        <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">Perfil orientativo</div>
-        <div class="stand-profile-badge">${escapeHtml(perfil.displayTitle || r.perfil_neurofinanciero)}</div>
-        <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
-          ${escapeHtml(perfil.diagnosis)}
+      <section class="nfq-result-hero">
+        <span class="nfq-eyebrow">Perfil orientativo</span>
+        <h2 class="nfq-result-title">${escapeHtml(perfil.displayTitle || r.perfil_neurofinanciero)}</h2>
+        <p class="nfq-lead">${escapeHtml(perfil.diagnosis)}</p>
+        <p class="nfq-disclaimer">Resultado educativo calculado a partir de tus respuestas. No es un diagnóstico psicológico ni clínico.</p>
+      </section>
+
+      <section class="nfq-figures">
+        <div class="nfq-figure"><span class="nfq-leak-k">Gasto hormiga al año</span><span class="nfq-figure-v">${formatCOP(r.fuga_anual_estimada_cop)}</span></div>
+        <div class="nfq-figure"><span class="nfq-leak-k">De tu dinero del mes</span><span class="nfq-figure-v">${r.proporcion_presupuesto_pct}%</span></div>
+        <div class="nfq-figure"><span class="nfq-leak-k">Bienestar financiero</span><span class="nfq-figure-v">${r.indice_bienestar_financiero}<small>/100</small></span></div>
+      </section>
+
+      <section class="nfq-q">
+        <p class="nfq-result-text">
+          ${r.brecha_percepcion_realidad
+            ? `<b>Ojo con la brecha:</b> creías que estos gastos afectaban poco tu ahorro, pero según tus propias cifras representan el <b>${r.proporcion_presupuesto_pct}%</b> de tu dinero del mes.`
+            : `Tus compras pequeñas representan el <b>${r.proporcion_presupuesto_pct}%</b> de tu dinero del mes (nivel <b>${escapeHtml(r.nivel_gasto_hormiga.toLowerCase())}</b>).`}
+          ${goalSentence(r)}
         </p>
-        <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.4; margin-top: 6px;">
-          Este resultado es educativo y orientativo, calculado a partir de tus respuestas. No es un diagnóstico psicológico ni clínico.
-        </p>
-      </div>
+      </section>
 
       ${r.sugerir_orientacion_bienestar ? `
-      <div class="stand-q-block">
-        <div class="stand-q-title">Si el dinero te está generando mucho estrés</div>
-        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
-          Tus respuestas muestran un nivel alto de estrés financiero. No estás solo/a: Bienestar Universitario de la Universidad de San Buenaventura ofrece acompañamiento psicológico gratuito para estudiantes.
-        </p>
-      </div>` : ''}
+      <section class="nfq-q nfq-q-accent">
+        <h3 class="nfq-q-text">Si el dinero te está generando mucho estrés</h3>
+        <p class="nfq-result-text">No estás solo. Bienestar Universitario de la Universidad de San Buenaventura ofrece acompañamiento psicológico gratuito para estudiantes.</p>
+      </section>` : ''}
 
-      <!-- Balance impulso vs. autorregulación -->
-      <div class="stand-q-block">
-        <div class="stand-q-title">Balance entre impulso y autorregulación</div>
-
-        <div class="stand-thermo-row">
-          <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
-            <span>Tendencia al impulso (sesgos + gatillos emocionales)</span>
-            <strong class="mono">${r.impulso_limbico_score}%</strong>
-          </div>
-          <div class="stand-thermo-track">
-            <div class="stand-thermo-fill" style="width: ${r.impulso_limbico_score}%;"></div>
-          </div>
+      <section class="nfq-q">
+        <div class="nfq-balance">
+          <div class="nfq-balance-row"><span>Tendencia al impulso</span><b>${r.impulso_limbico_score}%</b></div>
+          <div class="nfq-bar"><div style="width: ${r.impulso_limbico_score}%"></div></div>
+          <div class="nfq-balance-row"><span>Autorregulación</span><b>${r.regulacion_prefrontal_score}%</b></div>
+          <div class="nfq-bar"><div style="width: ${r.regulacion_prefrontal_score}%"></div></div>
         </div>
+      </section>
 
-        <div class="stand-thermo-row" style="margin-top: 8px;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
-            <span>Autorregulación (planificación + ahorro)</span>
-            <strong class="mono">${r.regulacion_prefrontal_score}%</strong>
-          </div>
-          <div class="stand-thermo-track">
-            <div class="stand-thermo-fill" style="width: ${r.regulacion_prefrontal_score}%;"></div>
-          </div>
+      <section class="nfq-q">
+        <h3 class="nfq-q-text">Sugerencias prácticas</h3>
+        <ul class="nfq-tips">${perfil.prescriptionSteps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ul>
+      </section>
+
+      <section class="nfq-q nfq-debrief">
+        ${ANT_SVG}
+        <div>
+          <h3 class="nfq-q-text">Sobre la pregunta del café</h3>
+          <p class="nfq-result-text">A la mitad de los participantes, elegidos al azar, les mostramos el producto con el mensaje «Solo hoy · quedan 3 unidades», y a la otra mitad sin él. Así estudiamos si la escasez aumenta las ganas de comprar. ${draft.experimento_condicion === 'escasez' ? 'A ti te tocó la versión <b>con</b> el mensaje.' : 'A ti te tocó la versión <b>sin</b> el mensaje.'}</p>
         </div>
-      </div>
+      </section>
 
-      <!-- Proporción del Presupuesto y Brecha Percepción-Realidad -->
-      <div class="stand-q-block">
-        <div class="stand-q-title">Proporción Real sobre tu Presupuesto (${escapeHtml(r.categoria_gasto_hormiga)})</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0;">
-          <div style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.68rem; color: var(--text-muted);">PESO EN TU PRESUPUESTO</div>
-            <div class="mono" style="font-size: 1rem; font-weight: 800;">${r.proporcion_presupuesto_pct}% (${formatCOP(r.fuga_mensual_estimada_cop)}/mes)</div>
-          </div>
-          <div style="background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.68rem; color: var(--text-muted);">ACUMULADO ANUAL</div>
-            <div class="mono" style="font-size: 1rem; font-weight: 800;">${formatCOP(r.fuga_anual_estimada_cop)}</div>
-          </div>
-        </div>
-        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;">
-          ${r.brecha_percepcion_realidad
-            ? `<strong>Brecha entre percepción y cálculo:</strong> Percibías un impacto bajo, pero según tus propias cifras este gasto representa el <strong>${r.proporcion_presupuesto_pct}%</strong> de tu ingreso mensual. Equivale a <strong>${r.meses_retraso_meta} meses</strong> de tu meta (<em>${escapeHtml(r.meta_personal_tipo)}</em>).`
-            : `Representa el <strong>${r.proporcion_presupuesto_pct}%</strong> de tu ingreso mensual (estrato <strong>${escapeHtml(r.nivel_gasto_hormiga)}</strong>) y equivale a <strong>${r.meses_retraso_meta} meses</strong> de tu meta (<em>${escapeHtml(r.meta_personal_tipo)}</em>).`}
-        </p>
+      <div class="nfq-nav nfq-nav-stack">
+        <button type="button" id="stnd-open-app-proto" class="nfq-btn nfq-btn-primary">Probar la app de seguimiento sin culpa</button>
+        <button type="button" id="stnd-restart" class="nfq-btn nfq-btn-ghost">Registrar otro participante</button>
       </div>
-
-      <!-- Sugerencias prácticas no punitivas -->
-      <div class="stand-q-block">
-        <div class="stand-q-title">Sugerencias prácticas: ${escapeHtml(perfil.prescriptionTitle)}</div>
-        <ul style="padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.81rem; color: var(--text-secondary);">
-          ${perfil.prescriptionSteps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}
-        </ul>
-      </div>
-
-      <!-- Debriefing del microexperimento -->
-      <div class="stand-q-block">
-        <div class="stand-q-title">Sobre la pregunta del café</div>
-        <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.45;">
-          A la mitad de los participantes, elegidos al azar, se les mostró el producto con el mensaje "Solo hoy · quedan 3 unidades", y a la otra mitad sin él. Así estudiamos si la escasez y la urgencia aumentan las ganas de comprar.
-          ${draft.experimento_condicion === 'escasez' ? 'A ti te tocó la versión con el mensaje.' : 'A ti te tocó la versión sin el mensaje.'}
-        </p>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
-        <button type="button" id="stnd-open-app-proto" class="btn btn-primary btn-block" style="padding: 13px;">
-          Ir al Paso 2: Probar App de Seguimiento No Punitivo (Pausa 10s + Cuentas)
-        </button>
-        <button type="button" id="stnd-restart" class="btn btn-outline btn-block" style="padding: 11px;">
-          Registrar Nuevo Participante
-        </button>
-      </div>
-    </div>
-  `;
+    </div>`;
 
   mount.querySelector('#stnd-open-app-proto').addEventListener('click', () => {
     document.body.classList.remove('kiosk-stand-only');
     if (typeof options.onSwitchToApp === 'function') {
       options.onSwitchToApp();
     } else {
-      const modeMobileBtn = document.getElementById('mode-btn-mobile');
-      if (modeMobileBtn) modeMobileBtn.click();
+      document.getElementById('mode-btn-mobile')?.click();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -863,19 +721,6 @@ function renderStandStep(mount, options = {}) {
   mount.querySelector('#stnd-restart').addEventListener('click', () => {
     draft = createInitialDraft();
     renderStandStep(mount, options);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-}
-
-function bindChoiceGroups(mount) {
-  mount.querySelectorAll('[data-choice-field]').forEach(group => {
-    const field = group.getAttribute('data-choice-field');
-    group.querySelectorAll('.stand-choice-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        group.querySelectorAll('.stand-choice-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        draft[field] = btn.getAttribute('data-choice-val');
-      });
-    });
+    mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
