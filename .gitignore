@@ -42,5 +42,8 @@ desktop.ini
 .agents/
 scratch/
 
+# Material de estudio personal (local, no para repositorio)
+MATERIAL_DE_ESTUDIO*.md
+
 # Base de datos local (se regenera sola y se hidrata desde Supabase)
 *.sqlite
