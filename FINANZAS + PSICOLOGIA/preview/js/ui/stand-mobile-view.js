@@ -373,9 +373,15 @@ function renderStandStep(mount, options = {}) {
 
 function renderProfile(mount, options) {
   const body = `
-    <div class="nfq-note">
-      ${ANT_SVG}
-      <p>Responde según tu experiencia real: no hay respuestas buenas ni malas. Al final verás una <b>retroalimentación educativa</b> sobre tus hábitos de gasto. No es un diagnóstico psicológico.</p>
+    <div class="nfq-welcome">
+      <picture class="nfq-welcome-art">
+        <source srcset="assets/mascota-usb.webp" type="image/webp">
+        <img class="usb-mascot" src="assets/mascota-usb.png" width="438" height="520" alt="Mascota de la Universidad de San Buenaventura" loading="eager" decoding="async">
+      </picture>
+      <div class="nfq-welcome-text">
+        <span class="nfq-eyebrow">Universidad de San Buenaventura · Bogotá</span>
+        <p>Responde según tu experiencia real: no hay respuestas buenas ni malas. Al final verás una <b>retroalimentación educativa</b> sobre tus hábitos de gasto. No es un diagnóstico psicológico.</p>
+      </div>
     </div>
 
     ${question('es_estudiante_pregrado', 1, '¿Eres estudiante de pregrado actualmente?',

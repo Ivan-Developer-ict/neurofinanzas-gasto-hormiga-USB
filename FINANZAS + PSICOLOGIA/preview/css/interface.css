@@ -331,3 +331,46 @@ footer.hero-dock {
   .brand-subtitle-long { display: none; }
   .brand-subtitle-short { display: inline; }
 }
+
+/* --- Mascota institucional (USB) ---
+   En la interfaz acromática se muestra en escala de grises; a color solo con la
+   paleta institucional (ver theme-minds-official.css). */
+.usb-mascot {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 0.4s ease;
+}
+
+.usb-seal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.usb-seal img {
+  display: block;
+  width: 54px;
+  height: auto;
+}
+
+.usb-seal b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* El fondo fijo de partículas vive dentro de #hero-stage-wrapper (z-index: 2) y cubría
+   todo lo que no estuviera posicionado por encima: el pie de página no se veía. */
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Espacio para que el indicador flotante del scroll no tape los créditos */
+@media (min-width: 641px) {
+  .site-footer {
+    padding-bottom: 76px;
+  }
+}
